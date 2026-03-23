@@ -21,9 +21,8 @@ export default function PrivacyPolicyPage() {
                             ochrony interesów osób, których dane dotyczą, a w
                             szczególności zapewnia, że zbierane przez niego dane
                             są przetwarzane zgodnie z prawem, zbierane dla
-                            oznaczonych, zgodnych z prawem celów i
-                            niepoddawane dalszemu przetwarzaniu niezgodnemu z
-                            tymi celami.
+                            oznaczonych, zgodnych z prawem celów i niepoddawane
+                            dalszemu przetwarzaniu niezgodnemu z tymi celami.
                         </p>
                     </Section>
 
@@ -113,7 +112,7 @@ export default function PrivacyPolicyPage() {
                                 'Prawo do wniesienia skargi do organu nadzorczego – Użytkownik ma prawo złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych (PUODO), ul. Stawki 2, 00-193 Warszawa.',
                             ]}
                         />
-                        <p className='mt-3 text-sm text-grey'>
+                        <p className='text-grey mt-3 text-sm'>
                             W celu realizacji powyższych praw należy
                             skontaktować się z Administratorem drogą
                             elektroniczną.
@@ -134,8 +133,8 @@ export default function PrivacyPolicyPage() {
                     <Section title='VII. Pliki cookies'>
                         <p className='mb-3 text-sm'>
                             Serwis wykorzystuje pliki cookies (ciasteczka) w
-                            celu zapewnienia prawidłowego działania oraz
-                            poprawy jakości usług.
+                            celu zapewnienia prawidłowego działania oraz poprawy
+                            jakości usług.
                         </p>
 
                         <SubSection title='Rodzaje wykorzystywanych plików cookies:'>
@@ -203,8 +202,8 @@ function Section({
     children: React.ReactNode;
 }) {
     return (
-        <div className='rounded-xl border border-light-gray bg-white p-5 text-left shadow-sm md:p-8'>
-            <h2 className='mb-4 border-b border-light-gray pb-3 text-base font-bold text-primary-dark md:text-lg'>
+        <div className='border-light-gray rounded-xl border bg-white p-5 text-left shadow-sm md:p-8'>
+            <h2 className='border-light-gray text-primary-dark mb-4 border-b pb-3 text-base font-bold md:text-lg'>
                 {title}
             </h2>
             <div className='space-y-4'>{children}</div>
@@ -220,8 +219,8 @@ function SubSection({
     children: React.ReactNode;
 }) {
     return (
-        <div className='rounded-lg bg-primary-light p-4'>
-            <h3 className='mb-2 text-sm font-bold text-primary-dark'>
+        <div className='bg-primary-light rounded-lg p-4'>
+            <h3 className='text-primary-dark mb-2 text-sm font-bold'>
                 {title}
             </h3>
             {children}
@@ -234,7 +233,7 @@ function BulletList({ items }: { items: string[] }) {
         <ul className='space-y-2 pl-1'>
             {items.map((item, i) => (
                 <li key={i} className='flex gap-2 text-sm'>
-                    <span className='mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-accent-dark' />
+                    <span className='bg-accent-dark mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full' />
                     <span>{item}</span>
                 </li>
             ))}

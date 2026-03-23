@@ -90,7 +90,7 @@ export default function TermsOfServicePage() {
                             />
                         </SubSection>
 
-                        <p className='mt-3 text-sm text-grey'>
+                        <p className='text-grey mt-3 text-sm'>
                             W przypadku wykrycia incydentu cyberbezpieczeństwa
                             lub naruszenia RODO, należy niezwłocznie
                             poinformować Usługodawcę, aby umożliwić szybką
@@ -251,8 +251,8 @@ function Section({
     children: React.ReactNode;
 }) {
     return (
-        <div className='rounded-xl border border-light-gray bg-white p-5 text-left shadow-sm md:p-8'>
-            <h2 className='mb-4 border-b border-light-gray pb-3 text-base font-bold text-primary-dark md:text-lg'>
+        <div className='border-light-gray rounded-xl border bg-white p-5 text-left shadow-sm md:p-8'>
+            <h2 className='border-light-gray text-primary-dark mb-4 border-b pb-3 text-base font-bold md:text-lg'>
                 {title}
             </h2>
             <div className='space-y-4'>{children}</div>
@@ -268,8 +268,8 @@ function SubSection({
     children: React.ReactNode;
 }) {
     return (
-        <div className='rounded-lg bg-primary-light p-4'>
-            <h3 className='mb-2 text-sm font-bold text-primary-dark'>
+        <div className='bg-primary-light rounded-lg p-4'>
+            <h3 className='text-primary-dark mb-2 text-sm font-bold'>
                 {title}
             </h3>
             {children}
@@ -285,9 +285,9 @@ function DefinitionItem({
     children: React.ReactNode;
 }) {
     return (
-        <li className='flex flex-col gap-0.5 border-b border-light-gray pb-3 last:border-0 last:pb-0'>
-            <span className='text-sm font-bold text-accent-dark'>{term}</span>
-            <span className='text-sm text-primary-dark'>{children}</span>
+        <li className='border-light-gray flex flex-col gap-0.5 border-b pb-3 last:border-0 last:pb-0'>
+            <span className='text-accent-dark text-sm font-bold'>{term}</span>
+            <span className='text-primary-dark text-sm'>{children}</span>
         </li>
     );
 }
@@ -297,7 +297,7 @@ function BulletList({ items }: { items: string[] }) {
         <ul className='space-y-2 pl-1'>
             {items.map((item, i) => (
                 <li key={i} className='flex gap-2 text-sm'>
-                    <span className='mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-accent-dark' />
+                    <span className='bg-accent-dark mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full' />
                     <span>{item}</span>
                 </li>
             ))}
