@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { FaGithub } from 'react-icons/fa';
 
 const currentYear = new Date().getFullYear();
@@ -17,6 +18,15 @@ const Footer = () => (
             <p>
                 © {currentYear} {license}
             </p>
+        </div>
+
+        <div className='flex flex-col items-center gap-1'>
+            <Link href='/terms-of-service' className='hover:text-grey'>
+                Regulamin
+            </Link>
+            <Link href='/privacy-policy' className='hover:text-grey'>
+                Polityka prywatności
+            </Link>
         </div>
 
         <div className='flex flex-col items-center md:ml-8 md:items-start'>
