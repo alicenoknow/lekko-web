@@ -22,7 +22,7 @@ interface Props {
 }
 
 const labelClass =
-    'shrink-0 text-left text-sm font-bold text-primary-dark uppercase md:w-32 md:text-lg';
+    'shrink-0 text-sm font-bold text-primary-dark uppercase md:w-32 md:text-lg';
 
 export default function CalendarEventForm({
     initial,
