@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useCallback } from 'react';
+import { Suspense, useCallback, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useNews } from '@/hooks/useNews';
 import NewsCard from '@/components/news/NewsCard';
@@ -26,7 +26,13 @@ function NewsContent() {
         [router]
     );
 
-    if (isLoading) return <LoadingState className='flex justify-center py-8' />;
+    const outOfRange = !!data?.pagination_info.is_out_of_range_page && page > 1;
+    useEffect(() => {
+        if (outOfRange) router.replace('/news');
+    }, [outOfRange, router]);
+
+    if (isLoading || outOfRange)
+        return <LoadingState className='flex justify-center py-8' />;
     if (isError || !data)
         return (
             <QueryErrorState

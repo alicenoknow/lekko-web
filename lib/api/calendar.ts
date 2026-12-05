@@ -22,17 +22,7 @@ const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 export async function fetchCalendarEvents(
     params: CalendarParams = {}
 ): Promise<CalendarData> {
-    if (USE_MOCK_API) {
-        const data = mockCalendarEvents
-            .filter(
-                (e) =>
-                    (!params.from ||
-                        (e.end_date ?? e.start_date) >= params.from) &&
-                    (!params.to || e.start_date <= params.to)
-            )
-            .map((e) => ({ ...e }));
-        return mockDelay({ data });
-    }
+    if (USE_MOCK_API) return mockDelay(filterMockEvents(params));
 
     return apiRequest<CalendarData>(() =>
         axios.get(`${API_URL}/api/v1/calendar`, { params })
@@ -133,4 +123,16 @@ function pickCalendarInput(input: CalendarEventInput): CalendarEventInput {
         details_url,
         results_url,
     };
+}
+
+/** Compares date-only strings; any time part on the bounds is ignored. */
+export function filterMockEvents({ from, to }: CalendarParams): CalendarData {
+    const fromDate = from?.slice(0, 10);
+    const toDate = to?.slice(0, 10);
+    const data = mockCalendarEvents.filter(
+        (e) =>
+            (!fromDate || (e.end_date ?? e.start_date) >= fromDate) &&
+            (!toDate || e.start_date <= toDate)
+    );
+    return { data: data.map((e) => ({ ...e })) };
 }

@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { FaArrowLeft } from 'react-icons/fa';
 import { useNewsPost } from '@/hooks/useNews';
+import { NewsNotFoundError } from '@/lib/api/news';
+import { EmptyState } from '@/components/EmptyState';
 import { LoadingState } from '@/components/LoadingState';
 import { QueryErrorState } from '@/components/error/QueryErrorState';
 import NewsBody from '@/components/news/NewsBody';
@@ -12,7 +14,7 @@ import { txt } from '@/nls/texts';
 
 export default function NewsPostPage() {
     const { slug } = useParams<{ slug: string }>();
-    const { data: post, isLoading, isError, refetch } = useNewsPost(slug);
+    const { data: post, isLoading, error, refetch } = useNewsPost(slug);
 
     return (
         <>
@@ -24,13 +26,16 @@ export default function NewsPostPage() {
             </Link>
             {isLoading ? (
                 <LoadingState className='flex justify-center py-8' />
-            ) : isError || !post ? (
+            ) : error instanceof NewsNotFoundError ? (
+                <EmptyState message={txt.news.notFound} />
+            ) : error || !post ? (
                 <QueryErrorState
-                    message={txt.news.notFound}
+                    message={txt.news.error}
                     onRetry={() => void refetch()}
                 />
             ) : (
                 <article className='flex flex-col gap-4 text-left'>
+                    <title>{`${post.title} | Lekkoatletawka`}</title>
                     {post.published_at && (
                         <time
                             dateTime={post.published_at}

@@ -26,6 +26,7 @@ export interface CalendarData {
     data: readonly CalendarEvent[];
 }
 
+/** Date-only bounds (YYYY-MM-DD, Polish calendar date), inclusive. */
 export interface CalendarParams {
     from?: string;
     to?: string;

@@ -20,17 +20,17 @@ const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 export const NEWS_PAGE_SIZE = 5;
 export const ADMIN_NEWS_PAGE_SIZE = 10;
 
+export class NewsNotFoundError extends Error {
+    constructor(slug: string) {
+        super(`News post not found: ${slug}`);
+        this.name = 'NewsNotFoundError';
+    }
+}
+
 // --- Public ---
 
 export async function fetchNews(page = 1): Promise<NewsData> {
-    if (USE_MOCK_API)
-        return mockDelay(
-            paginate(
-                mockNews.filter((n) => n.status === 'published'),
-                page,
-                NEWS_PAGE_SIZE
-            )
-        );
+    if (USE_MOCK_API) return mockDelay(paginateMockNews(page));
 
     return apiRequest<NewsData>(() =>
         axios.get(`${API_URL}/api/v1/news`, { params: { page_no: page } })
@@ -42,13 +42,22 @@ export async function fetchNewsBySlug(slug: string): Promise<NewsPost> {
         const post = mockNews.find(
             (n) => n.slug === slug && n.status === 'published'
         );
-        if (!post) throw new Error('Not found');
+        if (!post) {
+            await mockDelay(null);
+            throw new NewsNotFoundError(slug);
+        }
         return mockDelay({ ...post });
     }
 
-    return apiRequest<NewsPost>(() =>
-        axios.get(`${API_URL}/api/v1/news/${encodeURIComponent(slug)}`)
-    );
+    try {
+        return await apiRequest<NewsPost>(() =>
+            axios.get(`${API_URL}/api/v1/news/${encodeURIComponent(slug)}`)
+        );
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 404)
+            throw new NewsNotFoundError(slug);
+        throw error;
+    }
 }
 
 // --- Admin (assumed endpoints; backend doesn't have them yet) ---
@@ -160,6 +169,15 @@ export async function deleteNews(
 }
 
 // --- Mock helpers ---
+
+/** Public view of the mock store: published posts only. */
+export function paginateMockNews(page: number): NewsData {
+    return paginate(
+        mockNews.filter((n) => n.status === 'published'),
+        page,
+        NEWS_PAGE_SIZE
+    );
+}
 
 function pickNewsInput({ title, excerpt, content, image_url }: NewsInput) {
     return { title, excerpt, content, image_url };
