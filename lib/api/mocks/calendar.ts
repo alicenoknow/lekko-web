@@ -1,4 +1,10 @@
-import { CalendarEvent } from '@/types/calendar';
+import {
+    CALENDAR_CATEGORIES,
+    CalendarEvent,
+    CalendarEventInput,
+} from '@/types/calendar';
+import { ValidationApiError, ValidationErrorDetailsType } from '@/types/errors';
+import { mockValidationError } from '.';
 
 export const mockCalendarEvents: CalendarEvent[] = [
     {
@@ -8,6 +14,7 @@ export const mockCalendarEvents: CalendarEvent[] = [
         end_date: null,
         location: 'Łódź',
         country: 'POL',
+        category: 'meeting',
         details_url: null,
         results_url: null,
     },
@@ -18,6 +25,7 @@ export const mockCalendarEvents: CalendarEvent[] = [
         end_date: null,
         location: 'Toruń',
         country: 'POL',
+        category: 'meeting',
         details_url: null,
         results_url: null,
     },
@@ -28,6 +36,7 @@ export const mockCalendarEvents: CalendarEvent[] = [
         end_date: '2027-02-21',
         location: 'Toruń',
         country: 'POL',
+        category: 'championship',
         details_url: null,
         results_url: null,
     },
@@ -38,6 +47,7 @@ export const mockCalendarEvents: CalendarEvent[] = [
         end_date: '2027-03-07',
         location: 'TBA',
         country: null,
+        category: 'championship',
         details_url: null,
         results_url: null,
     },
@@ -48,6 +58,7 @@ export const mockCalendarEvents: CalendarEvent[] = [
         end_date: '2026-08-16',
         location: 'Birmingham',
         country: 'GBR',
+        category: 'championship',
         details_url: null,
         results_url: 'https://lekko.space',
     },
@@ -58,7 +69,26 @@ export const mockCalendarEvents: CalendarEvent[] = [
         end_date: null,
         location: 'Chorzów',
         country: 'POL',
+        category: 'meeting',
         details_url: null,
         results_url: 'https://lekko.space',
     },
 ];
+
+/** Mirrors the validation we expect from the backend. */
+export function mockValidateCalendarEvent(
+    input: CalendarEventInput
+): ValidationApiError | null {
+    for (const field of ['name', 'start_date', 'location'] as const) {
+        if (!input[field]?.trim())
+            return mockValidationError(
+                field,
+                ValidationErrorDetailsType.Required
+            );
+    }
+    if (input.end_date && input.end_date < input.start_date)
+        return mockValidationError('end_date', ValidationErrorDetailsType.Gte);
+    if (!CALENDAR_CATEGORIES.includes(input.category))
+        return mockValidationError('category', ValidationErrorDetailsType.OneOf);
+    return null;
+}

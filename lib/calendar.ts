@@ -1,4 +1,6 @@
-import { CalendarEvent } from '@/types/calendar';
+import { CalendarEvent, CalendarEventInput } from '@/types/calendar';
+import { isValidUrl } from '@/lib/url';
+import { txt } from '@/nls/texts';
 
 export interface CalendarMonthGroup {
     key: string;
@@ -42,4 +44,20 @@ export function groupEventsByMonth(
         group.events.push(event);
     }
     return groups;
+}
+
+/** Client-side validation; returns a Polish error message or null. */
+export function validateCalendarInput(
+    input: CalendarEventInput
+): string | null {
+    if (!input.name.trim() || !input.start_date || !input.location.trim())
+        return txt.admin.calendar.requiredFields;
+    if (input.end_date && input.end_date < input.start_date)
+        return txt.admin.calendar.invalidDates;
+    if (
+        (input.details_url && !isValidUrl(input.details_url)) ||
+        (input.results_url && !isValidUrl(input.results_url))
+    )
+        return txt.admin.invalidUrl;
+    return null;
 }

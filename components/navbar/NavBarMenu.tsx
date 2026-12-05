@@ -6,6 +6,7 @@ import MenuLogo from './MenuLogo';
 import { txt } from '@/nls/texts';
 import NavButton from './NavButton';
 import UserNav from './UserNav';
+import { AdminOnly } from '@/components/auth/AdminOnly';
 
 export function NavBarMenu() {
     const [isOpen, setIsOpen] = useState(false);
@@ -55,6 +56,9 @@ export function NavBarMenu() {
                     <NavButton title={txt.calendar.title} link='/calendar' />
                     <NavButton title={txt.typer} link='/typer' />
                     <NavButton title={txt.ranking.title} link='/ranking' />
+                    <AdminOnly>
+                        <NavButton title={txt.admin.nav} link='/admin' />
+                    </AdminOnly>
                     <NavButton
                         title={txt.nav.lekkoSpace}
                         link='https://lekko.space'

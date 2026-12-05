@@ -20,12 +20,14 @@ function NewsCard({ post }: { post: NewsListItem }) {
                     />
                 )}
                 <div className='flex flex-1 flex-col gap-2 p-5'>
-                    <time
-                        dateTime={post.published_at}
-                        className='text-sm text-grey'
-                    >
-                        {formatDate(post.published_at)}
-                    </time>
+                    {post.published_at && (
+                        <time
+                            dateTime={post.published_at}
+                            className='text-sm text-grey'
+                        >
+                            {formatDate(post.published_at)}
+                        </time>
+                    )}
                     <h2 className='text-lg font-bold md:text-xl'>
                         {post.title}
                     </h2>

@@ -3,6 +3,7 @@ import Flag from 'react-world-flags';
 import { CalendarEvent } from '@/types/calendar';
 import { formatDateRange } from '@/lib/dateUtils';
 import { txt } from '@/nls/texts';
+import CategoryBadge from './CategoryBadge';
 
 const linkClass =
     'rounded-lg border border-accent-dark px-3 py-1 text-sm font-semibold text-accent-dark uppercase hover:bg-accent-dark hover:text-primary-light';
@@ -11,9 +12,15 @@ function CalendarEventItem({ event }: { event: CalendarEvent }) {
     return (
         <li className='flex flex-col gap-3 rounded-xl border border-light-gray bg-white p-4 text-left shadow-sm md:flex-row md:items-center md:justify-between'>
             <div className='flex flex-col gap-1'>
-                <time dateTime={event.start_date} className='text-sm text-grey'>
-                    {formatDateRange(event.start_date, event.end_date)}
-                </time>
+                <div className='flex flex-wrap items-center gap-2'>
+                    <time
+                        dateTime={event.start_date}
+                        className='text-sm text-grey'
+                    >
+                        {formatDateRange(event.start_date, event.end_date)}
+                    </time>
+                    <CategoryBadge category={event.category} />
+                </div>
                 <h3 className='text-lg font-bold'>{event.name}</h3>
                 <p className='flex items-center gap-2 text-sm text-grey'>
                     {event.country && (

@@ -6,6 +6,7 @@ import { FaArrowLeft } from 'react-icons/fa';
 import { useNewsPost } from '@/hooks/useNews';
 import { LoadingState } from '@/components/LoadingState';
 import { QueryErrorState } from '@/components/error/QueryErrorState';
+import NewsBody from '@/components/news/NewsBody';
 import { formatDate } from '@/lib/dateUtils';
 import { txt } from '@/nls/texts';
 
@@ -30,12 +31,14 @@ export default function NewsPostPage() {
                 />
             ) : (
                 <article className='flex flex-col gap-4 text-left'>
-                    <time
-                        dateTime={post.published_at}
-                        className='text-sm text-grey'
-                    >
-                        {formatDate(post.published_at)}
-                    </time>
+                    {post.published_at && (
+                        <time
+                            dateTime={post.published_at}
+                            className='text-sm text-grey'
+                        >
+                            {formatDate(post.published_at)}
+                        </time>
+                    )}
                     <h1 className='text-3xl font-bold'>{post.title}</h1>
                     {post.image_url && (
                         <img
@@ -44,11 +47,7 @@ export default function NewsPostPage() {
                             className='max-h-96 w-full rounded-xl bg-primary-dark object-cover'
                         />
                     )}
-                    {post.content.split(/\n{2,}/).map((paragraph, i) => (
-                        <p key={i} className='leading-relaxed'>
-                            {paragraph}
-                        </p>
-                    ))}
+                    <NewsBody content={post.content} />
                 </article>
             )}
         </>

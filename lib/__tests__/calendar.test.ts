@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { groupEventsByMonth, isPastEvent, monthLabel } from '../calendar';
+import {
+    groupEventsByMonth,
+    isPastEvent,
+    monthLabel,
+    validateCalendarInput,
+} from '../calendar';
+import { txt } from '@/nls/texts';
 import { CalendarEvent } from '@/types/calendar';
 
 function event(
@@ -14,6 +20,7 @@ function event(
         end_date,
         location: 'Toruń',
         country: 'POL',
+        category: 'meeting',
         details_url: null,
         results_url: null,
     };
@@ -61,5 +68,31 @@ describe('isPastEvent', () => {
 
     it('treats an event on today as not past', () => {
         expect(isPastEvent(event(1, '2026-12-05'), '2026-12-05')).toBe(false);
+    });
+});
+
+describe('validateCalendarInput', () => {
+    const { id: _id, ...valid } = event(1, '2027-02-20', '2027-02-21');
+
+    it('accepts valid input', () => {
+        expect(validateCalendarInput(valid)).toBeNull();
+    });
+
+    it('requires name, start date and location', () => {
+        expect(validateCalendarInput({ ...valid, location: '' })).toBe(
+            txt.admin.calendar.requiredFields
+        );
+    });
+
+    it('rejects end date before start date', () => {
+        expect(
+            validateCalendarInput({ ...valid, end_date: '2027-02-19' })
+        ).toBe(txt.admin.calendar.invalidDates);
+    });
+
+    it('rejects invalid links', () => {
+        expect(validateCalendarInput({ ...valid, details_url: 'foo' })).toBe(
+            txt.admin.invalidUrl
+        );
     });
 });
