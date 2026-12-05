@@ -3,6 +3,13 @@ const nextConfig = {
     output: 'standalone',
     turbopack: {},
 
+    async redirects() {
+        return [
+            // Ranking moved into the typer section; query params are kept.
+            { source: '/ranking', destination: '/typer/ranking', permanent: true },
+        ];
+    },
+
     async headers() {
         return [
             {

@@ -5,7 +5,9 @@ import {
     NewsNotFoundError,
     paginateMockNews,
 } from '../api/news';
-import { mockNews } from '../api/mocks/news';
+import { mockNews as allMockNews } from '../api/mocks/news';
+
+const mockNews = allMockNews.filter((n) => n.status === 'published');
 
 describe('paginateMockNews', () => {
     it('returns the first page without content', () => {

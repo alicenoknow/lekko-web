@@ -4,7 +4,8 @@ import { logger } from '@/lib/logger';
 
 type MutationWithErrorOptions<TData, TError, TVariables, TContext> =
     UseMutationOptions<TData, TError, TVariables, TContext> & {
-        errorMessage: string;
+        /** Static message, or a function to derive it from the error. */
+        errorMessage: string | ((error: TError) => string);
         errorLogMessage?: string;
     };
 
@@ -21,7 +22,11 @@ export function useMutationWithError<
         ...rest,
         onError: (error, variables, context, mutation) => {
             logger.error(errorLogMessage ?? 'Mutation error', error);
-            showErrorDialog(errorMessage);
+            showErrorDialog(
+                typeof errorMessage === 'function'
+                    ? errorMessage(error)
+                    : errorMessage
+            );
             onError?.(error, variables, context, mutation);
         },
     });

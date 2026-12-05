@@ -54,9 +54,8 @@ export function NavBarMenu() {
                     <NavButton title={txt.news.title} link='/news' />
                     <NavButton title={txt.calendar.title} link='/calendar' />
                     <NavButton title={txt.typer} link='/typer' />
-                    <NavButton title={txt.ranking.title} link='/ranking' />
                     <NavButton
-                        title={txt.nav.lekkoSpace}
+                        title={txt.nav.stats}
                         link='https://lekko.space'
                         external
                     />

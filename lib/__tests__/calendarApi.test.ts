@@ -22,6 +22,6 @@ describe('filterMockEvents', () => {
     });
 
     it('returns nothing for an empty month', () => {
-        expect(ids({ from: '2026-12-01', to: '2026-12-31' })).toEqual([]);
+        expect(ids({ from: '2026-11-01', to: '2026-11-30' })).toEqual([]);
     });
 });

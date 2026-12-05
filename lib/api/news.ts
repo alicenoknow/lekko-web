@@ -1,11 +1,24 @@
 import axios from 'axios';
-import { NewsData, NewsListItem, NewsPost } from '@/types/news';
-import { handleError, isApiError } from './common';
-import { mockDelay, USE_MOCK_API } from './mocks';
-import { mockNews } from './mocks/news';
+import {
+    NewsData,
+    NewsInput,
+    NewsListItem,
+    NewsPost,
+    NewsStatus,
+} from '@/types/news';
+import { PaginationInfo } from '@/types/pagination';
+import {
+    apiRequest,
+    EmptyResponse,
+    getAuthConfig,
+    handleError,
+} from './common';
+import { mockDelay, mockNotFoundError, nextId, USE_MOCK_API } from './mocks';
+import { mockNews, mockValidateNews, uniqueSlug } from './mocks/news';
 
 const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 export const NEWS_PAGE_SIZE = 5;
+export const ADMIN_NEWS_PAGE_SIZE = 10;
 
 export class NewsNotFoundError extends Error {
     constructor(slug: string) {
@@ -14,32 +27,32 @@ export class NewsNotFoundError extends Error {
     }
 }
 
+// --- Public ---
+
 export async function fetchNews(page = 1): Promise<NewsData> {
     if (USE_MOCK_API) return mockDelay(paginateMockNews(page));
 
-    const res = await axios.get(`${API_URL}/api/v1/news`, {
-        params: { page_no: page },
-    });
-    if (isApiError(res.data)) throw handleError(res.data);
-    return res.data;
+    return apiRequest<NewsData>(() =>
+        axios.get(`${API_URL}/api/v1/news`, { params: { page_no: page } })
+    );
 }
 
 export async function fetchNewsBySlug(slug: string): Promise<NewsPost> {
     if (USE_MOCK_API) {
-        const post = mockNews.find((n) => n.slug === slug);
+        const post = mockNews.find(
+            (n) => n.slug === slug && n.status === 'published'
+        );
         if (!post) {
             await mockDelay(null);
             throw new NewsNotFoundError(slug);
         }
-        return mockDelay(post);
+        return mockDelay({ ...post });
     }
 
     try {
-        const res = await axios.get(
-            `${API_URL}/api/v1/news/${encodeURIComponent(slug)}`
+        return await apiRequest<NewsPost>(() =>
+            axios.get(`${API_URL}/api/v1/news/${encodeURIComponent(slug)}`)
         );
-        if (isApiError(res.data)) throw handleError(res.data);
-        return res.data;
     } catch (error) {
         if (axios.isAxiosError(error) && error.response?.status === 404)
             throw new NewsNotFoundError(slug);
@@ -47,25 +60,156 @@ export async function fetchNewsBySlug(slug: string): Promise<NewsPost> {
     }
 }
 
+// --- Admin (assumed endpoints; backend doesn't have them yet) ---
+
+/** All posts, drafts included, newest first. */
+export async function fetchAdminNews(
+    token: string,
+    page = 1
+): Promise<NewsData> {
+    if (USE_MOCK_API) return mockDelay(paginate(mockNews, page));
+
+    return apiRequest<NewsData>(() =>
+        axios.get(`${API_URL}/api/v1/admin/news`, {
+            ...getAuthConfig(token),
+            params: { page_no: page },
+        })
+    );
+}
+
+export async function fetchAdminNewsById(
+    token: string,
+    id: number
+): Promise<NewsPost> {
+    if (USE_MOCK_API) return mockDelay({ ...findMock(id) });
+
+    return apiRequest<NewsPost>(() =>
+        axios.get(`${API_URL}/api/v1/admin/news/${id}`, getAuthConfig(token))
+    );
+}
+
+export async function createNews(
+    input: NewsInput,
+    token: string
+): Promise<NewsPost> {
+    if (USE_MOCK_API) {
+        const error = mockValidateNews(input);
+        if (error) throw handleError(error);
+        const post: NewsPost = {
+            ...pickNewsInput(input),
+            id: nextId(mockNews),
+            slug: uniqueSlug(input.title),
+            status: 'draft',
+            published_at: null,
+        };
+        mockNews.unshift(post);
+        return mockDelay({ ...post });
+    }
+
+    return apiRequest<NewsPost>(() =>
+        axios.post(`${API_URL}/api/v1/news`, input, getAuthConfig(token))
+    );
+}
+
+export async function updateNews(
+    id: number,
+    input: NewsInput,
+    token: string
+): Promise<NewsPost> {
+    if (USE_MOCK_API) {
+        const error = mockValidateNews(input);
+        if (error) throw handleError(error);
+        const post = findMock(id);
+        Object.assign(post, pickNewsInput(input), {
+            slug: uniqueSlug(input.title, id),
+        });
+        return mockDelay({ ...post });
+    }
+
+    return apiRequest<NewsPost>(() =>
+        axios.put(`${API_URL}/api/v1/news/${id}`, input, getAuthConfig(token))
+    );
+}
+
+export async function setNewsStatus(
+    id: number,
+    status: NewsStatus,
+    token: string
+): Promise<NewsPost> {
+    if (USE_MOCK_API) {
+        const post = findMock(id);
+        post.status = status;
+        if (status === 'published' && !post.published_at)
+            post.published_at = new Date().toISOString();
+        return mockDelay({ ...post });
+    }
+
+    const action = status === 'published' ? 'publish' : 'unpublish';
+    return apiRequest<NewsPost>(() =>
+        axios.post(
+            `${API_URL}/api/v1/news/${id}/${action}`,
+            undefined,
+            getAuthConfig(token)
+        )
+    );
+}
+
+export async function deleteNews(
+    id: number,
+    token: string
+): Promise<EmptyResponse> {
+    if (USE_MOCK_API) {
+        mockNews.splice(mockNews.indexOf(findMock(id)), 1);
+        return mockDelay({});
+    }
+
+    return apiRequest<EmptyResponse>(() =>
+        axios.delete(`${API_URL}/api/v1/news/${id}`, getAuthConfig(token))
+    );
+}
+
+// --- Mock helpers ---
+
+/** Public view of the mock store: published posts only. */
 export function paginateMockNews(page: number): NewsData {
-    const total_count = mockNews.length;
-    const total_pages = Math.max(1, Math.ceil(total_count / NEWS_PAGE_SIZE));
-    const start = (page - 1) * NEWS_PAGE_SIZE;
-    const data: NewsListItem[] = mockNews
-        .slice(start, start + NEWS_PAGE_SIZE)
+    return paginate(
+        mockNews.filter((n) => n.status === 'published'),
+        page,
+        NEWS_PAGE_SIZE
+    );
+}
+
+function pickNewsInput({ title, excerpt, content, image_url }: NewsInput) {
+    return { title, excerpt, content, image_url };
+}
+
+function findMock(id: number): NewsPost {
+    const post = mockNews.find((n) => n.id === id);
+    if (!post) throw handleError(mockNotFoundError());
+    return post;
+}
+
+function paginate(
+    posts: readonly NewsPost[],
+    page: number,
+    pageSize = ADMIN_NEWS_PAGE_SIZE
+): NewsData {
+    const total_count = posts.length;
+    const total_pages = Math.max(1, Math.ceil(total_count / pageSize));
+    const start = (page - 1) * pageSize;
+    const data: NewsListItem[] = posts
+        .slice(start, start + pageSize)
         .map(({ content: _content, ...item }) => item);
-    return {
-        data,
-        pagination_info: {
-            count: data.length,
-            total_count,
-            total_pages,
-            current_page: page,
-            next_page: page < total_pages ? page + 1 : null,
-            prev_page: page > 1 ? page - 1 : null,
-            is_first_page: page === 1,
-            is_last_page: page >= total_pages,
-            is_out_of_range_page: page < 1 || page > total_pages,
-        },
+    const pagination_info: PaginationInfo = {
+        count: data.length,
+        total_count,
+        total_pages,
+        current_page: page,
+        next_page: page < total_pages ? page + 1 : null,
+        prev_page: page > 1 ? page - 1 : null,
+        is_first_page: page === 1,
+        is_last_page: page >= total_pages,
+        is_out_of_range_page: page < 1 || page > total_pages,
     };
+    return { data, pagination_info };
 }

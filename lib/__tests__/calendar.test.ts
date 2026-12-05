@@ -1,5 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { groupEventsByMonth, isPastEvent, monthLabel } from '../calendar';
+import {
+    buildMonthGrid,
+    eventsInMonth,
+    eventsOnDay,
+    groupEventsByMonth,
+    isMonthKey,
+    shiftMonth,
+    isPastEvent,
+    monthLabel,
+    validateCalendarInput,
+} from '../calendar';
+import { txt } from '@/nls/texts';
 import { CalendarEvent } from '@/types/calendar';
 
 function event(
@@ -14,6 +25,7 @@ function event(
         end_date,
         location: 'Toruń',
         country: 'POL',
+        category: 'meeting',
         details_url: null,
         results_url: null,
     };
@@ -61,5 +73,91 @@ describe('isPastEvent', () => {
 
     it('treats an event on today as not past', () => {
         expect(isPastEvent(event(1, '2026-12-05'), '2026-12-05')).toBe(false);
+    });
+});
+
+describe('validateCalendarInput', () => {
+    const { id: _id, ...valid } = event(1, '2027-02-20', '2027-02-21');
+
+    it('accepts valid input', () => {
+        expect(validateCalendarInput(valid)).toBeNull();
+    });
+
+    it('requires name, start date and location', () => {
+        expect(validateCalendarInput({ ...valid, location: '' })).toBe(
+            txt.admin.calendar.requiredFields
+        );
+    });
+
+    it('rejects end date before start date', () => {
+        expect(
+            validateCalendarInput({ ...valid, end_date: '2027-02-19' })
+        ).toBe(txt.admin.calendar.invalidDates);
+    });
+
+    it('rejects invalid links', () => {
+        expect(validateCalendarInput({ ...valid, details_url: 'foo' })).toBe(
+            txt.admin.invalidUrl
+        );
+    });
+});
+
+describe('month grid', () => {
+    it('builds Monday-first weeks padded with adjacent days', () => {
+        // October 2026 starts on a Thursday and ends on a Saturday.
+        const weeks = buildMonthGrid('2026-10');
+        expect(weeks).toHaveLength(5);
+        expect(weeks[0]!.map((d) => d.date)).toEqual([
+            '2026-09-28',
+            '2026-09-29',
+            '2026-09-30',
+            '2026-10-01',
+            '2026-10-02',
+            '2026-10-03',
+            '2026-10-04',
+        ]);
+        expect(weeks[0]![2]!.inMonth).toBe(false);
+        expect(weeks[4]![6]).toEqual({
+            date: '2026-11-01',
+            day: 1,
+            inMonth: false,
+        });
+    });
+
+    it('handles a month that fills exactly four weeks', () => {
+        expect(buildMonthGrid('2027-02')).toHaveLength(4);
+    });
+
+    it('shifts months across year boundaries', () => {
+        expect(shiftMonth('2026-12', 1)).toBe('2027-01');
+        expect(shiftMonth('2027-01', -1)).toBe('2026-12');
+    });
+
+    it('validates month keys', () => {
+        expect(isMonthKey('2027-02')).toBe(true);
+        expect(isMonthKey('2027-13')).toBe(false);
+        expect(isMonthKey(null)).toBe(false);
+    });
+
+    it('finds events on a day, including multi-day events', () => {
+        const events = [
+            event(1, '2027-02-20', '2027-02-21'),
+            event(2, '2027-02-21'),
+        ];
+        expect(eventsOnDay(events, '2027-02-21').map((e) => e.id)).toEqual([
+            1, 2,
+        ]);
+        expect(eventsOnDay(events, '2027-02-22')).toEqual([]);
+    });
+
+    it('lists events overlapping a month, sorted', () => {
+        const events = [
+            event(1, '2027-03-02'),
+            event(2, '2027-02-27', '2027-03-01'),
+            event(3, '2027-04-01'),
+        ];
+        expect(eventsInMonth(events, '2027-03').map((e) => e.id)).toEqual([
+            2, 1,
+        ]);
     });
 });

@@ -1,84 +1,146 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { Suspense, useCallback, useMemo } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import { useCalendarEvents } from '@/hooks/useCalendar';
+import CalendarGrid from '@/components/calendar/CalendarGrid';
 import CalendarEventItem from '@/components/calendar/CalendarEventItem';
 import { LoadingState } from '@/components/LoadingState';
 import { EmptyState } from '@/components/EmptyState';
 import { QueryErrorState } from '@/components/error/QueryErrorState';
-import { groupEventsByMonth, isPastEvent } from '@/lib/calendar';
+import {
+    buildMonthGrid,
+    eventsInMonth,
+    isMonthKey,
+    isPastEvent,
+    monthLabel,
+    shiftMonth,
+} from '@/lib/calendar';
 import { todayIsoDate } from '@/lib/dateUtils';
 import { txt } from '@/nls/texts';
 
-type Tab = 'upcoming' | 'past';
+const navButtonClass =
+    'flex size-10 items-center justify-center rounded-lg bg-white text-primary-dark hover:bg-accent-light';
 
-const TABS: { id: Tab; label: string }[] = [
-    { id: 'upcoming', label: txt.calendar.upcoming },
-    { id: 'past', label: txt.calendar.past },
-];
-
-export default function CalendarPage() {
-    const [tab, setTab] = useState<Tab>('upcoming');
+function CalendarContent() {
+    const router = useRouter();
     const today = useMemo(() => todayIsoDate(), []);
-    const { data, isLoading, isError, refetch } = useCalendarEvents();
+    const currentMonth = today.slice(0, 7);
+    const param = useSearchParams().get('month');
+    const month = isMonthKey(param) ? param : currentMonth;
 
-    const groups = useMemo(() => {
-        const events = (data?.data ?? []).filter(
-            (e) => isPastEvent(e, today) === (tab === 'past')
-        );
-        return groupEventsByMonth(events, tab === 'past' ? 'desc' : 'asc');
-    }, [data, tab, today]);
+    // Fetch everything visible in the grid, including padding days.
+    const weeks = useMemo(() => buildMonthGrid(month), [month]);
+    const from = weeks[0]![0]!.date;
+    const to = weeks[weeks.length - 1]![6]!.date;
+    const { data, isLoading, isError, refetch } = useCalendarEvents({
+        from,
+        to,
+    });
+    const events = useMemo(() => data?.data ?? [], [data]);
+    const monthEvents = useMemo(
+        () => eventsInMonth(events, month),
+        [events, month]
+    );
+
+    const goTo = useCallback(
+        (key: string) =>
+            router.push(
+                key === currentMonth ? '/calendar' : `/calendar?month=${key}`,
+                { scroll: false }
+            ),
+        [router, currentMonth]
+    );
+
+    const [name, year] = monthLabel(month).split(' ');
 
     return (
         <>
-            <h1 className='common-page-title text-left'>
-                {txt.calendar.title}
-            </h1>
-            <div role='tablist' className='flex gap-2'>
-                {TABS.map(({ id, label }) => (
+            <div className='flex flex-wrap items-end justify-between gap-4'>
+                <h1 className='flex items-baseline gap-3 text-left'>
+                    <span className='text-4xl font-bold uppercase md:text-6xl'>
+                        {name}
+                    </span>
+                    <span className='text-2xl text-grey md:text-4xl'>
+                        {year}
+                    </span>
+                </h1>
+                <div className='flex items-center gap-2'>
                     <button
-                        key={id}
-                        role='tab'
-                        aria-selected={tab === id}
-                        onClick={() => setTab(id)}
-                        className={`rounded-lg px-4 py-2 font-semibold uppercase ${tab === id ? 'bg-accent-dark text-primary-light' : 'bg-white text-primary-dark hover:bg-accent-light'}`}
+                        onClick={() => goTo(shiftMonth(month, -1))}
+                        aria-label={txt.calendar.prevMonth}
+                        title={txt.calendar.prevMonth}
+                        className={navButtonClass}
                     >
-                        {label}
+                        <FaChevronLeft aria-hidden />
                     </button>
-                ))}
+                    <button
+                        onClick={() => goTo(currentMonth)}
+                        disabled={month === currentMonth}
+                        className='h-10 rounded-lg bg-white px-4 font-semibold uppercase hover:bg-accent-light disabled:opacity-50 disabled:hover:bg-white'
+                    >
+                        {txt.calendar.today}
+                    </button>
+                    <button
+                        onClick={() => goTo(shiftMonth(month, 1))}
+                        aria-label={txt.calendar.nextMonth}
+                        title={txt.calendar.nextMonth}
+                        className={navButtonClass}
+                    >
+                        <FaChevronRight aria-hidden />
+                    </button>
+                </div>
             </div>
-            {isLoading ? (
-                <LoadingState className='flex justify-center py-8' />
-            ) : isError ? (
+
+            {isError ? (
                 <QueryErrorState
                     message={txt.calendar.error}
                     onRetry={() => void refetch()}
                 />
-            ) : groups.length === 0 ? (
-                <EmptyState
-                    message={
-                        tab === 'past'
-                            ? txt.calendar.emptyPast
-                            : txt.calendar.emptyUpcoming
-                    }
-                />
             ) : (
-                groups.map((group) => (
-                    <section key={group.key} className='flex flex-col gap-3'>
+                <>
+                    <div
+                        className={`transition-opacity ${isLoading ? 'opacity-50' : ''}`}
+                    >
+                        <CalendarGrid
+                            month={month}
+                            events={events}
+                            today={today}
+                        />
+                    </div>
+                    <section className='flex flex-col gap-3'>
                         <h2 className='text-left text-xl font-bold'>
-                            {group.label}
+                            {txt.calendar.eventsInMonth}
                         </h2>
-                        <ul className='flex flex-col gap-3'>
-                            {group.events.map((event) => (
-                                <CalendarEventItem
-                                    key={event.id}
-                                    event={event}
-                                />
-                            ))}
-                        </ul>
+                        {isLoading ? (
+                            <LoadingState className='flex justify-center py-8' />
+                        ) : monthEvents.length === 0 ? (
+                            <EmptyState message={txt.calendar.emptyMonth} />
+                        ) : (
+                            <ul className='flex flex-col gap-3'>
+                                {monthEvents.map((event) => (
+                                    <CalendarEventItem
+                                        key={event.id}
+                                        event={event}
+                                        isPast={isPastEvent(event, today)}
+                                    />
+                                ))}
+                            </ul>
+                        )}
                     </section>
-                ))
+                </>
             )}
         </>
+    );
+}
+
+export default function CalendarPage() {
+    return (
+        <Suspense
+            fallback={<LoadingState className='flex justify-center py-8' />}
+        >
+            <CalendarContent />
+        </Suspense>
     );
 }

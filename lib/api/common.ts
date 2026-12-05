@@ -1,3 +1,4 @@
+import axios, { AxiosResponse } from 'axios';
 import {
     ValidationErrorDetailsType,
     ApiErrorType,
@@ -60,4 +61,28 @@ export function handleValidationApiError(error: ValidationApiError): string {
 
 export function isApiError(error: unknown): error is ApiErrorType {
     return typeof error === 'object' && error !== null && 'error_type' in error;
+}
+
+/**
+ * Runs an axios request and maps API errors (both 2xx bodies with
+ * `error_type` and non-2xx responses) to Polish messages via `handleError()`.
+ */
+export async function apiRequest<T>(
+    request: () => Promise<AxiosResponse<T | ApiErrorType>>
+): Promise<T> {
+    let res: AxiosResponse<T | ApiErrorType>;
+    try {
+        res = await request();
+    } catch (e) {
+        if (axios.isAxiosError(e) && isApiError(e.response?.data))
+            throw handleError(e.response.data);
+        throw e;
+    }
+    if (isApiError(res.data)) throw handleError(res.data);
+    return res.data;
+}
+
+/** API functions throw `handleError()` strings; anything else gets the fallback. */
+export function getErrorMessage(error: unknown, fallback: string): string {
+    return typeof error === 'string' && error ? error : fallback;
 }
