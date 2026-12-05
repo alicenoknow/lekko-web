@@ -47,12 +47,11 @@ export async function fetchMyAnswerById(
 export async function createAnswer(
     token: string,
     question_id: number,
-    content: AnswerContent,
-    user_id: number
+    content: AnswerContent
 ): Promise<CreateAnswerResponse> {
     const res = await axios.post(
         `${API_URL}/api/v1/users/me/answers`,
-        { content, question_id, user_id },
+        { question_id, content },
         getAuthConfig(token)
     );
     if (isApiError(res.data)) throw handleError(res.data);
@@ -62,13 +61,11 @@ export async function createAnswer(
 export async function updateAnswer(
     token: string,
     id: number,
-    content: AnswerContent,
-    question_id: number,
-    user_id: number
+    content: AnswerContent
 ): Promise<UpdateAnswerResponse> {
     const res = await axios.put(
         `${API_URL}/api/v1/users/me/answers/${id}`,
-        { content, question_id, user_id },
+        { content },
         getAuthConfig(token)
     );
     if (isApiError(res.data)) throw handleError(res.data);
@@ -87,6 +84,7 @@ export async function deleteAnswer(
     return res.data;
 }
 
+// Other users' answers are returned only after the event deadline.
 export async function fetchAllAnswers(
     token: string,
     params?: {

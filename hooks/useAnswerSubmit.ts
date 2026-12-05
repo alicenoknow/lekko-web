@@ -5,7 +5,6 @@ import { Answer, AnswerContent } from '@/types/answers';
 import { queryClient } from '@/context/QueryProvider';
 import { useErrorStore } from '@/store/error';
 import { txt } from '@/nls/texts';
-import { useUserStore } from '@/store/user';
 import { logger } from '@/lib/logger';
 import { getErrorMessage } from '@/lib/api/common';
 
@@ -22,7 +21,6 @@ export function useAnswerSubmit(
     setIsModified: (isModified: boolean) => void
 ) {
     const { showErrorDialog } = useErrorStore();
-    const user = useUserStore((s) => s.user);
 
     const { mutate: create, isPending: isCreating } = useMutation({
         mutationFn: ({
@@ -31,7 +29,7 @@ export function useAnswerSubmit(
         }: {
             questionId: number;
             content: AnswerContent;
-        }) => createAnswer(token, questionId, content, Number(user!.sub)),
+        }) => createAnswer(token, questionId, content),
         onSuccess: refreshAnswers,
         onError: (error) => {
             logger.error('Cannot create answer.', error);
@@ -40,15 +38,8 @@ export function useAnswerSubmit(
     });
 
     const { mutate: update, isPending: isUpdating } = useMutation({
-        mutationFn: ({
-            id,
-            questionId,
-            content,
-        }: {
-            id: number;
-            questionId: number;
-            content: AnswerContent;
-        }) => updateAnswer(token, id, content, questionId, Number(user!.sub)),
+        mutationFn: ({ id, content }: { id: number; content: AnswerContent }) =>
+            updateAnswer(token, id, content),
         onSuccess: refreshAnswers,
         onError: (error) => {
             logger.error('Cannot update answer.', error);
@@ -73,14 +64,7 @@ export function useAnswerSubmit(
                     options
                 );
             } else {
-                update(
-                    {
-                        id: answer.id,
-                        questionId: answer.question_id,
-                        content: answer.content,
-                    },
-                    options
-                );
+                update({ id: answer.id, content: answer.content }, options);
             }
         },
         [create, update, setIsModified]
