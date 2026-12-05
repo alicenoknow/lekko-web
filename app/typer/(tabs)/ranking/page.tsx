@@ -36,7 +36,7 @@ function buildRankingUrl(params: {
     if (params.page !== undefined && params.page > 1)
         p.set('page', String(params.page));
     const qs = p.toString();
-    return qs ? `/ranking?${qs}` : '/ranking';
+    return qs ? `/typer/ranking?${qs}` : '/typer/ranking';
 }
 
 function RankingContent() {
@@ -62,7 +62,7 @@ function RankingContent() {
 
             const parsedEventId = Number.parseInt(val, 10);
             if (!Number.isFinite(parsedEventId)) {
-                router.push('/ranking');
+                router.push('/typer/ranking');
                 return;
             }
 

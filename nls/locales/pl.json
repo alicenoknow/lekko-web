@@ -36,7 +36,6 @@
     },
     "admin": {
         "title": "Panel administratora",
-        "nav": "Admin",
         "noAccess": "Brak dostępu. Ta strona jest dostępna tylko dla administratorów.",
         "add": "Dodaj",
         "edit": "Edytuj",
@@ -99,7 +98,7 @@
         }
     },
     "nav": {
-        "lekkoSpace": "lekko.space",
+        "stats": "Statystyki",
         "externalLink": "(otwiera się w nowej karcie)"
     },
     "login": {

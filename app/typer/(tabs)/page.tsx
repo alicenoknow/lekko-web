@@ -118,7 +118,7 @@ export default function EventsPage() {
                             handleToggleStatusRequest(event.id, event.status)
                         }
                         onGoToRanking={() =>
-                            router.push(`/ranking?eventId=${event.id}`)
+                            router.push(`/typer/ranking?eventId=${event.id}`)
                         }
                         isDeleting={isDeleting && deletingEventId === event.id}
                         isTogglingStatus={
