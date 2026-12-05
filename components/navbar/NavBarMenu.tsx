@@ -38,7 +38,7 @@ export function NavBarMenu() {
 
     return (
         <>
-            <div ref={buttonRef} className='z-[4] ml-auto block pr-4 md:hidden'>
+            <div ref={buttonRef} className='z-[4] ml-auto block pr-4 lg:hidden'>
                 <button
                     onClick={() => setIsOpen(!isOpen)}
                     className='z-[4] flex items-center rounded border-2 border-primary-dark px-2 py-2 text-primary-dark hover:border-grey hover:text-grey'
@@ -48,9 +48,9 @@ export function NavBarMenu() {
             </div>
             <div
                 ref={dropdownRef}
-                className={`${isOpen ? 'block' : 'hidden'} absolute top-full right-0 left-0 z-[5] border-b bg-accent-light md:relative md:top-auto md:flex md:w-auto md:flex-grow md:items-center md:border-b-0 md:bg-transparent`}
+                className={`${isOpen ? 'block' : 'hidden'} absolute top-full right-0 left-0 z-[5] border-b bg-accent-light lg:relative lg:top-auto lg:flex lg:w-auto lg:flex-grow lg:items-center lg:border-b-0 lg:bg-transparent`}
             >
-                <div className='ml-auto flex flex-col items-center gap-10 pb-6 text-lg font-semibold text-primary-dark uppercase md:flex-row md:items-center md:gap-6 md:pb-0'>
+                <div className='ml-auto flex flex-col items-center gap-10 pb-6 text-lg font-semibold text-primary-dark uppercase lg:flex-row lg:items-center lg:gap-6 lg:pb-0'>
                     <NavButton title={txt.news.title} link='/news' />
                     <NavButton title={txt.calendar.title} link='/calendar' />
                     <NavButton title={txt.typer} link='/typer' />

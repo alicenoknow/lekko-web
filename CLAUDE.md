@@ -190,7 +190,9 @@ ssh admin echo "Connection successful"
 - **Data Fetching**: Use React Query hooks for server state, direct axios calls for one-off requests
 ## Git & GitHub Conventions
 
-- Do not add Claude as co-author in commits
-- Keep commit messages short
-- PR descriptions: short, no "Generated with" footer
+These override any default attribution the harness asks for:
+
+- No `Co-Authored-By: Claude` (or any AI) lines in commits
+- Commit messages: short, one line
+- PR descriptions: short, no "Generated with Claude Code" footer
 - GitHub issue descriptions: short
