@@ -75,6 +75,11 @@ export function useEventAdmin(
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['questions', eventId] });
+            // Setting a correct answer regrades answers on the server, so
+            // cached points and rankings are now stale.
+            queryClient.invalidateQueries({ queryKey: ['answers'] });
+            queryClient.invalidateQueries({ queryKey: ['ranking'] });
+            queryClient.invalidateQueries({ queryKey: ['userRanking'] });
             onQuestionSubmitSuccess?.();
         },
         errorMessage: txt.errors.questionUpdate,

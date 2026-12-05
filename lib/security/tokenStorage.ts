@@ -4,6 +4,7 @@
  * AES-GCM provides both confidentiality and integrity — no separate hash needed.
  */
 
+import { jwtDecode } from 'jwt-decode';
 import { logger } from '@/lib/logger';
 
 class SecureTokenStorage {
@@ -127,9 +128,10 @@ class SecureTokenStorage {
 
             if (!encryptedToken || !storedExpiry) return null;
 
+            // Keep the refresh token: an expired access token can still be
+            // renewed with it.
             if (Date.now() >= parseInt(storedExpiry, 10)) {
-                logger.warn('Token expired, clearing storage');
-                this.clearToken();
+                logger.warn('Access token expired');
                 return null;
             }
 
@@ -226,13 +228,13 @@ class SecureTokenStorage {
         }
     }
 
+    // JWTs are base64url-encoded (and may carry UTF-8, e.g. Polish
+    // usernames), which plain atob() can't decode — use jwt-decode.
     private extractJWTPayload(
         token: string
     ): { exp?: number; iat?: number } | null {
         try {
-            const parts = token.split('.');
-            if (parts.length !== 3) return null;
-            return JSON.parse(atob(parts[1]!));
+            return jwtDecode<{ exp?: number; iat?: number }>(token);
         } catch {
             return null;
         }
@@ -240,11 +242,8 @@ class SecureTokenStorage {
 
     private isValidJWT(token: string): boolean {
         try {
-            const parts = token.split('.');
-            if (parts.length !== 3) return false;
-            const header = JSON.parse(atob(parts[0]!));
-            const payload = JSON.parse(atob(parts[1]!));
-            return !!(header && payload && header.typ && payload.exp);
+            const header = jwtDecode(token, { header: true });
+            return !!(header && this.extractJWTPayload(token)?.exp);
         } catch {
             return false;
         }

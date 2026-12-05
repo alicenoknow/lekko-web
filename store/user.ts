@@ -3,27 +3,38 @@ import { jwtDecode } from 'jwt-decode';
 import { User } from '@/types/user';
 import { logger } from '@/lib/logger';
 import { secureTokenStorage } from '@/lib/security/tokenStorage';
-import { refreshAccessToken } from '@/lib/api/auth';
+import { logoutUser, refreshAccessToken } from '@/lib/api/auth';
+import { ApiRequestError } from '@/lib/api/common';
+import { queryClient } from '@/context/QueryProvider';
+
+// Treat the token as expired slightly early to avoid racing the server.
+const EXPIRY_MARGIN_MS = 30 * 1000;
 
 interface UserStore {
     user: User | null;
     token: string | null;
     hydrated: boolean;
     tokenExpiry: number | null;
-    isRefreshing: boolean;
-    setUserFromToken: (accessToken: string, refreshToken?: string) => Promise<boolean>;
+    setUserFromToken: (
+        accessToken: string,
+        refreshToken?: string
+    ) => Promise<boolean>;
     setHydrated: () => Promise<void>;
-    logout: () => void;
-    checkTokenExpiry: () => boolean;
-    refreshTokenIfNeeded: () => Promise<void>;
+    logout: (options?: { revokeSession?: boolean }) => void;
+    /** Rotates the session. Resolves to the new access token, or null. */
+    refreshSession: () => Promise<string | null>;
+    /** Refreshes at half-life; logs out if the token expired and can't be renewed. */
+    ensureFreshToken: () => Promise<void>;
 }
+
+// Shared so concurrent callers don't each spend the (single-use) refresh token.
+let refreshInFlight: Promise<string | null> | null = null;
 
 export const useUserStore = create<UserStore>((set, get) => ({
     user: null,
     hydrated: false,
     token: null,
     tokenExpiry: null,
-    isRefreshing: false,
 
     setUserFromToken: async (accessToken: string, refreshToken?: string) => {
         try {
@@ -64,80 +75,89 @@ export const useUserStore = create<UserStore>((set, get) => ({
             try {
                 const payload = jwtDecode<User>(storedToken);
                 const expiry = payload.exp ? payload.exp * 1000 : null;
-                set({
-                    user: payload,
-                    token: storedToken,
-                    tokenExpiry: expiry,
-                    hydrated: true,
-                });
+                set({ user: payload, token: storedToken, tokenExpiry: expiry });
                 logger.info('User hydrated from secure storage');
             } catch (err) {
                 logger.error('Failed to hydrate user from stored token', err);
                 secureTokenStorage.clearToken();
-                set({
-                    user: null,
-                    token: null,
-                    tokenExpiry: null,
-                    hydrated: true,
-                });
+                set({ user: null, token: null, tokenExpiry: null });
             }
-        } else {
-            set({ hydrated: true });
+        } else if (await secureTokenStorage.getRefreshToken()) {
+            // Access token expired while the app was closed — renew it.
+            // A rejected refresh token logs out (and clears storage) inside
+            // refreshSession; a network failure keeps it for the next load.
+            await get().refreshSession();
         }
+        set({ hydrated: true });
     },
 
-    logout: () => {
+    logout: ({ revokeSession = false } = {}) => {
+        const { token } = get();
         secureTokenStorage.clearToken();
+        // Drop cached answers/rankings so the next user doesn't see them.
+        queryClient.clear();
         set({ user: null, token: null, tokenExpiry: null, hydrated: true });
+        if (revokeSession && token) {
+            logoutUser(token).catch((error) =>
+                logger.error('Failed to revoke session on server', error)
+            );
+        }
         logger.info('User logged out successfully');
     },
 
-    checkTokenExpiry: () => {
-        const state = get();
-        const { tokenExpiry } = state;
+    refreshSession: () => {
+        if (refreshInFlight) return refreshInFlight;
 
-        if (!tokenExpiry) return false;
+        refreshInFlight = (async () => {
+            const startToken = get().token;
+            const refreshToken = await secureTokenStorage.getRefreshToken();
+            if (!refreshToken) {
+                logger.warn('No refresh token available for refresh');
+                return null;
+            }
+            try {
+                const data = await refreshAccessToken(refreshToken);
+                const ok = await get().setUserFromToken(
+                    data.access_token,
+                    data.refresh_token
+                );
+                logger.info('Token refreshed successfully');
+                return ok ? data.access_token : null;
+            } catch (error) {
+                // Another tab may have rotated the refresh token first.
+                const stored = await secureTokenStorage.getToken();
+                if (
+                    stored &&
+                    stored !== startToken &&
+                    (await get().setUserFromToken(stored))
+                ) {
+                    return stored;
+                }
+                logger.error('Failed to refresh token', error);
+                if (error instanceof ApiRequestError && error.status === 401) {
+                    get().logout();
+                }
+                return null;
+            }
+        })().finally(() => {
+            refreshInFlight = null;
+        });
 
-        const now = Date.now();
-        const fiveMinutes = 5 * 60 * 1000;
-
-        if (now >= tokenExpiry) {
-            logger.warn('Token expired, logging out user');
-            state.logout();
-            return false;
-        }
-
-        if (tokenExpiry - now < fiveMinutes) {
-            logger.warn('Token expiring soon');
-            return false;
-        }
-
-        return true;
+        return refreshInFlight;
     },
 
-    refreshTokenIfNeeded: async () => {
-        const state = get();
+    ensureFreshToken: async () => {
+        const { token, tokenExpiry } = get();
+        if (!token) return;
 
-        if (!state.token || state.isRefreshing) return;
-        if (!secureTokenStorage.isTokenAtHalfLife()) return;
+        const expired =
+            !!tokenExpiry && Date.now() >= tokenExpiry - EXPIRY_MARGIN_MS;
+        if (!expired && !secureTokenStorage.isTokenAtHalfLife()) return;
 
-        const storedRefreshToken = await secureTokenStorage.getRefreshToken();
-        if (!storedRefreshToken) {
-            logger.warn('No refresh token available for refresh');
-            return;
-        }
-
-        set({ isRefreshing: true });
-        try {
-            logger.info('Refreshing token at half-life point');
-            const data = await refreshAccessToken(storedRefreshToken);
-            await get().setUserFromToken(data.access_token, data.refresh_token);
-            logger.info('Token refreshed successfully');
-        } catch (error) {
-            logger.error('Failed to refresh token, logging out', error);
+        const newToken = await get().refreshSession();
+        if (!newToken && expired && get().token === token) {
+            logger.warn('Token expired and could not be refreshed');
             get().logout();
-        } finally {
-            set({ isRefreshing: false });
         }
     },
 }));

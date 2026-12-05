@@ -46,7 +46,10 @@ export default function QuestionRenderer({
     const [answerPayload, setAnswerPayload] = useState<AnswerContent | null>(
         null
     );
-    const { onSubmit } = useAnswerSubmit(token, setIsModified);
+    const { onSubmit, isLoading: isSubmitting } = useAnswerSubmit(
+        token,
+        setIsModified
+    );
 
     useEffect(() => {
         if (answer?.content) {
@@ -56,12 +59,14 @@ export default function QuestionRenderer({
 
     const handleSubmit = useCallback(() => {
         if (!answerPayload) return;
-        onSubmit({
-            id: answer?.id ?? Date.now() * -1,
-            question_id: question.id,
-            content: answerPayload,
-        });
-        onSaveSuccess?.();
+        onSubmit(
+            {
+                id: answer?.id ?? Date.now() * -1,
+                question_id: question.id,
+                content: answerPayload,
+            },
+            onSaveSuccess
+        );
     }, [answerPayload, onSubmit, answer?.id, question.id, onSaveSuccess]);
 
     const handleAnswerChanged = useCallback((content: AnswerContent) => {
@@ -96,7 +101,7 @@ export default function QuestionRenderer({
                 </div>
                 <div className='border-t border-light-gray px-6 py-4 md:px-8 md:py-6'>
                     <QuestionFooterButtons
-                        isSubmitting={false}
+                        isSubmitting={isSubmitting}
                         isModified={isModified}
                         isPastDeadline={isPastDeadline}
                         onSubmit={handleSubmit}

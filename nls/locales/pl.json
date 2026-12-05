@@ -123,7 +123,7 @@
         "hasAccountText": "Masz już konto?",
         "passwordMismatch": "Podane hasła nie są takie same.",
         "success": "Zarejestrowano pomyślnie. Sprawdź skrzynkę pocztową, aby potwierdzić adres email.",
-        "error": "Nie udało się zarejstrować."
+        "error": "Nie udało się zarejestrować."
     },
     "confirmRegistration": {
         "header": "Potwierdzenie rejestracji",
@@ -140,7 +140,7 @@
         "repeatPassword": "Powtórz hasło",
         "send": "Wyślij",
         "login": "Zaloguj",
-        "register": "Zarejstruj",
+        "register": "Zarejestruj",
         "name": "Nazwa",
         "description": "Opis",
         "deadline": "Koniec",
@@ -245,8 +245,20 @@
         "email": "Podany email jest niepoprawny.",
         "requiredFields": "Wszystkie pola są wymagane.",
         "badRequest": "Nieprawidłowe żądanie.",
-        "badLogin": "Błąd logowania.",
-        "badAuth": "Błąd uwierzytelniania."
+        "badLogin": "Nieprawidłowy email lub hasło.",
+        "badAuth": "Błąd uwierzytelniania.",
+        "forbidden": "Brak uprawnień do wykonania tej akcji.",
+        "sessionExpired": "Sesja wygasła. Zaloguj się ponownie.",
+        "network": "Brak połączenia z serwerem. Sprawdź połączenie z internetem.",
+        "notFound": "Nie znaleziono zasobu.",
+        "rateLimit": "Zbyt wiele prób. Spróbuj ponownie za kilka minut.",
+        "emailSend": "Nie udało się wysłać wiadomości email. Spróbuj ponownie później.",
+        "emailTaken": "Ten adres email jest już zarejestrowany.",
+        "invalidVerificationToken": "Link aktywacyjny jest nieprawidłowy lub wygasł.",
+        "eventClosed": "Wydarzenie jest już zamknięte — nie można zmienić odpowiedzi.",
+        "alreadyAnswered": "Odpowiedź na to pytanie została już zapisana. Odśwież stronę.",
+        "pointsGranted": "Punkty za to pytanie zostały już przyznane.",
+        "passwordTooShort": "Hasło musi mieć co najmniej 8 znaków."
     },
     "countries": {
         "AFG": "Afganistan",

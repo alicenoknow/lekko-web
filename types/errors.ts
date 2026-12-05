@@ -2,6 +2,10 @@ export enum ErrorType {
     BadRequest = 'bad_request',
     LoginError = 'login_error',
     AuthError = 'auth_error',
+    NotFound = 'not_found',
+    RouteNotFound = 'not_found_error',
+    RateLimit = 'rate_limit_error',
+    EmailError = 'email_error',
     InternalServerError = 'internal_server_error',
 }
 
@@ -19,7 +23,8 @@ export enum ValidationErrorDetailsType {
     Max = 'max',
     IdOf = 'id_of',
     Eq = 'eq',
-    OneOf = 'one_of',
+    OneOf = 'oneof',
+    Validation = 'validation_error',
 }
 
 interface ValidationErrorDetails {
@@ -30,7 +35,8 @@ interface ValidationErrorDetails {
 
 export interface ValidationApiError {
     error_type: ValidationErrorType;
-    details: readonly ValidationErrorDetails[];
+    // Field-level errors, or a plain message (e.g. "email already registered").
+    details: readonly ValidationErrorDetails[] | string;
 }
 
 export interface ApiError {

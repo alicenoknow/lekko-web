@@ -24,6 +24,48 @@ export function getAuthConfig(token: string): AuthConfig {
     };
 }
 
+/**
+ * Error thrown by API calls (see `installApiInterceptors`). `message` is a
+ * Polish, user-facing text.
+ */
+export class ApiRequestError extends Error {
+    constructor(
+        message: string,
+        readonly status?: number,
+        readonly errorType?: string
+    ) {
+        super(message);
+        this.name = 'ApiRequestError';
+    }
+}
+
+/**
+ * User-facing message for an error thrown by an API call. Falls back to
+ * `fallback` when the backend gave nothing more specific than "generic".
+ */
+export function getErrorMessage(error: unknown, fallback: string): string {
+    const message =
+        typeof error === 'string'
+            ? error
+            : error instanceof ApiRequestError
+              ? error.message
+              : null;
+    return message && message !== txt.errors.generic ? message : fallback;
+}
+
+// Plain-text `details` the backend sends with some errors.
+const DETAIL_MESSAGES: Record<string, string> = {
+    'email already registered': txt.errors.emailTaken,
+    'invalid or expired verification token':
+        txt.errors.invalidVerificationToken,
+    'event is already closed': txt.errors.eventClosed,
+    'already answered by current user': txt.errors.alreadyAnswered,
+    'points already granted': txt.errors.pointsGranted,
+    'login or password is invalid': txt.errors.badLogin,
+    'session has expired': txt.errors.sessionExpired,
+    'auth token is expired': txt.errors.sessionExpired,
+};
+
 export function handleError(
     data?: ValidationApiError | ApiError | null
 ): string {
@@ -31,15 +73,25 @@ export function handleError(
         logger.error('Empty error data received from API');
         return txt.errors.generic;
     }
-    switch (data?.error_type) {
+    switch (data.error_type) {
         case ValidationErrorType.ValidationError:
             return handleValidationApiError(data as ValidationApiError);
         case ErrorType.BadRequest:
             return txt.errors.badRequest;
         case ErrorType.LoginError:
             return txt.errors.badLogin;
-        case ErrorType.AuthError:
-            return txt.errors.badAuth;
+        case ErrorType.AuthError: {
+            const details = String(data.details ?? '');
+            if (/forbidden/i.test(details)) return txt.errors.forbidden;
+            return DETAIL_MESSAGES[details] ?? txt.errors.badAuth;
+        }
+        case ErrorType.NotFound:
+        case ErrorType.RouteNotFound:
+            return txt.errors.notFound;
+        case ErrorType.RateLimit:
+            return txt.errors.rateLimit;
+        case ErrorType.EmailError:
+            return txt.errors.emailSend;
         case ErrorType.InternalServerError:
         default:
             return txt.errors.generic;
@@ -48,12 +100,20 @@ export function handleError(
 
 export function handleValidationApiError(error: ValidationApiError): string {
     logger.error(`Validation error: ${error.error_type}`, error.details);
-    for (const errorDetail of error.details) {
+    if (typeof error.details === 'string') {
+        return DETAIL_MESSAGES[error.details] ?? txt.errors.validation;
+    }
+    for (const errorDetail of error.details ?? []) {
+        const known = DETAIL_MESSAGES[errorDetail.details];
+        if (known) return known;
         switch (errorDetail.error_type) {
             case ValidationErrorDetailsType.Required:
                 return txt.errors.requiredFields;
             case ValidationErrorDetailsType.Email:
                 return txt.errors.email;
+            case ValidationErrorDetailsType.Min:
+                if (errorDetail.path?.includes('password'))
+                    return txt.errors.passwordTooShort;
         }
     }
     return txt.errors.validation;
@@ -80,9 +140,4 @@ export async function apiRequest<T>(
     }
     if (isApiError(res.data)) throw handleError(res.data);
     return res.data;
-}
-
-/** API functions throw `handleError()` strings; anything else gets the fallback. */
-export function getErrorMessage(error: unknown, fallback: string): string {
-    return typeof error === 'string' && error ? error : fallback;
 }

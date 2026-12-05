@@ -4,12 +4,16 @@ import { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
 import { registerUser } from '@/lib/api/auth';
+import { getErrorMessage as apiErrorMessage } from '@/lib/api/common';
 import { txt } from '@/nls/texts';
 import FormField from '@/components/forms/FormField';
 import ActionButton from '@/components/buttons/ActionButton';
 import { ErrorMessage } from '@/components/error/ErrorMessage';
 import { logger } from '@/lib/logger';
 import { AuthFormLayout } from '@/components/auth/AuthFormLayout';
+
+// Must match the backend's `min=8` rule.
+const MIN_PASSWORD_LENGTH = 8;
 
 function RegisterForm() {
     const router = useRouter();
@@ -40,7 +44,7 @@ function RegisterForm() {
             !email ||
             !password ||
             !passwordRepeat ||
-            password.length < 6 ||
+            password.length < MIN_PASSWORD_LENGTH ||
             password !== passwordRepeat
         );
     }, [form]);
@@ -51,7 +55,7 @@ function RegisterForm() {
         onSuccess: () => setRegistered(true),
         onError: (err) => {
             logger.error('Register error:', err);
-            setErrorMessage(typeof err === 'string' ? err : txt.register.error);
+            setErrorMessage(apiErrorMessage(err, txt.register.error));
         },
     });
 
@@ -69,8 +73,18 @@ function RegisterForm() {
     }, [router]);
 
     const getErrorMessage = () => {
-        if (form.password && form.passwordRepeat && form.password !== form.passwordRepeat)
+        if (
+            form.password &&
+            form.passwordRepeat &&
+            form.password !== form.passwordRepeat
+        )
             return txt.register.passwordMismatch;
+        if (
+            form.password &&
+            form.password.length < MIN_PASSWORD_LENGTH &&
+            (submitAttempted || form.passwordRepeat)
+        )
+            return txt.errors.passwordTooShort;
         if (submitAttempted && isFormInvalid) return txt.forms.fillAllInfo;
         return errorMessage;
     };
@@ -128,7 +142,7 @@ function RegisterForm() {
                 required
             />
             {registered ? (
-                <p className='text-lg font-semibold uppercase text-dark-green'>
+                <p className='text-lg font-semibold text-dark-green uppercase'>
                     {txt.register.success}
                 </p>
             ) : (

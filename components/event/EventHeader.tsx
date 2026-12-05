@@ -9,6 +9,7 @@ import { useCallback, useState } from 'react';
 import { FaTrophy, FaChevronDown, FaChevronUp } from 'react-icons/fa';
 import UserStats from '../ranking/UserStats';
 import { DeadlineDisplay } from './DeadlineDisplay';
+import { useIsPast } from '@/hooks/useIsPast';
 
 export default function EventHeader({
     event,
@@ -20,7 +21,7 @@ export default function EventHeader({
     place?: number | null | undefined;
 }) {
     const router = useRouter();
-    const isPastDeadline = new Date(event.deadline) < new Date();
+    const isPastDeadline = useIsPast(event.deadline);
     const deadline = new Date(event.deadline);
     const [isOpen, setIsOpen] = useState(false);
 

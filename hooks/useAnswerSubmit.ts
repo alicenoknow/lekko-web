@@ -7,6 +7,15 @@ import { useErrorStore } from '@/store/error';
 import { txt } from '@/nls/texts';
 import { useUserStore } from '@/store/user';
 import { logger } from '@/lib/logger';
+import { getErrorMessage } from '@/lib/api/common';
+
+const errorText = (error: unknown) =>
+    getErrorMessage(error, txt.errors.answerUpdate);
+
+// Wait for the refetch so a freshly created answer has its real id before
+// the mutation settles — otherwise a quick second save would create a duplicate.
+const refreshAnswers = () =>
+    queryClient.invalidateQueries({ queryKey: ['answers'] });
 
 export function useAnswerSubmit(
     token: string,
@@ -15,7 +24,7 @@ export function useAnswerSubmit(
     const { showErrorDialog } = useErrorStore();
     const user = useUserStore((s) => s.user);
 
-    const create = useMutation({
+    const { mutate: create, isPending: isCreating } = useMutation({
         mutationFn: ({
             questionId,
             content,
@@ -23,15 +32,14 @@ export function useAnswerSubmit(
             questionId: number;
             content: AnswerContent;
         }) => createAnswer(token, questionId, content, Number(user!.sub)),
-        onSuccess: () =>
-            queryClient.invalidateQueries({ queryKey: ['answers'] }),
-        onError: () => {
-            logger.error('Cannot create answer.');
-            showErrorDialog(txt.errors.answerUpdate);
+        onSuccess: refreshAnswers,
+        onError: (error) => {
+            logger.error('Cannot create answer.', error);
+            showErrorDialog(errorText(error));
         },
     });
 
-    const update = useMutation({
+    const { mutate: update, isPending: isUpdating } = useMutation({
         mutationFn: ({
             id,
             questionId,
@@ -41,37 +49,45 @@ export function useAnswerSubmit(
             questionId: number;
             content: AnswerContent;
         }) => updateAnswer(token, id, content, questionId, Number(user!.sub)),
-        onSuccess: () =>
-            queryClient.invalidateQueries({ queryKey: ['answers'] }),
-        onError: () => {
-            logger.error('Cannot update answer.');
-            showErrorDialog(txt.errors.answerUpdate);
+        onSuccess: refreshAnswers,
+        onError: (error) => {
+            logger.error('Cannot update answer.', error);
+            showErrorDialog(errorText(error));
         },
     });
 
     const onSubmit = useCallback(
-        (answer: Answer) => {
+        (answer: Answer, onSuccess?: () => void) => {
             if (!answer.content || !answer.question_id) return;
 
+            const options = {
+                onSuccess: () => {
+                    setIsModified(false);
+                    onSuccess?.();
+                },
+            };
+
             if (answer.id < 0) {
-                create.mutate({
-                    questionId: answer.question_id,
-                    content: answer.content,
-                });
+                create(
+                    { questionId: answer.question_id, content: answer.content },
+                    options
+                );
             } else {
-                update.mutate({
-                    id: answer.id,
-                    questionId: answer.question_id,
-                    content: answer.content,
-                });
+                update(
+                    {
+                        id: answer.id,
+                        questionId: answer.question_id,
+                        content: answer.content,
+                    },
+                    options
+                );
             }
-            setIsModified(false);
         },
-        [create, update]
+        [create, update, setIsModified]
     );
 
     return {
         onSubmit,
-        isLoading: create.isPending || update.isPending,
+        isLoading: isCreating || isUpdating,
     };
 }

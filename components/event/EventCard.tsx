@@ -13,6 +13,7 @@ import { AdminOnly } from '@/components/auth/AdminOnly';
 import { TyperEvent } from '@/types/events';
 import { txt } from '@/nls/texts';
 import { DeadlineDisplay } from './DeadlineDisplay';
+import { useIsPast } from '@/hooks/useIsPast';
 import React from 'react';
 
 interface Props {
@@ -36,7 +37,7 @@ function EventCard({
     isDeleting,
     isTogglingStatus,
 }: Props) {
-    const isPastDeadline = new Date(event.deadline) < new Date();
+    const isPastDeadline = useIsPast(event.deadline);
     const deadline = new Date(event.deadline);
     const eventActionIconClass = 'p-3';
 

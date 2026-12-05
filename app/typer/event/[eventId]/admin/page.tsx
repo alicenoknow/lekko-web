@@ -21,17 +21,22 @@ import ConfirmationDialog from '@/components/forms/ConfirmationDialog';
 import EventDetailsForm from '@/components/event/EventDetailsForm';
 import { type EventFormFields } from '@/components/event/EventDetailsForm';
 import { toLocalDatetimeInputFormat } from '@/lib/dateUtils';
+import { AdminOnly } from '@/components/auth/AdminOnly';
 
 const TEMP_QUESTION_ID = -1;
 
-export default function EventDetailAdminPage() {
+function EventDetailAdmin() {
     const { eventId: eventIdParam } = useParams<{ eventId: string }>();
     const eventId = parseInt(eventIdParam, 10);
     const validEventId = isNaN(eventId) ? 0 : eventId;
     const { token } = useAuthenticatedUser();
 
     const [isEventModified, setEventModified] = useState(false);
-    const [form, setForm] = useState({ name: '', description: '', deadline: '' });
+    const [form, setForm] = useState({
+        name: '',
+        description: '',
+        deadline: '',
+    });
     const [isOpenModal, setOpenModal] = useState(false);
     const [selectedType, setSelectedType] = useState<QuestionType>('athlete');
     const [currentQuestion, setCurrentQuestion] = useState<Question>({
@@ -77,8 +82,8 @@ export default function EventDetailAdminPage() {
         () => setOpenModal(false)
     );
 
-    const deleteConfirm = useConfirmationDialog<number>(
-        (id) => deleteQuestionQuery.mutate(id)
+    const deleteConfirm = useConfirmationDialog<number>((id) =>
+        deleteQuestionQuery.mutate(id)
     );
 
     useEffect(() => {
@@ -120,7 +125,12 @@ export default function EventDetailAdminPage() {
         return <Spinner />;
     }
 
-    if (!validEventId || eventQuery.isError || questionsQuery.isError || !eventQuery.data) {
+    if (
+        !validEventId ||
+        eventQuery.isError ||
+        questionsQuery.isError ||
+        !eventQuery.data
+    ) {
         return <ErrorMessage errorMessage={txt.events.notFound} />;
     }
 
@@ -159,7 +169,9 @@ export default function EventDetailAdminPage() {
                         <div className='absolute right-0 flex items-center gap-4'>
                             {selectedIndex > 0 && (
                                 <ActionIcon
-                                    label={<FaArrowLeft className='text-primary-light' />}
+                                    label={
+                                        <FaArrowLeft className='text-primary-light' />
+                                    }
                                     onClick={handlePrevQuestion}
                                 />
                             )}
@@ -168,7 +180,9 @@ export default function EventDetailAdminPage() {
                             </span>
                             {selectedIndex < questions.length - 1 && (
                                 <ActionIcon
-                                    label={<FaArrowRight className='text-primary-light' />}
+                                    label={
+                                        <FaArrowRight className='text-primary-light' />
+                                    }
                                     onClick={handleNextQuestion}
                                 />
                             )}
@@ -207,5 +221,15 @@ export default function EventDetailAdminPage() {
                 cancelLabel={txt.forms.cancel}
             />
         </>
+    );
+}
+
+export default function EventDetailAdminPage() {
+    return (
+        <AdminOnly
+            fallback={<ErrorMessage errorMessage={txt.errors.forbidden} />}
+        >
+            <EventDetailAdmin />
+        </AdminOnly>
     );
 }

@@ -1,34 +1,25 @@
 import { useEffect } from 'react';
 import { useUserStore } from '@/store/user';
-import { logger } from '@/lib/logger';
+
+const CHECK_INTERVAL_MS = 60 * 1000;
 
 /**
- * Hook to monitor token expiry and handle automatic logout
- * Runs periodic checks to ensure token is still valid
+ * Keeps the session alive: refreshes the access token at half-life and logs
+ * out once it has expired and can't be renewed. Checks are local (no request
+ * unless a refresh is due), so they run every minute and on tab focus.
  */
 export function useTokenMonitor() {
-    const { checkTokenExpiry, refreshTokenIfNeeded, user } = useUserStore();
+    const hasUser = useUserStore((s) => !!s.user);
+    const ensureFreshToken = useUserStore((s) => s.ensureFreshToken);
 
     useEffect(() => {
-        if (!user) return;
+        if (!hasUser) return;
 
-        // Check token expiry every 5 minutes
-        const interval = setInterval(() => {
-            const isValid = checkTokenExpiry();
-            if (!isValid) {
-                logger.warn('Token validation failed, user will be logged out');
-            } else {
-                refreshTokenIfNeeded();
-            }
-        }, 5 * 60 * 1000);
-
+        const check = () => void ensureFreshToken();
+        const interval = setInterval(check, CHECK_INTERVAL_MS);
         const handleVisibilityChange = () => {
-            if (!document.hidden) {
-                checkTokenExpiry();
-                refreshTokenIfNeeded();
-            }
+            if (!document.hidden) check();
         };
-
         document.addEventListener('visibilitychange', handleVisibilityChange);
 
         return () => {
@@ -38,6 +29,5 @@ export function useTokenMonitor() {
                 handleVisibilityChange
             );
         };
-    }, [user, checkTokenExpiry, refreshTokenIfNeeded]);
+    }, [hasUser, ensureFreshToken]);
 }
-
