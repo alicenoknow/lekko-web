@@ -51,8 +51,15 @@ export function NavBarMenu() {
                 className={`${isOpen ? 'block' : 'hidden'} absolute top-full right-0 left-0 z-[5] border-b bg-accent-light md:relative md:top-auto md:flex md:w-auto md:flex-grow md:items-center md:border-b-0 md:bg-transparent`}
             >
                 <div className='ml-auto flex flex-col items-center gap-10 pb-6 text-lg font-semibold text-primary-dark uppercase md:flex-row md:items-center md:gap-6 md:pb-0'>
+                    <NavButton title={txt.news.title} link='/news' />
+                    <NavButton title={txt.calendar.title} link='/calendar' />
                     <NavButton title={txt.typer} link='/typer' />
                     <NavButton title={txt.ranking.title} link='/ranking' />
+                    <NavButton
+                        title={txt.nav.lekkoSpace}
+                        link='https://lekko.space'
+                        external
+                    />
                     <UserNav />
                 </div>
             </div>
