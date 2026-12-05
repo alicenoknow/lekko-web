@@ -8,20 +8,30 @@ import { usePathname, useRouter } from 'next/navigation';
 import { FaCog } from 'react-icons/fa';
 import { isAdmin } from '@/lib/admin';
 import { useUserStore } from '@/store/user';
-import { PrivateContent } from '../auth/PrivateContent';
 import NavButton, { isActivePath } from './NavButton';
 
 const UserNav = memo(function UserNav() {
-    const { user, logout } = useUserStore();
+    const user = useUserStore((s) => s.user);
+    const token = useUserStore((s) => s.token);
+    const hydrated = useUserStore((s) => s.hydrated);
+    const logout = useUserStore((s) => s.logout);
     const router = useRouter();
     const pathname = usePathname();
 
     const handleLogout = () => {
-        logout();
+        logout({ revokeSession: true });
         router.replace('/user/login');
     };
 
-    if (!user) return null;
+    // Until we know whether a session exists, reserve the space instead of
+    // flashing the "log in" button for logged-in users.
+    if (!hydrated) {
+        return <div aria-hidden className='h-9 w-36' />;
+    }
+
+    if (!user || !token) {
+        return <NavButton title={txt.user.login} link='/user/login' />;
+    }
 
     return (
         <div className='flex items-center gap-4'>
@@ -49,12 +59,4 @@ const UserNav = memo(function UserNav() {
     );
 });
 
-export default function WrappedUserNav() {
-    return (
-        <PrivateContent
-            fallback={<NavButton title={txt.user.login} link='/user/login' />}
-        >
-            <UserNav />
-        </PrivateContent>
-    );
-}
+export default UserNav;

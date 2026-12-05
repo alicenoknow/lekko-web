@@ -130,7 +130,7 @@ export default function EventsPage() {
             ) : (
                 <ErrorMessage errorMessage={txt.events.notFound} />
             )}
-            {events && !events.pagination_info.is_last_page && (
+            {events && events.pagination_info.total_pages > 1 && (
                 <Pagination
                     pagination={events.pagination_info}
                     changePage={setPage}

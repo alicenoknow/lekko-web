@@ -6,6 +6,7 @@ import { useMutation } from '@tanstack/react-query';
 
 import { useUserStore } from '@/store/user';
 import { loginUser, LoginData } from '@/lib/api/auth';
+import { getErrorMessage } from '@/lib/api/common';
 
 import { txt } from '@/nls/texts';
 import FormField from '@/components/forms/FormField';
@@ -22,10 +23,7 @@ function LoginPage() {
     const router = useRouter();
     const { setUserFromToken } = useUserStore();
 
-    const isFormInvalid = useMemo(
-        () => !email || !password || password.length < 6,
-        [email, password]
-    );
+    const isFormInvalid = useMemo(() => !email || !password, [email, password]);
 
     const { mutate: login, isPending: isSubmitting } = useMutation({
         mutationFn: () => loginUser(email, password),
@@ -41,7 +39,7 @@ function LoginPage() {
             }
         },
         onError: (err) =>
-            setErrorMessage(typeof err === 'string' ? err : txt.login.error),
+            setErrorMessage(getErrorMessage(err, txt.login.error)),
     });
 
     const handleSubmit = useCallback(
@@ -57,9 +55,8 @@ function LoginPage() {
         router.replace('/user/register');
     }, [router]);
 
-    const validationMessage = submitAttempted && isFormInvalid
-        ? txt.forms.fillAllInfo
-        : '';
+    const validationMessage =
+        submitAttempted && isFormInvalid ? txt.forms.fillAllInfo : '';
 
     return (
         <AuthFormLayout

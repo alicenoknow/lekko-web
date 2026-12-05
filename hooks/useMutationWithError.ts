@@ -1,6 +1,7 @@
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import { useErrorStore } from '@/store/error';
 import { logger } from '@/lib/logger';
+import { getErrorMessage } from '@/lib/api/common';
 
 type MutationWithErrorOptions<TData, TError, TVariables, TContext> =
     UseMutationOptions<TData, TError, TVariables, TContext> & {
@@ -22,11 +23,12 @@ export function useMutationWithError<
         ...rest,
         onError: (error, variables, context, mutation) => {
             logger.error(errorLogMessage ?? 'Mutation error', error);
-            showErrorDialog(
+            const fallback =
                 typeof errorMessage === 'function'
                     ? errorMessage(error)
-                    : errorMessage
-            );
+                    : errorMessage;
+            // Prefer the specific backend reason (e.g. "event closed") when known.
+            showErrorDialog(getErrorMessage(error, fallback));
             onError?.(error, variables, context, mutation);
         },
     });

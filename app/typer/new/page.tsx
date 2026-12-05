@@ -16,7 +16,11 @@ function CreateEventPage() {
     const router = useRouter();
     const { token } = useAuthenticatedUser();
 
-    const [form, setForm] = useState({ name: '', description: '', deadline: '' });
+    const [form, setForm] = useState({
+        name: '',
+        description: '',
+        deadline: '',
+    });
     const [submitted, setSubmitted] = useState(false);
 
     const isFormInvalid = !form.name || !form.deadline;
@@ -72,7 +76,9 @@ function CreateEventPage() {
                 type='text'
                 multiline
                 value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                onChange={(e) =>
+                    setForm({ ...form, description: e.target.value })
+                }
             />
             <FormField
                 label={txt.forms.deadline}
@@ -97,7 +103,9 @@ function CreateEventPage() {
 
 export default function AdminCreateEventPage() {
     return (
-        <AdminOnly>
+        <AdminOnly
+            fallback={<ErrorMessage errorMessage={txt.errors.forbidden} />}
+        >
             <CreateEventPage />
         </AdminOnly>
     );

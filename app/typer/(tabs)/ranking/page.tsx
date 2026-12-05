@@ -203,7 +203,7 @@ function RankingContent() {
                             }
                         />
                     ))}
-                    {!ranking.pagination_info.is_last_page && (
+                    {ranking.pagination_info.total_pages > 1 && (
                         <Pagination
                             pagination={ranking.pagination_info}
                             changePage={handlePageChange}

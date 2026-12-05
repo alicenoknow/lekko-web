@@ -4,6 +4,7 @@ import { fetchEventById } from '@/lib/api/events';
 import { fetchQuestionsFromEvent } from '@/lib/api/questions';
 import { fetchAnswers } from '@/lib/api/answers';
 import { fetchCurrentUserRanking } from '@/lib/api/users';
+import { useIsPast } from '@/hooks/useIsPast';
 
 export function useEventDetails(token: string, eventId: number, page = 1) {
     const eventQuery = useQuery({
@@ -32,10 +33,7 @@ export function useEventDetails(token: string, eventId: number, page = 1) {
         staleTime: 60 * 60 * 1000,
     });
 
-    const isPastDeadline = useMemo(() => {
-        const deadline = eventQuery.data?.deadline;
-        return deadline ? new Date(deadline) < new Date() : false;
-    }, [eventQuery.data?.deadline]);
+    const isPastDeadline = useIsPast(eventQuery.data?.deadline);
 
     const userRankingQuery = useQuery({
         queryKey: ['userRanking', eventId],

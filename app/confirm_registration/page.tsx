@@ -1,9 +1,10 @@
 'use client';
 
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
 import { verifyEmail, LoginData } from '@/lib/api/auth';
+import { getErrorMessage } from '@/lib/api/common';
 import { useUserStore } from '@/store/user';
 import { txt } from '@/nls/texts';
 import Spinner from '@/components/Spinner';
@@ -42,17 +43,29 @@ function ConfirmRegistrationContent() {
         isPending,
         isSuccess,
         isError,
+        error,
     } = useMutation({
         mutationFn: (t: string) => verifyEmail(t),
         onSuccess: async (data: LoginData) => {
             await setUserFromToken(data.access_token, data.refresh_token);
-            // router.replace('/typer');
         },
     });
 
+    // The verification token is single-use: guard against the effect running
+    // twice (React Strict Mode), which would turn success into an error.
+    const verifiedToken = useRef<string | null>(null);
     useEffect(() => {
-        if (token) verify(token);
+        if (token && verifiedToken.current !== token) {
+            verifiedToken.current = token;
+            verify(token);
+        }
     }, [token, verify]);
+
+    useEffect(() => {
+        if (!isSuccess) return;
+        const timer = setTimeout(() => router.replace('/typer'), 2000);
+        return () => clearTimeout(timer);
+    }, [isSuccess, router]);
 
     const goHome = () => router.replace('/');
 
@@ -73,7 +86,10 @@ function ConfirmRegistrationContent() {
                         )}
                         {isError && (
                             <ErrorBlock
-                                message={txt.confirmRegistration.error}
+                                message={getErrorMessage(
+                                    error,
+                                    txt.confirmRegistration.error
+                                )}
                                 onGoHome={goHome}
                             />
                         )}

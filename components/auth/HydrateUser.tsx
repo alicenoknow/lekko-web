@@ -3,15 +3,28 @@
 import { useEffect } from 'react';
 import { useUserStore } from '@/store/user';
 import { useTokenMonitor } from '@/hooks/useTokenMonitor';
+import { installApiInterceptors } from '@/lib/api/interceptors';
 
 export const HydrateUser = () => {
-    const { setHydrated } = useUserStore();
+    const setHydrated = useUserStore((s) => s.setHydrated);
 
-    // Monitor token expiry and handle automatic logout
     useTokenMonitor();
 
+    useEffect(
+        () =>
+            installApiInterceptors({
+                refresh: () => useUserStore.getState().refreshSession(),
+                onSessionExpired: () => {
+                    // PrivateContent redirects to the login page.
+                    if (useUserStore.getState().token) {
+                        useUserStore.getState().logout();
+                    }
+                },
+            }),
+        []
+    );
+
     useEffect(() => {
-        // The setHydrated function now handles secure token restoration internally
         setHydrated();
     }, [setHydrated]);
 
