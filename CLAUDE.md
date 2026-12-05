@@ -31,9 +31,9 @@ pnpm run start       # Start production server
 
 **Code Quality:**
 ```bash
-pnpm run lint           # Run ESLint
-pnpm run lint:fix       # Fix ESLint issues automatically
+pnpm run lint           # Type-check with tsc --noEmit
 pnpm run prettier       # Format all code with Prettier
+pnpm run test:run       # Run Vitest tests once
 ```
 
 **Deployment:**
@@ -90,10 +90,11 @@ pnpm run prettier       # Format all code with Prettier
 
 ### Key Technologies
 
-- **Next.js 15** - App Router with server/client components
+- **Next.js 16** - App Router with server/client components
 - **React 19** - UI framework with new features
-- **TypeScript 5** - Type safety
-- **Tailwind CSS 3** - Utility-first styling
+- **TypeScript 7** - Type safety
+- **Tailwind CSS 4** - Utility-first styling
+- **Vitest** + Testing Library - Unit tests
 - **Zustand** - Lightweight state management
 - **React Query** - Server state & caching
 - **Axios** - HTTP client
@@ -103,29 +104,22 @@ pnpm run prettier       # Format all code with Prettier
 ### Styling
 
 - **Tailwind CSS** with `prettier-plugin-tailwindcss` for class sorting
-- **Tailwind config** in `tailwind.config.ts`
-- **PostCSS** for processing with `postcss.config.mjs`
+- **Theme tokens** (colors) are defined in the `@theme` block in `app/globals.css` — there is no `tailwind.config.ts` (Tailwind v4)
+- **PostCSS** via `@tailwindcss/postcss` in `postcss.config.mjs`
 - Global styles in `app/globals.css`
 
 ## Code Quality Standards
 
-### ESLint Configuration
-- Extends: `next`, `prettier`, `next/core-web-vitals`, TypeScript/React recommended rules
-- Key rules:
-  - React hooks: `rules-of-hooks` (error), `exhaustive-deps` (warn)
-  - TypeScript: Prefer `as` assertions over object literal type assertions
-  - React: JSX fragments use shorthand syntax
+### Linting
+- `pnpm run lint` runs `tsc --noEmit` (type-check only)
+- ESLint is **not** installed; `.eslintrc.js` and the eslint steps in `.lintstagedrc` are leftovers
 
 ### Pre-commit Hooks (Husky)
-Files are automatically formatted and linted on commit:
-```
-*.ts,*.tsx,*.js,*.jsx → prettier + eslint --fix + eslint
-*.json,*.css,*.md → prettier
-```
+`.husky/pre-commit` runs `npm run prettier` (formats the whole repo).
 
 ### Prettier Configuration
 - Configured via `.prettierrc.json`
-- Tailwind plugin sorts utility classes
+- Tailwind plugin sorts utility classes (reads theme from `app/globals.css` via `tailwindStylesheet`)
 
 ## Environment Configuration
 
@@ -192,5 +186,11 @@ ssh admin echo "Connection successful"
 - **Auth**: JWT tokens stored in localStorage, decoded with `jwt-decode`, managed by Zustand
 - **API Base URL**: Must be set via `NEXT_PUBLIC_SERVER_URL` environment variable
 - **Internationalization**: Application is Polish-language (`lang="pl"` in root layout)
-- **Fonts**: Using Google Fonts (Nunito) via Next.js font optimization
+- **Fonts**: Using Google Fonts (Coda) via Next.js font optimization
 - **Data Fetching**: Use React Query hooks for server state, direct axios calls for one-off requests
+## Git & GitHub Conventions
+
+- Do not add Claude as co-author in commits
+- Keep commit messages short
+- PR descriptions: short, no "Generated with" footer
+- GitHub issue descriptions: short
