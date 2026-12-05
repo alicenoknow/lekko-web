@@ -1,3 +1,5 @@
+import { PaginationInfo } from './pagination';
+
 export interface Answer {
     id: number;
     question_id: number;
@@ -31,13 +33,17 @@ export interface NumericValueAnswer extends Answer {
 
 export type AnswersParams = {
     question_ids?: string;
+    per_page?: number;
 };
 
+export type AnswersPage = {
+    data: Answer[];
+    pagination_info: PaginationInfo;
+};
+
+/** All of the user's answers (every page merged). */
 export type AnswersResponse = {
     data: Answer[];
-    total_count: number;
-    page: number;
-    limit: number;
 };
 
 export type CreateAnswerResponse = Answer;

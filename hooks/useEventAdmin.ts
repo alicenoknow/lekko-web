@@ -33,6 +33,8 @@ export function useEventAdmin(
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['event', eventId] });
+            // The events list shows name and deadline too.
+            queryClient.invalidateQueries({ queryKey: ['events'] });
             setEventModified(false);
         },
         onError: () => setEventModified(true),
@@ -52,8 +54,11 @@ export function useEventAdmin(
         }) => {
             return createQuestion(token, eventId, type, content, points);
         },
-        onSuccess: (data) => {
-            queryClient.invalidateQueries({ queryKey: ['questions', eventId] });
+        onSuccess: async (data) => {
+            // Select the new question only once it is in the list.
+            await queryClient.invalidateQueries({
+                queryKey: ['questions', eventId],
+            });
             onAddSuccess?.(data);
             onQuestionSubmitSuccess?.();
         },
@@ -90,6 +95,10 @@ export function useEventAdmin(
         mutationFn: (id: number) => deleteQuestion(token, id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['questions', eventId] });
+            // Its answers (and their points) are deleted with it.
+            queryClient.invalidateQueries({ queryKey: ['answers'] });
+            queryClient.invalidateQueries({ queryKey: ['ranking'] });
+            queryClient.invalidateQueries({ queryKey: ['userRanking'] });
         },
         errorMessage: txt.errors.questionDelete,
         errorLogMessage: 'Cannot remove question.',

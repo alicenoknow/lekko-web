@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useCallback, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useState, useCallback, useEffect, useMemo } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
 
 import { useUserStore } from '@/store/user';
 import { loginUser, LoginData } from '@/lib/api/auth';
 import { getErrorMessage } from '@/lib/api/common';
+import { safeNextPath } from '@/lib/url';
 
 import { txt } from '@/nls/texts';
 import FormField from '@/components/forms/FormField';
@@ -21,7 +22,14 @@ function LoginPage() {
     const [submitAttempted, setSubmitAttempted] = useState(false);
 
     const router = useRouter();
-    const { setUserFromToken } = useUserStore();
+    const searchParams = useSearchParams();
+    const nextPath = safeNextPath(searchParams.get('next')) ?? '/typer';
+    const { setUserFromToken, user, hydrated } = useUserStore();
+
+    // Already signed in (e.g. opened /user/login from history): skip the form.
+    useEffect(() => {
+        if (hydrated && user) router.replace(nextPath);
+    }, [hydrated, user, router, nextPath]);
 
     const isFormInvalid = useMemo(() => !email || !password, [email, password]);
 
@@ -33,7 +41,7 @@ function LoginPage() {
                 data.refresh_token
             );
             if (authenticated) {
-                router.replace('/typer');
+                router.replace(nextPath);
             } else {
                 setErrorMessage(txt.errors.badAuth);
             }
@@ -105,4 +113,10 @@ function LoginPage() {
     );
 }
 
-export default LoginPage;
+export default function LoginPageWithSuspense() {
+    return (
+        <Suspense>
+            <LoginPage />
+        </Suspense>
+    );
+}

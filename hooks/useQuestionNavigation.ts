@@ -6,8 +6,14 @@ export function useQuestionNavigation(questions: Question[]) {
         null
     );
 
+    // Select the first question initially, and again when the selected one
+    // disappears (e.g. an admin deleted it).
     useEffect(() => {
-        if (questions.length > 0 && currentQuestionId === null) {
+        if (
+            questions.length > 0 &&
+            (currentQuestionId === null ||
+                !questions.some((q) => q.id === currentQuestionId))
+        ) {
             setCurrentQuestionId(questions[0]?.id ?? null);
         }
     }, [questions, currentQuestionId]);

@@ -1,6 +1,7 @@
 import {
     Answer,
     AnswerContent,
+    AnswersPage,
     AnswersParams,
     AnswersResponse,
     CreateAnswerResponse,
@@ -8,7 +9,9 @@ import {
 } from '@/types/answers';
 import axios from 'axios';
 import {
+    ALL_PAGES_PER_PAGE,
     EmptyResponse,
+    fetchAllPages,
     getAuthConfig,
     handleError,
     isApiError,
@@ -20,16 +23,19 @@ export async function fetchAnswers(
     token: string,
     question_ids: number[]
 ): Promise<AnswersResponse> {
-    const params: AnswersParams = {};
+    const params: AnswersParams = { per_page: ALL_PAGES_PER_PAGE };
     if (question_ids && question_ids.length > 0) {
         params['question_ids'] = question_ids.join(',');
     }
-    const res = await axios.get(`${API_URL}/api/v1/users/me/answers`, {
-        ...getAuthConfig(token),
-        params,
+    const data = await fetchAllPages(async (page) => {
+        const res = await axios.get<AnswersPage>(
+            `${API_URL}/api/v1/users/me/answers`,
+            { ...getAuthConfig(token), params: { ...params, page_no: page } }
+        );
+        if (isApiError(res.data)) throw handleError(res.data);
+        return res.data;
     });
-    if (isApiError(res.data)) throw handleError(res.data);
-    return res.data;
+    return { data };
 }
 
 export async function fetchMyAnswerById(

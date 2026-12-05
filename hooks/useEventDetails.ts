@@ -6,19 +6,23 @@ import { fetchAnswers } from '@/lib/api/answers';
 import { fetchCurrentUserRanking } from '@/lib/api/users';
 import { useIsPast } from '@/hooks/useIsPast';
 
-export function useEventDetails(token: string, eventId: number, page = 1) {
+// Questions (correct answers), answers (points) and rankings change when an
+// admin enters results, so don't keep them for long.
+const RESULTS_STALE_MS = 60 * 1000;
+
+export function useEventDetails(token: string, eventId: number) {
     const eventQuery = useQuery({
         queryKey: ['event', eventId],
         queryFn: () => fetchEventById(token, eventId),
         enabled: !!token && !!eventId,
-        staleTime: 60 * 60 * 1000,
+        staleTime: 5 * 60 * 1000,
     });
 
     const questionsQuery = useQuery({
-        queryKey: ['questions', eventId, page],
-        queryFn: () => fetchQuestionsFromEvent(token, eventId, page),
+        queryKey: ['questions', eventId],
+        queryFn: () => fetchQuestionsFromEvent(token, eventId),
         enabled: !!token && !!eventId,
-        staleTime: 60 * 60 * 1000,
+        staleTime: RESULTS_STALE_MS,
     });
 
     const questionIds = useMemo(
@@ -30,7 +34,7 @@ export function useEventDetails(token: string, eventId: number, page = 1) {
         queryKey: ['answers', questionIds],
         queryFn: () => fetchAnswers(token, questionIds),
         enabled: !!token && questionIds.length > 0,
-        staleTime: 60 * 60 * 1000,
+        staleTime: RESULTS_STALE_MS,
     });
 
     const isPastDeadline = useIsPast(eventQuery.data?.deadline);
@@ -39,7 +43,7 @@ export function useEventDetails(token: string, eventId: number, page = 1) {
         queryKey: ['userRanking', eventId],
         queryFn: () => fetchCurrentUserRanking(token, eventId),
         enabled: !!token && !!eventId && isPastDeadline,
-        staleTime: 60 * 60 * 1000,
+        staleTime: RESULTS_STALE_MS,
     });
 
     return {

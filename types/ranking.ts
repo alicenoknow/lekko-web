@@ -1,8 +1,7 @@
 import { PaginationInfo } from '@/types/pagination';
 
+/** `/ranking` rows carry only these fields (no position or user id). */
 export interface UserRank {
-    position: number;
-    user_id: number;
     username: string;
     total_points: number;
 }
