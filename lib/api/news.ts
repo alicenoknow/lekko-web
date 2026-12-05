@@ -7,6 +7,13 @@ import { mockNews } from './mocks/news';
 const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 export const NEWS_PAGE_SIZE = 5;
 
+export class NewsNotFoundError extends Error {
+    constructor(slug: string) {
+        super(`News post not found: ${slug}`);
+        this.name = 'NewsNotFoundError';
+    }
+}
+
 export async function fetchNews(page = 1): Promise<NewsData> {
     if (USE_MOCK_API) return mockDelay(paginateMockNews(page));
 
@@ -20,18 +27,27 @@ export async function fetchNews(page = 1): Promise<NewsData> {
 export async function fetchNewsBySlug(slug: string): Promise<NewsPost> {
     if (USE_MOCK_API) {
         const post = mockNews.find((n) => n.slug === slug);
-        if (!post) throw new Error('Not found');
+        if (!post) {
+            await mockDelay(null);
+            throw new NewsNotFoundError(slug);
+        }
         return mockDelay(post);
     }
 
-    const res = await axios.get(
-        `${API_URL}/api/v1/news/${encodeURIComponent(slug)}`
-    );
-    if (isApiError(res.data)) throw handleError(res.data);
-    return res.data;
+    try {
+        const res = await axios.get(
+            `${API_URL}/api/v1/news/${encodeURIComponent(slug)}`
+        );
+        if (isApiError(res.data)) throw handleError(res.data);
+        return res.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 404)
+            throw new NewsNotFoundError(slug);
+        throw error;
+    }
 }
 
-function paginateMockNews(page: number): NewsData {
+export function paginateMockNews(page: number): NewsData {
     const total_count = mockNews.length;
     const total_pages = Math.max(1, Math.ceil(total_count / NEWS_PAGE_SIZE));
     const start = (page - 1) * NEWS_PAGE_SIZE;
