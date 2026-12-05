@@ -55,7 +55,7 @@ function QuestionNavItem({
             >
                 {index + 1}
             </span>
-            <span className='text-primary-dark max-w-[160px] truncate text-base opacity-80 transition-opacity duration-300 group-hover:opacity-100 md:block'>
+            <span className='max-w-[160px] truncate text-base text-primary-dark opacity-80 transition-opacity duration-300 group-hover:opacity-100 md:block'>
                 {question.content}
             </span>
         </button>
@@ -145,7 +145,7 @@ export default function QuestionsSideNav({
 
     return (
         <>
-            <div className='bg-primary-light sticky top-0 z-[3] md:hidden'>
+            <div className='sticky top-0 z-[3] bg-primary-light md:hidden'>
                 <div
                     ref={mobileScrollRef}
                     className='flex gap-2 overflow-x-auto px-6 py-2'

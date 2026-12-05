@@ -109,7 +109,7 @@ export default function CountryRankingQuestion({
                             )}
                         </div>
                     ) : (
-                        <p className='text-grey text-sm'>
+                        <p className='text-sm text-grey'>
                             {txt.questions.resolved}
                         </p>
                     )
@@ -127,7 +127,7 @@ export default function CountryRankingQuestion({
                     </div>
                 ))}
             {showCorrectAnswers && !question.correct_answer && admin && (
-                <p className='text-grey text-sm'>
+                <p className='text-sm text-grey'>
                     {txt.questions.noCorrectAnswer}
                 </p>
             )}

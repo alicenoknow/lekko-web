@@ -34,12 +34,12 @@ export default function ConfirmationDialog({
                     />
                     <DialogTitle
                         as='h3'
-                        className='text-primary-dark text-center text-lg font-semibold'
+                        className='text-center text-lg font-semibold text-primary-dark'
                     >
                         {title}
                     </DialogTitle>
                     {description && (
-                        <p className='text-primary-dark text-center text-sm'>
+                        <p className='text-center text-sm text-primary-dark'>
                             {description}
                         </p>
                     )}

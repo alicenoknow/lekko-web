@@ -26,7 +26,7 @@ export function QuestionNavigationBar({
     return (
         <div className='relative mb-3 flex items-center justify-between gap-4'>
             {showWarning && (
-                <div className='bg-light-yellow text-primary-dark inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold sm:gap-3 sm:px-6 sm:py-3 sm:text-base md:absolute md:left-1/2 md:-translate-x-1/2'>
+                <div className='inline-flex items-center gap-2 rounded-full bg-light-yellow px-4 py-2 text-sm font-semibold text-primary-dark sm:gap-3 sm:px-6 sm:py-3 sm:text-base md:absolute md:left-1/2 md:-translate-x-1/2'>
                     <FaExclamationTriangle size={18} />
                     {txt.questions.unanswered}
                 </div>

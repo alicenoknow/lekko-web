@@ -29,21 +29,21 @@ export default function EventHeader({
     }, [event, router]);
 
     return (
-        <div className='border-light-gray rounded-xl border bg-white shadow-sm'>
+        <div className='rounded-xl border border-light-gray bg-white shadow-sm'>
             <button
                 onClick={() => setIsOpen((o) => !o)}
                 className='flex w-full cursor-pointer items-center gap-4 px-6 py-4 md:px-8 md:py-5'
             >
-                <div className='text-primary-dark flex-shrink-0 rounded-lg p-2'>
+                <div className='flex-shrink-0 rounded-lg p-2 text-primary-dark'>
                     <FaTrophy size={32} />
                 </div>
-                <span className='text-primary-dark flex-1 text-left text-lg font-bold'>
+                <span className='flex-1 text-left text-lg font-bold text-primary-dark'>
                     {event.name}
                 </span>
                 {(totalPoints != null || place != null) && (
                     <UserStats place={place} points={totalPoints} />
                 )}
-                <span className='text-grey shrink-0'>
+                <span className='shrink-0 text-grey'>
                     {isOpen ? (
                         <FaChevronUp size={20} />
                     ) : (
@@ -56,11 +56,11 @@ export default function EventHeader({
                 className={`grid transition-all duration-300 ease-in-out ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
             >
                 <div className='overflow-hidden'>
-                    <div className='border-light-gray border-t px-6 pt-4 pb-6 md:px-8 md:pb-8'>
+                    <div className='border-t border-light-gray px-6 pt-4 pb-6 md:px-8 md:pb-8'>
                         <div className='flex flex-col items-start justify-between gap-6 md:flex-row md:items-start'>
                             <div className='flex flex-col gap-3'>
                                 {event.description && (
-                                    <p className='text-grey text-base font-medium md:text-lg'>
+                                    <p className='text-base font-medium text-grey md:text-lg'>
                                         {event.description}
                                     </p>
                                 )}

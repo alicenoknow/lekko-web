@@ -172,14 +172,14 @@ function RankingContent() {
                     }}
                 />
                 {isEventsError && (
-                    <p className='text-dark-red text-left text-sm'>
+                    <p className='text-left text-sm text-dark-red'>
                         {txt.fetchErrorText}
                     </p>
                 )}
             </div>
 
             {!isFetching && ranking.data.length === 0 ? (
-                <p className='text-grey mt-4 text-center'>
+                <p className='mt-4 text-center text-grey'>
                     {eventId ? txt.ranking.noRanking : txt.ranking.noRankingAll}
                 </p>
             ) : (

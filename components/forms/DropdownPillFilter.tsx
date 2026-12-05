@@ -61,7 +61,7 @@ function DropdownPillFilter({
                         <ListboxButton
                             className={`flex min-h-12 w-full items-center justify-between rounded-lg border px-2 py-2 text-sm shadow-sm focus:outline-none ${
                                 disabled
-                                    ? 'text-grey cursor-not-allowed bg-gray-100'
+                                    ? 'cursor-not-allowed bg-gray-100 text-grey'
                                     : 'bg-white'
                             }`}
                         >
@@ -81,7 +81,7 @@ function DropdownPillFilter({
                                     <div className='flex items-center justify-between'>
                                         <span>{txt.forms.all}</span>
                                         {selected && (
-                                            <FaCheck className='text-primary-dark h-4 w-4' />
+                                            <FaCheck className='h-4 w-4 text-primary-dark' />
                                         )}
                                     </div>
                                 )}
@@ -96,7 +96,7 @@ function DropdownPillFilter({
                                         <div className='flex items-center justify-between'>
                                             <span>{label}</span>
                                             {selected && (
-                                                <FaCheck className='text-primary-dark h-4 w-4' />
+                                                <FaCheck className='h-4 w-4 text-primary-dark' />
                                             )}
                                         </div>
                                     )}

@@ -44,7 +44,7 @@ export default function NumericValueQuestion({
                 (isLocked ? (
                     hasAnswer ? (
                         <div className='flex flex-col gap-2'>
-                            <label className='md:text-md text-primary-dark text-sm font-bold uppercase'>
+                            <label className='md:text-md text-sm font-bold text-primary-dark uppercase'>
                                 {txt.forms.yourAnswer}
                             </label>
                             <input
@@ -56,13 +56,13 @@ export default function NumericValueQuestion({
                             />
                         </div>
                     ) : (
-                        <p className='text-grey text-sm'>
+                        <p className='text-sm text-grey'>
                             {txt.questions.resolved}
                         </p>
                     )
                 ) : (
                     <div className='flex flex-col gap-2'>
-                        <label className='md:text-md text-primary-dark text-sm font-bold uppercase'>
+                        <label className='md:text-md text-sm font-bold text-primary-dark uppercase'>
                             {txt.forms.yourAnswer}
                         </label>
                         <input
@@ -78,13 +78,13 @@ export default function NumericValueQuestion({
                     maxPoints={admin ? undefined : question.points}
                     grantedPoints={admin ? undefined : answer?.points}
                 >
-                    <p className='text-primary-dark text-left text-lg font-bold'>
+                    <p className='text-left text-lg font-bold text-primary-dark'>
                         {question.correct_answer.value}
                     </p>
                 </CorrectAnswer>
             )}
             {admin && !question.correct_answer && (
-                <p className='text-grey text-sm'>
+                <p className='text-sm text-grey'>
                     {txt.questions.noCorrectAnswer}
                 </p>
             )}

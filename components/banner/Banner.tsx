@@ -16,7 +16,7 @@ const Banner: React.FC = () => {
                 <RunningTrack />
             </div>
             <div className='flex flex-col items-center space-y-6 pb-12'>
-                <span className='text-primary-dark max-w-4xl px-4 text-center text-4xl font-bold tracking-widest uppercase md:text-7xl'>
+                <span className='max-w-4xl px-4 text-center text-4xl font-bold tracking-widest text-primary-dark uppercase md:text-7xl'>
                     Lekko
                     <wbr />
                     atletawka
@@ -24,7 +24,7 @@ const Banner: React.FC = () => {
                 <ExternalLinkButton
                     label={txt.home.joinFb}
                     link={EXTERNAL_LINKS.facebook}
-                    className='bg-accent-dark hover:bg-primary-dark text-white'
+                    className='bg-accent-dark text-white hover:bg-primary-dark'
                 />
             </div>
         </div>

@@ -41,15 +41,15 @@ function EventCard({
     const eventActionIconClass = 'p-3';
 
     return (
-        <div className='group border-light-gray flex flex-col gap-4 rounded-xl border bg-white p-5 shadow-sm transition-all duration-300 hover:shadow-md md:flex-row md:items-center md:gap-6'>
+        <div className='group flex flex-col gap-4 rounded-xl border border-light-gray bg-white p-5 shadow-sm transition-all duration-300 hover:shadow-md md:flex-row md:items-center md:gap-6'>
             {/* Icon and content */}
             <div className='flex flex-1 items-center gap-4'>
-                <div className='bg-blue-accent text-primary-dark flex-shrink-0 rounded-lg p-3'>
+                <div className='bg-blue-accent flex-shrink-0 rounded-lg p-3 text-primary-dark'>
                     <FaTrophy size={36} />
                 </div>
                 <div className='flex flex-col items-start gap-2 text-left'>
                     <div className='flex items-center gap-2'>
-                        <h2 className='text-primary-dark text-left text-lg font-bold md:text-xl'>
+                        <h2 className='text-left text-lg font-bold text-primary-dark md:text-xl'>
                             {event.name}
                         </h2>
                         {event.status === 'draft' && (
@@ -59,7 +59,7 @@ function EventCard({
                         )}
                     </div>
                     {event.description && (
-                        <p className='text-grey text-left text-sm md:text-base'>
+                        <p className='text-left text-sm text-grey md:text-base'>
                             {event.description}
                         </p>
                     )}
