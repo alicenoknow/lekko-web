@@ -1,4 +1,5 @@
 import { EmptyResponse } from '@/lib/api/common';
+import { PaginationInfo } from './pagination';
 import {
     Answer,
     AnswerContent,
@@ -8,11 +9,14 @@ import {
     CountryRankingAnswerContent,
 } from './answers';
 
+/** All questions of an event (every page merged). */
 export interface Questions {
     data: Question[];
-    total_count: number;
-    page: number;
-    limit: number;
+}
+
+export interface QuestionsPage {
+    data: Question[];
+    pagination_info: PaginationInfo;
 }
 
 interface BaseQuestion {

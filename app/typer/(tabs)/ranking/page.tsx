@@ -20,6 +20,7 @@ import { ErrorMessage } from '@/components/error/ErrorMessage';
 import { txt } from '@/nls/texts';
 import Pagination from '@/components/buttons/Pagination';
 import DropdownField from '@/components/forms/DropdownField';
+import { rankingPlaces } from '@/lib/ranking';
 
 function parsePositiveInt(value: string | null): number | undefined {
     if (!value) return undefined;
@@ -107,7 +108,7 @@ function RankingContent() {
         queryKey: ['ranking', page, eventId],
         queryFn: () => fetchRanking(token, page, eventId),
         enabled: !!token,
-        staleTime: 10 * 60 * 1000,
+        staleTime: 60 * 1000,
         placeholderData: keepPreviousData,
     });
 
@@ -115,7 +116,7 @@ function RankingContent() {
         queryKey: ['userRanking', 'me', eventId],
         queryFn: () => fetchCurrentUserRanking(token, eventId),
         enabled: !!token,
-        staleTime: 10 * 60 * 1000,
+        staleTime: 60 * 1000,
     });
 
     const events = useMemo(
@@ -126,6 +127,14 @@ function RankingContent() {
         ? events.find((e: TyperEvent) => e.id === eventId)
         : undefined;
     const normalizedCurrentUsername = user.username.trim().toLowerCase();
+    const places = useMemo(
+        () =>
+            rankingPlaces(
+                ranking?.data.map((r) => r.total_points) ?? [],
+                ranking?.pagination_info.current_page ?? page
+            ),
+        [ranking, page]
+    );
 
     const eventOptions = events.map((e: TyperEvent) => ({
         value: String(e.id),
@@ -188,18 +197,13 @@ function RankingContent() {
                 >
                     {ranking.data.map((rank, i) => (
                         <UserRank
-                            key={
-                                rank.user_id != null
-                                    ? `user-${rank.user_id}`
-                                    : `rank-${rank.position ?? i + 1}-${rank.username}`
-                            }
-                            index={rank.position ?? i + 1}
+                            key={rank.username}
+                            index={places[i] ?? i + 1}
                             username={rank.username}
                             points={rank.total_points}
                             isCurrentUser={
-                                rank.user_id === user.sub ||
                                 rank.username.trim().toLowerCase() ===
-                                    normalizedCurrentUsername
+                                normalizedCurrentUsername
                             }
                         />
                     ))}

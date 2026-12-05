@@ -9,6 +9,7 @@ import {
 } from '@/types/errors';
 import { logger } from '@/lib/logger';
 import { txt } from '@/nls/texts';
+import { PaginationInfo } from '@/types/pagination';
 
 export type EmptyResponse = Record<string, never>;
 
@@ -140,4 +141,27 @@ export async function apiRequest<T>(
     }
     if (isApiError(res.data)) throw handleError(res.data);
     return res.data;
+}
+
+type Page<T> = { data: T[]; pagination_info?: PaginationInfo };
+
+/** Max page size we request when a screen needs every record at once. */
+export const ALL_PAGES_PER_PAGE = 100;
+
+/**
+ * Fetches pages until the last one. The backend paginates every list
+ * (20 per page by default), so a single request silently drops the rest.
+ */
+export async function fetchAllPages<T>(
+    fetchPage: (page: number) => Promise<Page<T>>,
+    maxPages = 50
+): Promise<T[]> {
+    const items: T[] = [];
+    for (let page = 1; page <= maxPages; page++) {
+        const res = await fetchPage(page);
+        items.push(...(res.data ?? []));
+        const info = res.pagination_info;
+        if (!info || info.is_last_page || !info.next_page) break;
+    }
+    return items;
 }

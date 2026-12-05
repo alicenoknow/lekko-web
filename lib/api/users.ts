@@ -102,6 +102,7 @@ export async function fetchCurrentUserRanking(
     const raw: UserRankingResponse = res.data;
     return {
         place: raw.place ?? raw.position ?? null,
-        totalPoints: raw.total_points_scored ?? raw.total_points ?? null,
+        // `total_points` is the maximum available, not the user's score.
+        totalPoints: raw.total_points_scored ?? null,
     };
 }

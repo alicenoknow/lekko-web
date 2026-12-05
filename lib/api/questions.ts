@@ -3,25 +3,41 @@ import {
     DeleteQuestionResponse,
     Question,
     Questions,
+    QuestionsPage,
     UpdateQuestionResponse,
 } from '@/types/questions';
 import axios from 'axios';
-import { getAuthConfig, handleError, isApiError } from './common';
+import {
+    ALL_PAGES_PER_PAGE,
+    fetchAllPages,
+    getAuthConfig,
+    handleError,
+    isApiError,
+} from './common';
 import { AnswerContent } from '@/types/answers';
 
 const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 
 export async function fetchQuestionsFromEvent(
     token: string,
-    id: string | number,
-    page: number = 1
+    id: string | number
 ): Promise<Questions> {
-    const res = await axios.get(`${API_URL}/api/v1/questions`, {
-        ...getAuthConfig(token),
-        params: { event_id: id, page_no: page },
+    const data = await fetchAllPages(async (page) => {
+        const res = await axios.get<QuestionsPage>(
+            `${API_URL}/api/v1/questions`,
+            {
+                ...getAuthConfig(token),
+                params: {
+                    event_id: id,
+                    page_no: page,
+                    per_page: ALL_PAGES_PER_PAGE,
+                },
+            }
+        );
+        if (isApiError(res.data)) throw handleError(res.data);
+        return res.data;
     });
-    if (isApiError(res.data)) throw handleError(res.data);
-    return res.data;
+    return { data };
 }
 
 export async function createQuestion(

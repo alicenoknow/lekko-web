@@ -216,7 +216,7 @@
         "points": "Punkty",
         "deleteQuestion": "Usuwanie pytania",
         "deleteConfirm": "Czy na pewno chcesz usunąć pytanie?",
-        "resolved": "To pytanie zostało już rozstrzygnięte. Nie możesz udzielić odpowiedzi.",
+        "resolved": "Nie udzielono odpowiedzi przed zamknięciem pytania.",
         "unanswered": "Brak odpowiedzi",
         "noCorrectAnswer": "Nie dodano poprawnej odpowiedzi"
     },
