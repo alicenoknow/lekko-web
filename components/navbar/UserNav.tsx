@@ -24,7 +24,7 @@ const UserNav = memo(function UserNav() {
             <Avatar username={user.username} size={36} />
             <button
                 onClick={handleLogout}
-                className='hover:text-grey uppercase'
+                className='uppercase hover:text-grey'
             >
                 {txt.user.logout}
             </button>

@@ -24,7 +24,7 @@ export default function ErrorDialog() {
                     />
                     <DialogTitle
                         as='h3'
-                        className='text-primary-dark text-center text-lg font-semibold'
+                        className='text-center text-lg font-semibold text-primary-dark'
                     >
                         {errorMessage ?? txt.errors.errorMessage}
                     </DialogTitle>

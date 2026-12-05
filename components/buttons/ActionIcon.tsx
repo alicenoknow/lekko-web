@@ -27,7 +27,7 @@ const ActionIcon = React.memo<ActionIconProps>(function ActionIcon({
         <button
             aria-label={`${label} button`}
             disabled={disabled || loading}
-            className={`bg-accent-dark rounded-lg p-2 text-xl font-extrabold uppercase select-none hover:cursor-pointer ${hoverClass} ${variant === 'danger' ? 'text-dark-red border-dark-red' : ''} ${className}`}
+            className={`rounded-lg bg-accent-dark p-2 text-xl font-extrabold uppercase select-none hover:cursor-pointer ${hoverClass} ${variant === 'danger' ? 'border-dark-red text-dark-red' : ''} ${className}`}
             onClick={onClick}
         >
             {loading ? <Spinner /> : <p className='text-wrap'>{label}</p>}

@@ -110,7 +110,7 @@ export default function AthleteSearchBar({
     return (
         <div ref={containerRef} className='relative flex w-full flex-col gap-3'>
             {label && (
-                <p className='md:text-md text-primary-dark mb-2 text-sm font-bold uppercase'>
+                <p className='md:text-md mb-2 text-sm font-bold text-primary-dark uppercase'>
                     {label}:
                 </p>
             )}
@@ -125,7 +125,7 @@ export default function AthleteSearchBar({
                     onCountryChanged={setCountry}
                     onGenderChanged={setGender}
                 />
-                <p className='text-grey mb-4 text-xs'>{txt.forms.filterHint}</p>
+                <p className='mb-4 text-xs text-grey'>{txt.forms.filterHint}</p>
                 <div className='relative'>
                     <FormField
                         id='search-athlete'
@@ -162,7 +162,7 @@ export default function AthleteSearchBar({
                                     <button
                                         key={athlete.id}
                                         type='button'
-                                        className='hover:bg-primary-light/40 w-full px-4 py-2 text-left'
+                                        className='w-full px-4 py-2 text-left hover:bg-primary-light/40'
                                         onMouseDown={(e) => e.preventDefault()}
                                         onClick={() =>
                                             handleAthleteSelect(athlete.id)
@@ -172,21 +172,21 @@ export default function AthleteSearchBar({
                                     </button>
                                 ))}
                                 {isFetchingNextPage && (
-                                    <p className='text-grey px-4 py-2 text-sm'>
+                                    <p className='px-4 py-2 text-sm text-grey'>
                                         {txt.loading}
                                     </p>
                                 )}
                             </div>
                         )}
                     {isError && (
-                        <p className='text-dark-red mt-1 text-xs'>
+                        <p className='mt-1 text-xs text-dark-red'>
                             {txt.fetchErrorText}
                         </p>
                     )}
                 </div>
             </div>
             {selected ? (
-                <div className='text-primary-dark flex min-h-[52px] items-center justify-between rounded-lg border bg-white px-3 py-2 text-sm md:text-lg'>
+                <div className='flex min-h-[52px] items-center justify-between rounded-lg border bg-white px-3 py-2 text-sm text-primary-dark md:text-lg'>
                     <AthleteLabel
                         {...(emoji !== undefined ? { emoji } : {})}
                         selected={selected}
@@ -194,16 +194,16 @@ export default function AthleteSearchBar({
                     />
                     <button
                         onClick={() => onSelect(null)}
-                        className='text-grey hover:text-dark-red ml-2 flex-shrink-0'
+                        className='ml-2 flex-shrink-0 text-grey hover:text-dark-red'
                         aria-label='Remove'
                     >
                         <FaTimes />
                     </button>
                 </div>
             ) : showPlaceholder ? (
-                <div className='border-light-gray flex min-h-[52px] items-center gap-3 rounded-lg border-2 border-dashed px-3 py-2 opacity-40'>
+                <div className='flex min-h-[52px] items-center gap-3 rounded-lg border-2 border-dashed border-light-gray px-3 py-2 opacity-40'>
                     {emoji && <span className='text-2xl'>{emoji}</span>}
-                    <div className='border-light-gray flex-1 border-t-2 border-dashed' />
+                    <div className='flex-1 border-t-2 border-dashed border-light-gray' />
                 </div>
             ) : null}
         </div>

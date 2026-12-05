@@ -46,7 +46,7 @@ const FormField: React.FC<FormFieldProps> = ({
                 {label && (
                     <label
                         htmlFor={id}
-                        className='text-primary-dark shrink-0 text-sm font-bold uppercase md:w-32 md:text-lg'
+                        className='shrink-0 text-sm font-bold text-primary-dark uppercase md:w-32 md:text-lg'
                     >
                         {label}
                         {required && (

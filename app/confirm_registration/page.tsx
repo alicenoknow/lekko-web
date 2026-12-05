@@ -78,7 +78,7 @@ function ConfirmRegistrationContent() {
                             />
                         )}
                         {isSuccess && (
-                            <p className='text-dark-green text-lg font-semibold uppercase'>
+                            <p className='text-lg font-semibold text-dark-green uppercase'>
                                 {txt.confirmRegistration.success}
                             </p>
                         )}

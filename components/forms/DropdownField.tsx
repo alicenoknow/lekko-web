@@ -101,7 +101,7 @@ function DropdownField({
     return (
         <div className='flex w-full flex-col gap-1'>
             {label && (
-                <span className='md:text-md text-primary-dark text-sm font-bold uppercase'>
+                <span className='md:text-md text-sm font-bold text-primary-dark uppercase'>
                     {label}
                 </span>
             )}
@@ -116,7 +116,7 @@ function DropdownField({
                         className={`flex min-h-[44px] w-full items-center justify-between rounded-lg border px-4 py-2 text-sm shadow-sm focus:outline-none md:p-4 md:text-lg ${
                             disabled
                                 ? 'bg-grey/25 text-grey'
-                                : 'text-primary-dark bg-white'
+                                : 'bg-white text-primary-dark'
                         }`}
                     >
                         {getSelectedLabel()}
@@ -137,7 +137,7 @@ function DropdownField({
                                 <div className='flex items-center justify-between'>
                                     <span>{placeholder}</span>
                                     {selected && (
-                                        <FaCheck className='text-primary-dark h-4 w-4' />
+                                        <FaCheck className='h-4 w-4 text-primary-dark' />
                                     )}
                                 </div>
                             )}
@@ -152,7 +152,7 @@ function DropdownField({
                                     <div className='flex items-center justify-between'>
                                         <span>{label}</span>
                                         {selected && (
-                                            <FaCheck className='text-primary-dark h-4 w-4' />
+                                            <FaCheck className='h-4 w-4 text-primary-dark' />
                                         )}
                                     </div>
                                 )}
@@ -162,7 +162,7 @@ function DropdownField({
                             pagination.hasNextPage && (
                                 <button
                                     type='button'
-                                    className='text-primary-dark hover:bg-primary-light/40 w-full cursor-pointer px-4 py-2 text-left text-sm font-semibold'
+                                    className='w-full cursor-pointer px-4 py-2 text-left text-sm font-semibold text-primary-dark hover:bg-primary-light/40'
                                     onMouseDown={(event) =>
                                         event.preventDefault()
                                     }

@@ -21,7 +21,7 @@ function CountryLabel({
     return (
         <div className='flex flex-col gap-2'>
             {label && (
-                <p className='md:text-md text-primary-dark text-sm font-bold uppercase'>
+                <p className='md:text-md text-sm font-bold text-primary-dark uppercase'>
                     {label}:
                 </p>
             )}

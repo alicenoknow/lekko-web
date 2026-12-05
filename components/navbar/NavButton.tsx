@@ -12,7 +12,7 @@ const NavButton: React.FC<NavButtonProps> = ({ title, link }) => {
     return (
         <Link
             href={link}
-            className='hover:text-grey mt-4 block md:mt-0 md:inline-block'
+            className='mt-4 block hover:text-grey md:mt-0 md:inline-block'
         >
             {title}
         </Link>

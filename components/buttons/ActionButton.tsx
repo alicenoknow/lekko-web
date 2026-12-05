@@ -26,7 +26,7 @@ const ActionButton = React.memo<ActionButtonProps>(function ActionButton({
         <button
             type={type}
             disabled={disabled || loading}
-            className={`bg-accent-dark text-primary-light rounded-lg p-3 font-extrabold uppercase select-none hover:cursor-pointer sm:px-6 sm:text-lg md:px-8 md:text-xl ${hoverClass} ${className ?? ''}`}
+            className={`rounded-lg bg-accent-dark p-3 font-extrabold text-primary-light uppercase select-none hover:cursor-pointer sm:px-6 sm:text-lg md:px-8 md:text-xl ${hoverClass} ${className ?? ''}`}
             onClick={onClick}
         >
             {loading ? <Spinner /> : <p className='text-wrap'>{label}</p>}

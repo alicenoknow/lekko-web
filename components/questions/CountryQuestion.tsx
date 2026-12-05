@@ -45,7 +45,7 @@ export default function CountryQuestion({
                             forceFullName
                         />
                     ) : (
-                        <p className='text-grey text-sm'>
+                        <p className='text-sm text-grey'>
                             {txt.questions.resolved}
                         </p>
                     )
@@ -69,7 +69,7 @@ export default function CountryQuestion({
                 </CorrectAnswer>
             )}
             {admin && !question.correct_answer && (
-                <p className='text-grey text-sm'>
+                <p className='text-sm text-grey'>
                     {txt.questions.noCorrectAnswer}
                 </p>
             )}
