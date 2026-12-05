@@ -9,6 +9,28 @@
         "noRanking": "Brak rankingu dla tego wydarzenia",
         "noRankingAll": "Brak dostępnego rankingu"
     },
+    "news": {
+        "title": "Aktualności",
+        "readMore": "Czytaj więcej",
+        "back": "Wróć do aktualności",
+        "empty": "Brak aktualności",
+        "error": "Nie udało się wczytać aktualności.",
+        "notFound": "Nie znaleziono wpisu."
+    },
+    "calendar": {
+        "title": "Kalendarz",
+        "upcoming": "Nadchodzące",
+        "past": "Zakończone",
+        "emptyUpcoming": "Brak nadchodzących zawodów",
+        "emptyPast": "Brak zakończonych zawodów",
+        "error": "Nie udało się wczytać kalendarza.",
+        "details": "Szczegóły",
+        "results": "Wyniki"
+    },
+    "nav": {
+        "lekkoSpace": "lekko.space",
+        "externalLink": "(otwiera się w nowej karcie)"
+    },
     "login": {
         "header": "Logowanie",
         "noAccountText": "Nie masz konta?",
