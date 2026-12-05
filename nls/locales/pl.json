@@ -19,10 +19,6 @@
     },
     "calendar": {
         "title": "Kalendarz",
-        "upcoming": "Nadchodzące",
-        "past": "Zakończone",
-        "emptyUpcoming": "Brak nadchodzących zawodów",
-        "emptyPast": "Brak zakończonych zawodów",
         "error": "Nie udało się wczytać kalendarza.",
         "details": "Szczegóły",
         "results": "Wyniki",
@@ -32,7 +28,23 @@
             "road": "Bieg uliczny",
             "cross_country": "Przełaje",
             "other": "Inne"
-        }
+        },
+        "emptyMonth": "Brak zawodów w tym miesiącu",
+        "eventsInMonth": "Zawody w tym miesiącu",
+        "prevMonth": "Poprzedni miesiąc",
+        "nextMonth": "Następny miesiąc",
+        "today": "Dziś",
+        "more": "+{count} więcej",
+        "weekdays": ["Pon", "Wt", "Śr", "Czw", "Pt", "Sob", "Nd"],
+        "weekdaysLong": [
+            "Poniedziałek",
+            "Wtorek",
+            "Środa",
+            "Czwartek",
+            "Piątek",
+            "Sobota",
+            "Niedziela"
+        ]
     },
     "admin": {
         "title": "Panel administratora",

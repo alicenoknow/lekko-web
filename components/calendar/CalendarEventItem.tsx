@@ -8,9 +8,18 @@ import CategoryBadge from './CategoryBadge';
 const linkClass =
     'rounded-lg border border-accent-dark px-3 py-1 text-sm font-semibold text-accent-dark uppercase hover:bg-accent-dark hover:text-primary-light';
 
-function CalendarEventItem({ event }: { event: CalendarEvent }) {
+function CalendarEventItem({
+    event,
+    isPast = false,
+}: {
+    event: CalendarEvent;
+    isPast?: boolean;
+}) {
     return (
-        <li className='flex flex-col gap-3 rounded-xl border border-light-gray bg-white p-4 text-left shadow-sm md:flex-row md:items-center md:justify-between'>
+        <li
+            id={`event-${event.id}`}
+            className={`flex scroll-mt-24 flex-col gap-3 rounded-xl border border-light-gray bg-white p-4 text-left shadow-sm md:flex-row md:items-center md:justify-between ${isPast ? 'opacity-60' : ''}`}
+        >
             <div className='flex flex-col gap-1'>
                 <div className='flex flex-wrap items-center gap-2'>
                     <time

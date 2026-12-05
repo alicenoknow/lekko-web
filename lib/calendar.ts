@@ -61,3 +61,80 @@ export function validateCalendarInput(
         return txt.admin.invalidUrl;
     return null;
 }
+
+// --- Month grid ---
+
+export interface CalendarDay {
+    /** YYYY-MM-DD */
+    date: string;
+    day: number;
+    inMonth: boolean;
+}
+
+const MONTH_KEY = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+export function isMonthKey(value: string | null | undefined): value is string {
+    return !!value && MONTH_KEY.test(value);
+}
+
+function toIso(date: Date): string {
+    return date.toISOString().slice(0, 10);
+}
+
+function utcDate(key: string, day = 1): Date {
+    const [y, m] = key.split('-').map(Number) as [number, number];
+    return new Date(Date.UTC(y, m - 1, day));
+}
+
+/** Moves a YYYY-MM key by `delta` months. */
+export function shiftMonth(key: string, delta: number): string {
+    const date = utcDate(key);
+    date.setUTCMonth(date.getUTCMonth() + delta);
+    return toIso(date).slice(0, 7);
+}
+
+/** Full Monday-first weeks covering the month, padded with adjacent days. */
+export function buildMonthGrid(key: string): CalendarDay[][] {
+    const first = utcDate(key);
+    const offset = (first.getUTCDay() + 6) % 7; // Monday = 0
+    const cursor = new Date(first);
+    cursor.setUTCDate(1 - offset);
+    const weeks: CalendarDay[][] = [];
+    do {
+        const week: CalendarDay[] = [];
+        for (let i = 0; i < 7; i++) {
+            const date = toIso(cursor);
+            week.push({
+                date,
+                day: cursor.getUTCDate(),
+                inMonth: date.startsWith(key),
+            });
+            cursor.setUTCDate(cursor.getUTCDate() + 1);
+        }
+        weeks.push(week);
+    } while (toIso(cursor).startsWith(key));
+    return weeks;
+}
+
+export function eventsOnDay(
+    events: readonly CalendarEvent[],
+    date: string
+): CalendarEvent[] {
+    return events.filter(
+        (e) => e.start_date <= date && (e.end_date ?? e.start_date) >= date
+    );
+}
+
+/** Events overlapping the month, sorted by start date. */
+export function eventsInMonth(
+    events: readonly CalendarEvent[],
+    key: string
+): CalendarEvent[] {
+    const from = `${key}-01`;
+    const to = `${key}-31`;
+    return events
+        .filter(
+            (e) => e.start_date <= to && (e.end_date ?? e.start_date) >= from
+        )
+        .sort((a, b) => a.start_date.localeCompare(b.start_date));
+}
