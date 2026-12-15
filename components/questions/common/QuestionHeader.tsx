@@ -9,10 +9,10 @@ interface Props {
 
 export default function QuestionHeader({ content, maxPoints, points, adminView }: Props) {
     return (
-        <div className='flex flex-row items-center justify-between gap-4'>
-            <div className='text-lg font-bold text-primary-dark md:text-xl'>
+        <div className='flex flex-wrap items-start justify-between gap-x-4 gap-y-2 text-left'>
+            <h2 className='min-w-0 flex-[999_1_260px] text-xl leading-snug'>
                 {content}
-            </div>
+            </h2>
             <div className='shrink-0'>
                 <Points
                     maxPoints={maxPoints}

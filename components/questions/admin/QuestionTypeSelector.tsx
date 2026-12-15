@@ -27,7 +27,7 @@ function QuestionTypeSelector({ selected, setSelected, onAdd }: Props) {
             <div className='relative'>
                 <select
                     aria-label='select question type'
-                    className='w-full cursor-pointer appearance-none rounded-lg border border-gray-300 bg-white p-3 pr-12 text-base text-primary-dark focus:border-primary-dark md:p-4 md:pr-16 md:text-xl'
+                    className='w-full cursor-pointer appearance-none rounded-lg border border-line-2 bg-surface p-3 pr-12 text-base text-fg focus:border-fg md:p-4 md:pr-16 md:text-xl'
                     value={selected}
                     onChange={(e) => {
                         setSelected(e.target.value as QuestionType);

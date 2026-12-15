@@ -8,7 +8,10 @@ import { txt } from '@/nls/texts';
 
 export default function AdminNewCalendarEventPage() {
     const router = useRouter();
-    const save = useSaveCalendarEvent(() => router.push('/admin/calendar'));
+    const save = useSaveCalendarEvent((event) =>
+        // Straight to the edit screen, where broadcasts can be added.
+        router.push(`/admin/calendar/${event.id}`)
+    );
 
     return (
         <>
@@ -16,6 +19,7 @@ export default function AdminNewCalendarEventPage() {
                 title={txt.admin.calendar.create}
                 backHref='/admin/calendar'
             />
+            <p className='text-sm text-muted'>{txt.admin.calendar.saveFirst}</p>
             <CalendarEventForm
                 isSaving={save.isPending}
                 onSubmit={(input) => save.mutate({ input })}

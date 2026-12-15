@@ -2,14 +2,16 @@ import type { Metadata } from 'next';
 import { PrivateContent } from '@/components/auth/PrivateContent';
 import { AdminOnly } from '@/components/auth/AdminOnly';
 import AdminNav from '@/components/admin/AdminNav';
-import { ErrorMessage } from '@/components/error/ErrorMessage';
+import { EmptyState } from '@/components/EmptyState';
 import LazyErrorDialog from '@/components/error/LazyErrorDialog';
 import Spinner from '@/components/Spinner';
+import { Page } from '@/components/ui/Page';
+import { pageTitle } from '@/lib/seo';
 import { txt } from '@/nls/texts';
 
 export const metadata: Metadata = {
-    title: 'Panel administratora | Lekkoatletawka',
-    robots: { index: false },
+    title: pageTitle(txt.admin.title),
+    robots: { index: false, follow: false },
 };
 
 export default function AdminLayout({
@@ -18,23 +20,22 @@ export default function AdminLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <PrivateContent redirect fallback={<Spinner />}>
-            <div className='flex flex-1 flex-col bg-primary-light'>
-                <div className='flex flex-1 justify-center px-4 py-8 md:px-6 md:py-12'>
-                    <div className='flex w-full max-w-4xl flex-col space-y-6'>
-                        <AdminOnly
-                            fallback={
-                                <ErrorMessage
-                                    errorMessage={txt.admin.noAccess}
-                                />
-                            }
-                        >
-                            <AdminNav />
-                            {children}
-                        </AdminOnly>
-                    </div>
-                </div>
-            </div>
+        <PrivateContent
+            redirect
+            fallback={
+                <Page className='items-center'>
+                    <Spinner />
+                </Page>
+            }
+        >
+            <Page className='gap-6'>
+                <AdminOnly
+                    fallback={<EmptyState message={txt.admin.noAccess} />}
+                >
+                    <AdminNav />
+                    {children}
+                </AdminOnly>
+            </Page>
             <LazyErrorDialog />
         </PrivateContent>
     );

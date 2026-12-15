@@ -1,4 +1,4 @@
-import { FaStar } from 'react-icons/fa';
+import { txt } from '@/nls/texts';
 
 interface Props {
     maxPoints?: number;
@@ -7,38 +7,32 @@ interface Props {
     noBackground?: boolean;
 }
 
-export default function Points({ maxPoints, grantedPoints, adminView, noBackground }: Props) {
+const t = txt.typerPage;
+
+/** Points chip: granted out of max once scored, otherwise what is at stake. */
+export default function Points({
+    maxPoints,
+    grantedPoints,
+    adminView,
+    noBackground,
+}: Props) {
+    const text =
+        !adminView && grantedPoints !== undefined
+            ? maxPoints !== undefined
+                ? t.pointsGot
+                      .replace('{points}', String(grantedPoints))
+                      .replace('{max}', String(maxPoints))
+                : t.pointsShort.replace('{points}', String(grantedPoints))
+            : adminView
+              ? t.pointsShort.replace('{points}', String(maxPoints ?? 0))
+              : t.pointsMax.replace('{points}', String(maxPoints ?? 0));
     return (
-        <div
-            className={`inline-flex items-center gap-3 rounded-lg px-4 py-3 ${noBackground ? 'bg-transparent' : 'bg-accent-light'}`}
-            aria-label='Points awarded'
+        <span
+            className={`inline-block rounded-md text-sm font-bold whitespace-nowrap ${
+                noBackground ? '' : 'on-lime px-2.5 py-1.5'
+            }`}
         >
-            <FaStar size={20} className='flex-shrink-0 text-blue-accent' />
-            <div className='flex flex-col items-end gap-0'>
-                <div className='text-xl font-bold text-primary-dark'>
-                    {adminView ? (
-                        <span>{maxPoints}</span>
-                    ) : grantedPoints !== undefined ? (
-                        <>
-                            <span>{grantedPoints}</span>
-                            {maxPoints !== undefined && (
-                                <span className='ml-1 text-sm font-semibold text-grey'>
-                                    / {maxPoints}
-                                </span>
-                            )}
-                        </>
-                    ) : (
-                        <>
-                            <span className='text-grey'>?</span>
-                            {maxPoints !== undefined && (
-                                <span className='ml-1 text-sm font-semibold text-grey'>
-                                    / {maxPoints}
-                                </span>
-                            )}
-                        </>
-                    )}
-                </div>
-            </div>
-        </div>
+            {text}
+        </span>
     );
 }

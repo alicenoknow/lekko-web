@@ -1,5 +1,6 @@
 import axios from 'axios';
 import {
+    NewsCategory,
     NewsData,
     NewsInput,
     NewsListItem,
@@ -12,12 +13,13 @@ import {
     EmptyResponse,
     getAuthConfig,
     handleError,
+    isNotFoundResponse,
 } from './common';
 import { mockDelay, mockNotFoundError, nextId, USE_MOCK_API } from './mocks';
 import { mockNews, mockValidateNews, uniqueSlug } from './mocks/news';
 
 const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
-export const NEWS_PAGE_SIZE = 5;
+export const NEWS_PAGE_SIZE = 7;
 export const ADMIN_NEWS_PAGE_SIZE = 10;
 
 export class NewsNotFoundError extends Error {
@@ -29,11 +31,17 @@ export class NewsNotFoundError extends Error {
 
 // --- Public ---
 
-export async function fetchNews(page = 1): Promise<NewsData> {
-    if (USE_MOCK_API) return mockDelay(paginateMockNews(page));
+/** Published posts, newest first; `category` narrows the list to one section. */
+export async function fetchNews(
+    page = 1,
+    category?: NewsCategory
+): Promise<NewsData> {
+    if (USE_MOCK_API) return mockDelay(paginateMockNews(page, category));
 
     return apiRequest<NewsData>(() =>
-        axios.get(`${API_URL}/api/v1/news`, { params: { page_no: page } })
+        axios.get(`${API_URL}/api/v1/news`, {
+            params: { page_no: page, ...(category && { category }) },
+        })
     );
 }
 
@@ -49,15 +57,16 @@ export async function fetchNewsBySlug(slug: string): Promise<NewsPost> {
         return mockDelay({ ...post });
     }
 
-    try {
-        return await apiRequest<NewsPost>(() =>
-            axios.get(`${API_URL}/api/v1/news/${encodeURIComponent(slug)}`)
-        );
-    } catch (error) {
-        if (axios.isAxiosError(error) && error.response?.status === 404)
-            throw new NewsNotFoundError(slug);
-        throw error;
-    }
+    // Checked before `apiRequest` turns the error body into a message.
+    return apiRequest<NewsPost>(() =>
+        axios
+            .get(`${API_URL}/api/v1/news/${encodeURIComponent(slug)}`)
+            .catch((error: unknown) => {
+                if (isNotFoundResponse(error))
+                    throw new NewsNotFoundError(slug);
+                throw error;
+            })
+    );
 }
 
 // --- Admin (assumed endpoints; backend doesn't have them yet) ---
@@ -101,6 +110,7 @@ export async function createNews(
             slug: uniqueSlug(input.title),
             status: 'draft',
             published_at: null,
+            updated_at: new Date().toISOString(),
         };
         mockNews.unshift(post);
         return mockDelay({ ...post });
@@ -122,6 +132,7 @@ export async function updateNews(
         const post = findMock(id);
         Object.assign(post, pickNewsInput(input), {
             slug: uniqueSlug(input.title, id),
+            updated_at: new Date().toISOString(),
         });
         return mockDelay({ ...post });
     }
@@ -139,6 +150,7 @@ export async function setNewsStatus(
     if (USE_MOCK_API) {
         const post = findMock(id);
         post.status = status;
+        post.updated_at = new Date().toISOString();
         if (status === 'published' && !post.published_at)
             post.published_at = new Date().toISOString();
         return mockDelay({ ...post });
@@ -171,16 +183,40 @@ export async function deleteNews(
 // --- Mock helpers ---
 
 /** Public view of the mock store: published posts only. */
-export function paginateMockNews(page: number): NewsData {
+export function paginateMockNews(
+    page: number,
+    category?: NewsCategory
+): NewsData {
     return paginate(
-        mockNews.filter((n) => n.status === 'published'),
+        mockNews.filter(
+            (n) =>
+                n.status === 'published' &&
+                (!category || n.category === category)
+        ),
         page,
         NEWS_PAGE_SIZE
     );
 }
 
-function pickNewsInput({ title, excerpt, content, image_url }: NewsInput) {
-    return { title, excerpt, content, image_url };
+function pickNewsInput(input: NewsInput): NewsInput {
+    const {
+        title,
+        excerpt,
+        content,
+        image_url,
+        category,
+        author_name,
+        calendar_event_id,
+    } = input;
+    return {
+        title,
+        excerpt,
+        content,
+        image_url,
+        category,
+        author_name,
+        calendar_event_id,
+    };
 }
 
 function findMock(id: number): NewsPost {

@@ -28,14 +28,14 @@ export default function EventDetailsForm({
     return (
         <>
             <button
+                type='button'
+                aria-expanded={isOpen}
                 onClick={() => setIsOpen((v) => !v)}
-                className='mt-6 flex w-full items-center justify-between text-left'
+                className='flex min-h-11 w-full items-center justify-between text-left'
             >
-                <h1 className='text-xl font-bold md:text-3xl'>
-                    {txt.events.edit}
-                </h1>
+                <h1 className='text-2xl md:text-[30px]'>{txt.events.edit}</h1>
                 <FaChevronDown
-                    className={`text-primary-dark transition-transform duration-300 ${
+                    className={`text-fg transition-transform duration-300 ${
                         isOpen ? 'rotate-180' : ''
                     }`}
                     size={20}
@@ -74,7 +74,7 @@ export default function EventDetailsForm({
                         onClick={onSave}
                         loading={isSaving}
                         disabled={!isModified}
-                        className='w-auto'
+                        className='self-start'
                     />
                 </div>
             )}

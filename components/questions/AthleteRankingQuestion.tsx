@@ -143,7 +143,7 @@ export default function AthleteRankingQuestion({
                             ))}
                         </div>
                     ) : (
-                        <p className='text-sm text-grey'>
+                        <p className='text-sm text-muted-2'>
                             {txt.questions.resolved}
                         </p>
                     )
@@ -163,7 +163,7 @@ export default function AthleteRankingQuestion({
                                 return id ? (
                                     <div
                                         key={id}
-                                        className='flex min-h-[64px] items-center gap-3 rounded-lg border border-light-gray bg-white px-3 py-2'
+                                        className='flex min-h-[64px] items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2'
                                     >
                                         <div className='flex flex-col gap-0.5'>
                                             <button
@@ -171,7 +171,7 @@ export default function AthleteRankingQuestion({
                                                     handleMoveUp(index)
                                                 }
                                                 disabled={index === 0}
-                                                className='rounded p-1.5 text-grey hover:text-primary-dark disabled:opacity-20'
+                                                className='rounded p-1.5 text-muted-2 hover:text-fg disabled:opacity-20'
                                                 aria-label='Move up'
                                             >
                                                 <FaArrowUp size={16} />
@@ -184,7 +184,7 @@ export default function AthleteRankingQuestion({
                                                     index ===
                                                     filledIds.length - 1
                                                 }
-                                                className='rounded p-1.5 text-grey hover:text-primary-dark disabled:opacity-20'
+                                                className='rounded p-1.5 text-muted-2 hover:text-fg disabled:opacity-20'
                                                 aria-label='Move down'
                                             >
                                                 <FaArrowDown size={16} />
@@ -199,7 +199,7 @@ export default function AthleteRankingQuestion({
                                         </div>
                                         <button
                                             onClick={() => handleRemove(index)}
-                                            className='flex-shrink-0 rounded p-1.5 text-grey hover:text-dark-red'
+                                            className='flex-shrink-0 rounded p-1.5 text-muted-2 hover:text-err-2'
                                             aria-label='Remove'
                                         >
                                             <FaTimes size={16} />
@@ -208,13 +208,13 @@ export default function AthleteRankingQuestion({
                                 ) : (
                                     <div
                                         key={`empty-${index}`}
-                                        className='flex min-h-[64px] items-center gap-3 rounded-lg border-2 border-dashed border-light-gray px-3 py-3 opacity-40'
+                                        className='flex min-h-[64px] items-center gap-3 rounded-lg border-2 border-dashed border-line px-3 py-3 opacity-40'
                                     >
                                         <div className='w-3' />
                                         <span className='text-2xl'>
                                             {RANKING[index]}
                                         </span>
-                                        <div className='flex-1 border-t-2 border-dashed border-light-gray' />
+                                        <div className='flex-1 border-t-2 border-dashed border-line' />
                                     </div>
                                 );
                             })}
@@ -222,7 +222,7 @@ export default function AthleteRankingQuestion({
                     </div>
                 ))}
             {showCorrectAnswers && !question.correct_answer && admin && (
-                <p className='text-sm text-grey'>
+                <p className='text-sm text-muted-2'>
                     {txt.questions.noCorrectAnswer}
                 </p>
             )}

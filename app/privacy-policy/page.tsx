@@ -1,8 +1,10 @@
+import { Page } from '@/components/ui/Page';
+
 export default function PrivacyPolicyPage() {
     return (
-        <div className='common-page-wrapper'>
-            <div className='common-page-content'>
-                <h1 className='common-page-title mb-8 text-center'>
+        <Page width='medium'>
+            <div>
+                <h1 className='mb-8 text-[32px] leading-tight uppercase sm:text-[40px]'>
                     Polityka prywatności
                 </h1>
 
@@ -112,7 +114,7 @@ export default function PrivacyPolicyPage() {
                                 'Prawo do wniesienia skargi do organu nadzorczego – Użytkownik ma prawo złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych (PUODO), ul. Stawki 2, 00-193 Warszawa.',
                             ]}
                         />
-                        <p className='text-grey mt-3 text-sm'>
+                        <p className='mt-3 text-sm text-muted-2'>
                             W celu realizacji powyższych praw należy
                             skontaktować się z Administratorem drogą
                             elektroniczną.
@@ -190,7 +192,7 @@ export default function PrivacyPolicyPage() {
                     </Section>
                 </div>
             </div>
-        </div>
+        </Page>
     );
 }
 
@@ -202,8 +204,8 @@ function Section({
     children: React.ReactNode;
 }) {
     return (
-        <div className='border-light-gray rounded-xl border bg-white p-5 text-left shadow-sm md:p-8'>
-            <h2 className='border-light-gray text-primary-dark mb-4 border-b pb-3 text-base font-bold md:text-lg'>
+        <div className='rounded-xl border border-line bg-surface p-5 text-left md:p-8'>
+            <h2 className='mb-4 border-b border-line pb-3 text-lg md:text-xl'>
                 {title}
             </h2>
             <div className='space-y-4'>{children}</div>
@@ -219,10 +221,8 @@ function SubSection({
     children: React.ReactNode;
 }) {
     return (
-        <div className='bg-primary-light rounded-lg p-4'>
-            <h3 className='text-primary-dark mb-2 text-sm font-bold'>
-                {title}
-            </h3>
+        <div className='rounded-lg bg-ground p-4'>
+            <h3 className='mb-2 font-sans text-sm font-bold'>{title}</h3>
             {children}
         </div>
     );
@@ -233,7 +233,7 @@ function BulletList({ items }: { items: string[] }) {
         <ul className='space-y-2 pl-1'>
             {items.map((item, i) => (
                 <li key={i} className='flex gap-2 text-sm'>
-                    <span className='bg-accent-dark mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full' />
+                    <span className='mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-accent' />
                     <span>{item}</span>
                 </li>
             ))}

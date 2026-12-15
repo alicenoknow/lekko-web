@@ -1,8 +1,15 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { detailPageExists } from '@/lib/api/exists';
 
-export function proxy(request: NextRequest) {
-    const response = NextResponse.next();
+/** Not a route: requests rewritten here get the prerendered 404 page. */
+const NOT_FOUND_PATH = '/_missing';
+
+export async function proxy(request: NextRequest) {
+    const exists = await detailPageExists(request.nextUrl.pathname);
+    const response = exists
+        ? NextResponse.next()
+        : NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url));
 
     // Essential security headers
     response.headers.set('X-Frame-Options', 'DENY');
@@ -21,8 +28,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-    matcher: [
-        '/((?!api|_next/static|_next/image|favicon.ico).*)',
-    ],
+    matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
 };
-

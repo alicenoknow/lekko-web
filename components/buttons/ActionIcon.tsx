@@ -11,6 +11,7 @@ interface ActionIconProps {
     ariaLabel?: string;
 }
 
+/** Square icon button, 44 px so it is easy to tap. */
 const ActionIcon = React.memo<ActionIconProps>(function ActionIcon({
     disabled,
     loading,
@@ -20,20 +21,20 @@ const ActionIcon = React.memo<ActionIconProps>(function ActionIcon({
     variant = 'default',
     ariaLabel,
 }) {
-    const hoverClass = disabled
-        ? 'cursor-not-allowed opacity-50'
-        : variant === 'danger'
-          ? 'hover:bg-dark-red hover:text-white hover:border-dark-red'
-          : 'hover:bg-accent-dark/70';
+    const tone =
+        variant === 'danger'
+            ? 'border-err-2 bg-surface text-err-2 enabled:hover:bg-err-2 enabled:hover:text-surface'
+            : 'border-link bg-surface text-link enabled:hover:bg-accent enabled:hover:text-on-dark';
     return (
         <button
-            aria-label={ariaLabel ?? `${label} button`}
+            type='button'
+            aria-label={ariaLabel}
             title={ariaLabel}
             disabled={disabled || loading}
-            className={`rounded-lg bg-accent-dark p-2 text-xl font-extrabold uppercase select-none hover:cursor-pointer ${hoverClass} ${variant === 'danger' ? 'border-dark-red text-dark-red' : ''} ${className}`}
+            className={`inline-flex size-11 flex-none items-center justify-center rounded-lg border text-lg select-none disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:text-current ${tone} ${className}`}
             onClick={onClick}
         >
-            {loading ? <Spinner /> : <p className='text-wrap'>{label}</p>}
+            {loading ? <Spinner small /> : label}
         </button>
     );
 });

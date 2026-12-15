@@ -11,10 +11,8 @@ export default function AddEvent({ onEventAdd }: Props) {
         <ActionButton
             label={
                 <span className='flex items-center gap-2'>
-                    <FaPlus />
-                    <span className='hidden text-lg md:inline'>
-                        {txt.events.newEvent}
-                    </span>
+                    <FaPlus aria-hidden />
+                    {txt.events.newEvent}
                 </span>
             }
             onClick={onEventAdd}

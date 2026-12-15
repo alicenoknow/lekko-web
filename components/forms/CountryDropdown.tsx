@@ -31,7 +31,7 @@ export default function CountryDropdown({
     return (
         <div className='relative w-full'>
             {label && (
-                <p className='md:text-md my-4 text-sm font-bold text-primary-dark uppercase'>
+                <p className='md:text-md my-4 text-sm font-bold text-fg uppercase'>
                     {label}:
                 </p>
             )}

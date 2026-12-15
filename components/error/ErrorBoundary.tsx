@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonClass } from '@/components/ui/Button';
 import React from 'react';
 import { txt } from '@/nls/texts';
 import { logger } from '@/lib/logger';
@@ -21,19 +22,20 @@ interface State {
 
 const DefaultErrorFallback: React.FC<ErrorFallbackProps> = ({ resetError }) => (
     <section className='mx-auto flex min-h-[75vh] w-full flex-col items-center justify-center gap-6 px-6 py-12 text-center'>
-        <h1 className='text-2xl font-bold text-primary-dark uppercase md:text-3xl'>
+        <h1 className='text-2xl uppercase md:text-3xl'>
             {txt.errors.errorMessage}
         </h1>
-        <div className='flex gap-4'>
+        <div className='flex flex-wrap justify-center gap-3'>
             <button
+                type='button'
                 onClick={resetError}
-                className='rounded-lg border-2 border-black bg-primary-light p-3 text-base font-extrabold uppercase select-none hover:cursor-pointer hover:bg-accent-light sm:px-6 sm:text-lg md:px-8 md:text-xl'
+                className={buttonClass('outline', 'lg')}
             >
                 {txt.errors.tryAgain}
             </button>
             <button
                 onClick={() => (window.location.href = '/')}
-                className='rounded-lg border-2 border-black bg-primary-light p-3 text-base font-extrabold uppercase select-none hover:cursor-pointer hover:bg-accent-light sm:px-6 sm:text-lg md:px-8 md:text-xl'
+                className={buttonClass('outline', 'lg')}
             >
                 {txt.errors.goHome}
             </button>

@@ -2,43 +2,57 @@ import Link from 'next/link';
 import { memo } from 'react';
 import { NewsListItem } from '@/types/news';
 import { formatDate } from '@/lib/dateUtils';
+import { newsPostPath } from '@/lib/routes';
 import { txt } from '@/nls/texts';
+import NewsCategoryBadge from './NewsCategoryBadge';
 
-function NewsCard({ post }: { post: NewsListItem }) {
+interface Props {
+    post: NewsListItem;
+    /** Text of the link at the bottom of the card. */
+    cta?: string;
+    headingLevel?: 'h2' | 'h3';
+    className?: string;
+}
+
+/** Article teaser; the title link stretches over the whole card. */
+function NewsCard({
+    post,
+    cta = txt.news.readMore,
+    headingLevel: Heading = 'h3',
+    className = 'flex-[1_1_260px]',
+}: Props) {
     return (
-        <article className='group overflow-hidden rounded-xl border border-light-gray bg-white text-left shadow-sm transition-shadow duration-300 hover:shadow-md'>
-            <Link
-                href={`/news/${post.slug}`}
-                className='flex flex-col md:flex-row'
-            >
-                {post.image_url && (
-                    <img
-                        src={post.image_url}
-                        alt=''
-                        loading='lazy'
-                        className='h-40 w-full shrink-0 bg-primary-dark object-cover md:h-auto md:w-56'
-                    />
+        <article
+            className={`relative flex min-w-0 flex-col gap-2.5 rounded-xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus-within:border-link hover:border-line-2 ${className}`}
+        >
+            <div className='flex items-center justify-between gap-2'>
+                <NewsCategoryBadge category={post.category} />
+                {post.published_at && (
+                    <time
+                        dateTime={post.published_at}
+                        className='text-[13px] text-muted-2'
+                    >
+                        {formatDate(post.published_at)}
+                    </time>
                 )}
-                <div className='flex flex-1 flex-col gap-2 p-5'>
-                    {post.published_at && (
-                        <time
-                            dateTime={post.published_at}
-                            className='text-sm text-grey'
-                        >
-                            {formatDate(post.published_at)}
-                        </time>
-                    )}
-                    <h2 className='text-lg font-bold md:text-xl'>
-                        {post.title}
-                    </h2>
-                    <p className='text-sm text-grey md:text-base'>
-                        {post.excerpt}
-                    </p>
-                    <span className='mt-auto pt-2 text-sm font-semibold text-accent-dark uppercase group-hover:underline'>
-                        {txt.news.readMore}
-                    </span>
-                </div>
-            </Link>
+            </div>
+            <Heading className='text-xl leading-tight'>
+                <Link
+                    href={newsPostPath(post.slug)}
+                    className='text-fg after:absolute after:inset-0 after:rounded-xl hover:no-underline'
+                >
+                    {post.title}
+                </Link>
+            </Heading>
+            <p className='text-[15px] leading-normal text-muted-2'>
+                {post.excerpt}
+            </p>
+            <span
+                aria-hidden
+                className='mt-auto pt-3 text-sm font-bold text-link uppercase'
+            >
+                {cta}
+            </span>
         </article>
     );
 }

@@ -2,13 +2,14 @@ import { NewsStatus } from '@/types/news';
 import { txt } from '@/nls/texts';
 
 export default function StatusBadge({ status }: { status: NewsStatus }) {
-    return status === 'draft' ? (
-        <span className='rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-semibold text-yellow-700'>
-            {txt.admin.news.draft}
-        </span>
-    ) : (
-        <span className='rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700'>
-            {txt.admin.news.published}
+    const draft = status === 'draft';
+    return (
+        <span
+            className={`inline-block rounded-md px-2 py-[3px] text-xs font-bold whitespace-nowrap uppercase ${
+                draft ? 'bg-warn text-warn-text' : 'bg-ok-soft text-ok-text'
+            }`}
+        >
+            {draft ? txt.admin.news.draft : txt.admin.news.published}
         </span>
     );
 }

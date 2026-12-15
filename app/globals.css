@@ -1,30 +1,187 @@
 @import 'tailwindcss';
 
-@theme {
-    --color-primary-light: #edf4f8;
-    --color-primary-dark: #223239;
-    --color-accent-light: #e1ff1c;
-    --color-accent-dark: #241c99;
-    --color-absolute-black: #000;
-    --color-light-green: #93fc8d;
-    --color-light-yellow: #fff2a9;
-    --color-light-red: #ffaaaa;
-    --color-dark-red: #d32412;
-    --color-dark-green: #13962d;
-    --color-light-gray: #d0d7de;
-    --color-grey: #717171;
+/*
+ * Dark styles apply when the visitor picked dark (data-theme on <html>) or,
+ * with no choice stored, when the system prefers dark.
+ */
+@custom-variant dark {
+    &:where([data-theme='dark'], [data-theme='dark'] *) {
+        @slot;
+    }
+    @media (prefers-color-scheme: dark) {
+        &:where(:root:not([data-theme='light']), :root:not([data-theme='light']) *) {
+            @slot;
+        }
+    }
 }
 
+/* Theme-dependent tokens. Components use the Tailwind names from @theme. */
 :root {
-    --stroke-color: #000;
+    color-scheme: light;
+    --lk-ground: #edf4f8;
+    --lk-surface: #ffffff;
+    --lk-surface-2: #f7fafc;
+    --lk-ink: #223239;
+    --lk-fg: #223239;
+    --lk-muted: #4d585d;
+    --lk-muted-2: #5a6468;
+    --lk-line: #d0d7de;
+    --lk-line-2: #9aa7ad;
+    --lk-chip: #d0d7de;
+    --lk-slot: #c9d6dc;
+    --lk-link: #241c99;
+    --lk-accent: #241c99;
+    --lk-nav: #e1ff1c;
+    --lk-pill: #223239;
+    --lk-on-pill: #edf4f8;
+    --lk-tint: #eef0ff;
+    --lk-tint-lime: #fbffe0;
+    --lk-ok: #93fc8d;
+    --lk-ok-soft: #d9f7dd;
+    --lk-ok-text: #0d5f1f;
+    --lk-ok-2: #13962d;
+    --lk-warn: #fff2a9;
+    --lk-warn-text: #5c4a00;
+    --lk-err: #ffaaaa;
+    --lk-err-soft: #fff5f4;
+    --lk-err-text: #6b0f06;
+    --lk-err-2: #a3190c;
+    --lk-err-line: #e3b7b2;
+
+    @variant dark {
+        color-scheme: dark;
+        --lk-ground: #10181c;
+        --lk-surface: #1a252b;
+        --lk-surface-2: #202d34;
+        --lk-ink: #2a3c45;
+        --lk-fg: #edf4f8;
+        --lk-muted: #b9c6cc;
+        --lk-muted-2: #a3b2b9;
+        --lk-line: #33444d;
+        --lk-line-2: #566a73;
+        --lk-chip: #364850;
+        --lk-slot: #2a3941;
+        --lk-link: #e1ff1c;
+        --lk-accent: #3a32b8;
+        --lk-nav: #162127;
+        --lk-pill: #edf4f8;
+        --lk-on-pill: #223239;
+        --lk-tint: #242950;
+        --lk-tint-lime: #2a3010;
+        --lk-ok: #1f5c2c;
+        --lk-ok-soft: #163a21;
+        --lk-ok-text: #93fc8d;
+        --lk-ok-2: #5fdc74;
+        --lk-warn: #4a3f0c;
+        --lk-warn-text: #fff2a9;
+        --lk-err: #5e221d;
+        --lk-err-soft: #2f1e1c;
+        --lk-err-text: #ffc9c4;
+        --lk-err-2: #ff9c92;
+        --lk-err-line: #6e3731;
+    }
 }
 
-body {
-    margin: 0;
-    padding: 0;
-    overflow-x: hidden;
-    text-align: center;
-    @apply bg-primary-light text-primary-dark;
+@theme inline {
+    --font-sans:
+        var(--font-inter), system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display:
+        var(--font-metrophobic), var(--font-inter), system-ui, sans-serif;
+
+    /* Follow the theme. */
+    --color-ground: var(--lk-ground);
+    --color-surface: var(--lk-surface);
+    --color-surface-2: var(--lk-surface-2);
+    --color-ink: var(--lk-ink);
+    --color-fg: var(--lk-fg);
+    --color-muted: var(--lk-muted);
+    --color-muted-2: var(--lk-muted-2);
+    --color-line: var(--lk-line);
+    --color-line-2: var(--lk-line-2);
+    --color-chip: var(--lk-chip);
+    --color-slot: var(--lk-slot);
+    --color-link: var(--lk-link);
+    --color-accent: var(--lk-accent);
+    --color-nav: var(--lk-nav);
+    --color-pill: var(--lk-pill);
+    --color-on-pill: var(--lk-on-pill);
+    --color-tint: var(--lk-tint);
+    --color-tint-lime: var(--lk-tint-lime);
+    --color-ok: var(--lk-ok);
+    --color-ok-soft: var(--lk-ok-soft);
+    --color-ok-text: var(--lk-ok-text);
+    --color-ok-2: var(--lk-ok-2);
+    --color-warn: var(--lk-warn);
+    --color-warn-text: var(--lk-warn-text);
+    --color-err: var(--lk-err);
+    --color-err-soft: var(--lk-err-soft);
+    --color-err-text: var(--lk-err-text);
+    --color-err-2: var(--lk-err-2);
+    --color-err-line: var(--lk-err-line);
+
+    /* The same in both themes. */
+    --color-lime: #e1ff1c;
+    --color-on-lime: #223239;
+    --color-on-dark: #edf4f8;
+    --color-on-dark-muted: #c9d6dc;
+    --color-on-accent-muted: #dfe3ff;
+    --color-violet: #8f88ff;
+    --color-ink-deep: #1a272d;
+    --color-track: #4d6b78;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        margin: 0;
+        @apply bg-ground font-sans text-fg;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        @apply font-display font-normal;
+    }
+
+    a {
+        @apply text-link;
+    }
+
+    a:hover {
+        @apply text-fg underline;
+    }
+
+    a,
+    button,
+    summary,
+    input,
+    select,
+    textarea,
+    [tabindex] {
+        @apply outline-offset-2 outline-link focus-visible:outline-2;
+    }
+
+    button:not(:disabled),
+    summary,
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
 }
 
 @keyframes slideInUp {
@@ -49,54 +206,64 @@ body {
     }
 }
 
+@layer components {
+    /* Dark blocks (hero, dark panels, table heads): same look in both themes. */
+    .on-dark {
+        @apply bg-ink text-on-dark outline-lime;
+    }
+
+    /* Lime blocks keep dark ink text in both themes. */
+    .on-lime {
+        @apply bg-lime text-on-lime outline-on-lime;
+    }
+
+    .on-dark a {
+        @apply text-lime hover:text-on-dark;
+    }
+
+    .on-lime a {
+        @apply text-on-lime;
+    }
+
+    /* Text field, select and textarea. */
+    .field-input {
+        @apply box-border min-h-11 w-full rounded-lg border border-line-2 bg-surface px-3 py-2.5 text-base text-fg placeholder:text-muted-2 disabled:opacity-60;
+    }
+
+    /* Data table; wrap it in .table-scroll so it scrolls in its own box. */
+    .table-scroll {
+        @apply overflow-x-auto rounded-xl border border-line bg-surface;
+    }
+
+    .data-table {
+        @apply w-full min-w-[560px] border-separate border-spacing-0 text-left text-[15px];
+    }
+
+    .data-table th,
+    .data-table td {
+        @apply border-b border-line px-3.5 py-3 text-left align-middle;
+    }
+
+    .data-table thead th {
+        @apply border-b-0 bg-ink text-xs font-bold tracking-[0.5px] text-on-dark uppercase;
+    }
+
+    .data-table tbody tr:last-child th,
+    .data-table tbody tr:last-child td {
+        @apply border-b-0;
+    }
+
+    .data-table tbody th {
+        @apply font-normal;
+    }
+}
+
 @layer utilities {
-    .common-page-wrapper {
-        @apply flex flex-1 items-center justify-center bg-primary-light px-4 py-8 md:px-6 md:py-12;
-    }
-
-    .common-page-content {
-        @apply w-full max-w-4xl;
-    }
-
-    .common-page-stack {
-        @apply flex w-full flex-col space-y-6;
-    }
-
-    .common-page-title {
-        @apply text-2xl font-bold uppercase tracking-tight text-primary-dark;
-    }
-
-    .common-page-actions {
-        @apply mx-auto flex max-w-xl flex-wrap justify-center gap-4 [&>button]:min-w-[240px] [&>button]:flex-1;
-    }
-
-    .text-blur {
-        @apply z-0 text-absolute-black blur-[8px];
-        -webkit-filter: blur(8px);
-    }
-
-    .text-front {
-        @apply z-[3] text-transparent;
-        /*  Set text-color to transparent to only show the outline  */
-        text-stroke: 3px var(--stroke-color);
-        -webkit-text-stroke: 3px var(--stroke-color);
-    }
-
     .animate-slide-in-up {
         animation: slideInUp 0.4s ease-out forwards;
     }
 
     .animate-slide-out-down {
         animation: slideOutDown 0.3s ease-in forwards;
-    }
-
-    .input-field {
-        @apply text-primary-dark w-full rounded-lg border bg-white p-2 text-sm md:p-4 md:text-lg;
-    }
-}
-
-@layer components {
-    .text-banner {
-        @apply absolute select-none text-center text-[clamp(84px,15vw,220px)] font-extrabold uppercase leading-[0.8] tracking-[10px];
     }
 }

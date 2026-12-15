@@ -1,10 +1,9 @@
 'use client';
 
-import { txt } from '@/nls/texts';
-import { FaArrowLeft, FaArrowRight } from 'react-icons/fa';
-import ActionIcon from './ActionIcon';
-import { PaginationInfo } from '@/types/pagination';
 import { useCallback } from 'react';
+import { Button } from '@/components/ui/Button';
+import { PaginationInfo } from '@/types/pagination';
+import { txt } from '@/nls/texts';
 
 interface PaginationProps {
     pagination: PaginationInfo;
@@ -18,35 +17,38 @@ export default function Pagination({
     const { total_pages, current_page, is_first_page, is_last_page } =
         pagination;
 
-    const onPagePrev = useCallback(() => {
-        changePage(current_page - 1);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, [current_page, changePage]);
-
-    const onPageNext = useCallback(() => {
-        changePage(current_page + 1);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, [current_page, changePage]);
+    const go = useCallback(
+        (page: number) => {
+            changePage(page);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        [changePage]
+    );
 
     return (
-        <div className='mt-6 flex items-center justify-center gap-4'>
-            {!is_first_page && (
-                <ActionIcon
-                    label={<FaArrowLeft />}
-                    onClick={onPagePrev}
-                    disabled={is_first_page}
-                />
-            )}
-            <span className='px-4 py-2'>
+        <nav
+            aria-label={txt.pagination.label}
+            className='mt-2 flex flex-wrap items-center justify-center gap-3'
+        >
+            <Button
+                variant='outline'
+                size='sm'
+                disabled={is_first_page}
+                onClick={() => go(current_page - 1)}
+            >
+                <span aria-hidden>←</span> {txt.pagination.prev}
+            </Button>
+            <span className='px-2 text-sm text-muted'>
                 {txt.events.page} {current_page} {txt.events.from} {total_pages}
             </span>
-            {!is_last_page && (
-                <ActionIcon
-                    label={<FaArrowRight />}
-                    onClick={onPageNext}
-                    disabled={is_last_page}
-                />
-            )}
-        </div>
+            <Button
+                variant='outline'
+                size='sm'
+                disabled={is_last_page}
+                onClick={() => go(current_page + 1)}
+            >
+                {txt.pagination.next} <span aria-hidden>→</span>
+            </Button>
+        </nav>
     );
 }

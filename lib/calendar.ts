@@ -1,4 +1,9 @@
-import { CalendarEvent, CalendarEventInput } from '@/types/calendar';
+import {
+    CalendarEvent,
+    CalendarEventInput,
+    CalendarTier,
+    isCalendarTier,
+} from '@/types/calendar';
 import { isValidUrl } from '@/lib/url';
 import { txt } from '@/nls/texts';
 
@@ -44,6 +49,11 @@ export function groupEventsByMonth(
         group.events.push(event);
     }
     return groups;
+}
+
+/** Splits a comma/whitespace separated list, dropping blanks and duplicates. */
+export function parseSlugList(value: string): string[] {
+    return [...new Set(value.split(/[\s,]+/).filter(Boolean))];
 }
 
 /** Client-side validation; returns a Polish error message or null. */
@@ -136,5 +146,64 @@ export function eventsInMonth(
         .filter(
             (e) => e.start_date <= to && (e.end_date ?? e.start_date) >= from
         )
+        .sort((a, b) => a.start_date.localeCompare(b.start_date));
+}
+
+export const CALENDAR_PLACES = ['hala', 'stadion', 'ulica'] as const;
+
+export type CalendarPlace = (typeof CALENDAR_PLACES)[number];
+
+export function isCalendarPlace(value: unknown): value is CalendarPlace {
+    return CALENDAR_PLACES.includes(value as CalendarPlace);
+}
+
+/** Where an event takes place, or null when it fits none of the filters. */
+export function eventPlace(event: CalendarEvent): CalendarPlace | null {
+    if (event.category === 'road' || event.category === 'race_walk')
+        return 'ulica';
+    if (event.environment === 'indoor') return 'hala';
+    if (event.environment === 'outdoor' && event.category !== 'cross_country')
+        return 'stadion';
+    return null;
+}
+
+export interface CalendarFilterState {
+    place: CalendarPlace | null;
+    tier: CalendarTier | null;
+}
+
+/** Reads the `miejsce` and `klasa` query values; unknown values are dropped. */
+export function parseCalendarFilters(params: {
+    miejsce?: string | string[];
+    klasa?: string | string[];
+}): CalendarFilterState {
+    const first = (value?: string | string[]) =>
+        Array.isArray(value) ? value[0] : value;
+    const place = first(params.miejsce);
+    const tier = first(params.klasa);
+    return {
+        place: isCalendarPlace(place) ? place : null,
+        tier: isCalendarTier(tier) ? tier : null,
+    };
+}
+
+export function filterEvents<T extends CalendarEvent>(
+    events: readonly T[],
+    { place, tier }: CalendarFilterState
+): T[] {
+    return events.filter(
+        (event) =>
+            (!place || eventPlace(event) === place) &&
+            (!tier || event.tier === tier)
+    );
+}
+
+/** Events that have not finished yet, soonest first. */
+export function upcomingEvents<T extends CalendarEvent>(
+    events: readonly T[],
+    today: string
+): T[] {
+    return events
+        .filter((event) => !isPastEvent(event, today))
         .sort((a, b) => a.start_date.localeCompare(b.start_date));
 }

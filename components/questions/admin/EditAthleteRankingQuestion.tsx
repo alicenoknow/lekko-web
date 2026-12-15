@@ -98,13 +98,13 @@ export default function EditAthleteRankingQuestion({
                         return id ? (
                             <div
                                 key={id}
-                                className='border-light-gray flex min-h-[64px] items-center gap-3 rounded-lg border bg-white px-3 py-2'
+                                className='border-line flex min-h-[64px] items-center gap-3 rounded-lg border bg-surface px-3 py-2'
                             >
                                 <div className='flex flex-col gap-0.5'>
                                     <button
                                         onClick={() => handleMoveUp(index)}
                                         disabled={index === 0}
-                                        className='text-grey hover:text-primary-dark rounded p-1.5 disabled:opacity-20'
+                                        className='text-muted-2 hover:text-fg rounded p-1.5 disabled:opacity-20'
                                         aria-label='Move up'
                                     >
                                         <FaArrowUp size={16} />
@@ -112,7 +112,7 @@ export default function EditAthleteRankingQuestion({
                                     <button
                                         onClick={() => handleMoveDown(index)}
                                         disabled={index === filledIds.length - 1}
-                                        className='text-grey hover:text-primary-dark rounded p-1.5 disabled:opacity-20'
+                                        className='text-muted-2 hover:text-fg rounded p-1.5 disabled:opacity-20'
                                         aria-label='Move down'
                                     >
                                         <FaArrowDown size={16} />
@@ -127,7 +127,7 @@ export default function EditAthleteRankingQuestion({
                                 </div>
                                 <button
                                     onClick={() => handleRemove(index)}
-                                    className='text-grey hover:text-dark-red flex-shrink-0 rounded p-1.5'
+                                    className='text-muted-2 hover:text-err-2 flex-shrink-0 rounded p-1.5'
                                     aria-label='Remove'
                                 >
                                     <FaTimes size={16} />
@@ -136,11 +136,11 @@ export default function EditAthleteRankingQuestion({
                         ) : (
                             <div
                                 key={`empty-${index}`}
-                                className='border-light-gray flex min-h-[64px] items-center gap-3 rounded-lg border-2 border-dashed px-3 py-3 opacity-40'
+                                className='border-line flex min-h-[64px] items-center gap-3 rounded-lg border-2 border-dashed px-3 py-3 opacity-40'
                             >
                                 <div className='w-3' />
                                 <span className='text-2xl'>{RANKING[index]}</span>
-                                <div className='border-light-gray flex-1 border-t-2 border-dashed' />
+                                <div className='border-line flex-1 border-t-2 border-dashed' />
                             </div>
                         );
                     })}

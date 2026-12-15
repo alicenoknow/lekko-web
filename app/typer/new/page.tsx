@@ -59,7 +59,7 @@ function CreateEventPage() {
 
     return (
         <>
-            <h1 className='my-6 text-2xl font-bold uppercase'>
+            <h1 className='text-[30px] leading-tight uppercase'>
                 {txt.events.createHeader}
             </h1>
             <FormField
@@ -96,6 +96,7 @@ function CreateEventPage() {
                 onClick={handleSubmit}
                 loading={mutation.isPending}
                 disabled={submitted && isFormInvalid}
+                className='self-start'
             />
         </>
     );

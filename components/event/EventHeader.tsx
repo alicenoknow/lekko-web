@@ -1,15 +1,16 @@
 'use client';
 
-import { txt } from '@/nls/texts';
-import { EventDetail } from '@/types/events';
-import ActionButton from '../buttons/ActionButton';
+import Link from 'next/link';
 import { AdminOnly } from '../auth/AdminOnly';
-import { useRouter } from 'next/navigation';
-import { useCallback, useState } from 'react';
-import { FaTrophy, FaChevronDown, FaChevronUp } from 'react-icons/fa';
-import UserStats from '../ranking/UserStats';
-import { DeadlineDisplay } from './DeadlineDisplay';
+import Badge from '@/components/ui/Badge';
+import { buttonClass } from '@/components/ui/Button';
 import { useIsPast } from '@/hooks/useIsPast';
+import { ROUTES } from '@/lib/routes';
+import { EventDetail } from '@/types/events';
+import { txt } from '@/nls/texts';
+import { formatDeadline } from './DeadlineDisplay';
+
+const t = txt.typerPage;
 
 export default function EventHeader({
     event,
@@ -20,67 +21,83 @@ export default function EventHeader({
     totalPoints?: number | undefined;
     place?: number | null | undefined;
 }) {
-    const router = useRouter();
     const isPastDeadline = useIsPast(event.deadline);
     const deadline = new Date(event.deadline);
-    const [isOpen, setIsOpen] = useState(false);
-
-    const editEvent = useCallback(() => {
-        router.replace(`/typer/event/${event.id}/admin`);
-    }, [event, router]);
 
     return (
-        <div className='rounded-xl border border-light-gray bg-white shadow-sm'>
-            <button
-                onClick={() => setIsOpen((o) => !o)}
-                className='flex w-full cursor-pointer items-center gap-4 px-6 py-4 md:px-8 md:py-5'
+        <>
+            <Link
+                href={ROUTES.typer}
+                className='inline-flex min-h-11 items-center self-start text-sm font-bold uppercase'
             >
-                <div className='flex-shrink-0 rounded-lg p-2 text-primary-dark'>
-                    <FaTrophy size={32} />
-                </div>
-                <span className='flex-1 text-left text-lg font-bold text-primary-dark'>
-                    {event.name}
-                </span>
-                {(totalPoints != null || place != null) && (
-                    <UserStats place={place} points={totalPoints} />
-                )}
-                <span className='shrink-0 text-grey'>
-                    {isOpen ? (
-                        <FaChevronUp size={20} />
-                    ) : (
-                        <FaChevronDown size={20} />
-                    )}
-                </span>
-            </button>
-
-            <div
-                className={`grid transition-all duration-300 ease-in-out ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
-            >
-                <div className='overflow-hidden'>
-                    <div className='border-t border-light-gray px-6 pt-4 pb-6 md:px-8 md:pb-8'>
-                        <div className='flex flex-col items-start justify-between gap-6 md:flex-row md:items-start'>
-                            <div className='flex flex-col gap-3'>
-                                {event.description && (
-                                    <p className='text-base font-medium text-grey md:text-lg'>
-                                        {event.description}
-                                    </p>
-                                )}
-                                <DeadlineDisplay
-                                    deadline={deadline}
-                                    isPastDeadline={isPastDeadline}
-                                    size={18}
-                                />
-                            </div>
-                            <AdminOnly>
-                                <ActionButton
-                                    label={txt.forms.edit}
-                                    onClick={editEvent}
-                                />
-                            </AdminOnly>
-                        </div>
+                <span aria-hidden>←&nbsp;</span>
+                {t.back}
+            </Link>
+            <header className='flex flex-wrap items-end justify-between gap-x-6 gap-y-4'>
+                <div className='flex min-w-0 flex-[999_1_320px] flex-col gap-2'>
+                    <div className='flex flex-wrap items-center gap-2'>
+                        {isPastDeadline ? (
+                            <Badge>{t.statusClosed}</Badge>
+                        ) : (
+                            <span className='rounded-md bg-ok-soft px-2 py-[3px] text-xs font-bold text-ok-text uppercase'>
+                                {t.statusOpen}
+                            </span>
+                        )}
+                        {event.status === 'draft' && (
+                            <span className='rounded-md bg-warn px-2 py-[3px] text-xs font-bold text-warn-text uppercase'>
+                                {txt.events.draft}
+                            </span>
+                        )}
                     </div>
+                    <h1 className='text-[32px] leading-tight [overflow-wrap:anywhere] uppercase sm:text-[40px]'>
+                        {event.name}
+                    </h1>
+                    {event.description && (
+                        <p className='text-muted'>{event.description}</p>
+                    )}
                 </div>
-            </div>
-        </div>
+                <div className='flex flex-wrap items-stretch gap-3'>
+                    <div className='on-dark flex flex-col justify-center gap-0.5 rounded-xl px-[18px] py-3.5'>
+                        <span className='text-xs tracking-[1px] text-lime uppercase'>
+                            {isPastDeadline ? t.closedLabel : t.closesLabel}
+                        </span>
+                        <time
+                            dateTime={deadline.toISOString()}
+                            className='text-xl font-bold'
+                        >
+                            {formatDeadline(deadline)}
+                        </time>
+                    </div>
+                    {totalPoints != null && (
+                        <div className='on-dark flex flex-col justify-center gap-0.5 rounded-xl px-[18px] py-3.5'>
+                            <span className='text-xs tracking-[1px] text-lime uppercase'>
+                                {t.yourResult}
+                            </span>
+                            <span className='text-xl font-bold'>
+                                {t.pointsShort.replace(
+                                    '{points}',
+                                    String(totalPoints)
+                                )}
+                                {place != null &&
+                                    ` · ${place}. ${txt.typerPage.place}`}
+                            </span>
+                        </div>
+                    )}
+                    <AdminOnly>
+                        <Link
+                            href={`/typer/event/${event.id}/admin`}
+                            replace
+                            className={buttonClass(
+                                'outline',
+                                'md',
+                                'self-center'
+                            )}
+                        >
+                            {txt.forms.edit}
+                        </Link>
+                    </AdminOnly>
+                </div>
+            </header>
+        </>
     );
 }

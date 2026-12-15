@@ -32,12 +32,12 @@ function QuestionNavItem({
 
     const circleClass =
         state === 'correct'
-            ? `${baseCircle} border-dark-green bg-light-green/40 text-dark-green`
+            ? `${baseCircle} border-ok-2 bg-ok-soft/40 text-ok-text`
             : state === 'incorrect'
-              ? `${baseCircle} border-dark-red bg-light-red/40 text-dark-red`
+              ? `${baseCircle} border-err-2 bg-err-soft/40 text-err-2`
               : state === 'answered'
-                ? `${baseCircle} border-2 border-primary-dark bg-primary-dark/10 text-primary-dark`
-                : `${baseCircle} border-dashed border-grey bg-white/40 text-grey`;
+                ? `${baseCircle} border-2 border-fg bg-ink/10 text-fg`
+                : `${baseCircle} border-dashed border-line-2 bg-surface/40 text-muted-2`;
 
     return (
         <button
@@ -49,13 +49,13 @@ function QuestionNavItem({
             <span
                 className={
                     isActive
-                        ? `${baseCircle} border-primary-dark bg-accent-light text-primary-dark`
+                        ? `${baseCircle} border-on-lime bg-lime text-on-lime`
                         : circleClass
                 }
             >
                 {index + 1}
             </span>
-            <span className='max-w-[160px] truncate text-base text-primary-dark opacity-80 transition-opacity duration-300 group-hover:opacity-100 md:block'>
+            <span className='hidden max-w-[160px] truncate text-base text-fg opacity-80 transition-opacity duration-300 group-hover:opacity-100 2xl:block'>
                 {question.content}
             </span>
         </button>
@@ -145,10 +145,10 @@ export default function QuestionsSideNav({
 
     return (
         <>
-            <div className='sticky top-0 z-[3] bg-primary-light md:hidden'>
+            <div className='2xl:hidden'>
                 <div
                     ref={mobileScrollRef}
-                    className='flex gap-2 overflow-x-auto px-6 py-2'
+                    className='flex gap-2 overflow-x-auto py-1'
                     style={{ scrollbarWidth: 'none' }}
                 >
                     {questions.map((q, i) => (
@@ -163,7 +163,7 @@ export default function QuestionsSideNav({
                     ))}
                 </div>
             </div>
-            <div className='fixed top-1/2 left-6 z-20 hidden w-56 -translate-y-1/2 md:flex'>
+            <div className='fixed top-1/2 left-6 z-20 hidden w-56 -translate-y-1/2 2xl:flex'>
                 <div
                     ref={scrollContainerRef}
                     className='flex max-h-[60vh] w-full flex-col gap-3 overflow-y-auto py-6 pr-2 pl-4'

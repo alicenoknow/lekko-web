@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 import { useAuthenticatedUser } from '@/hooks/useAuthenticatedUser';
 import Spinner from '@/components/Spinner';
 import { ErrorMessage } from '@/components/error/ErrorMessage';
+import { EmptyState } from '@/components/EmptyState';
 import { txt } from '@/nls/texts';
 import QuestionRenderer from '@/components/questions/QuestionRenderer';
 import QuestionsSideNav from '@/components/questions/QuestionsSideNav';
@@ -73,7 +74,7 @@ export default function EventDetailPage() {
                 }
             />
             {questions.length === 0 ? (
-                <p>{txt.events.noQuestions}</p>
+                <EmptyState message={txt.events.noQuestions} />
             ) : (
                 <>
                     <QuestionsSideNav

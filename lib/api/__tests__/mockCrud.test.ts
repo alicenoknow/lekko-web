@@ -18,7 +18,9 @@ import {
 import { getErrorMessage } from '../common';
 import { txt } from '@/nls/texts';
 
-beforeAll(() => vi.useFakeTimers({ shouldAdvanceTime: true, advanceTimeDelta: 100 }));
+beforeAll(() =>
+    vi.useFakeTimers({ shouldAdvanceTime: true, advanceTimeDelta: 100 })
+);
 afterAll(() => vi.useRealTimers());
 
 const token = 'token';
@@ -31,11 +33,16 @@ describe('mock news API', () => {
                 excerpt: 'Zajawka',
                 content: 'Treść',
                 image_url: null,
+                category: 'inne',
+                author_name: 'Redakcja',
+                calendar_event_id: null,
             },
             token
         );
         expect(post.status).toBe('draft');
         expect(post.slug).toBe('nowy-wpis');
+        expect(post.author_name).toBe('Redakcja');
+        expect(post.updated_at).toEqual(expect.any(String));
 
         const before = await fetchNews(1);
         expect(before.data.some((n) => n.id === post.id)).toBe(false);
@@ -51,6 +58,14 @@ describe('mock news API', () => {
             token
         );
         expect(updated.slug).toBe('zmieniony-tytul');
+        expect(
+            (await fetchNews(1, 'inne')).data.some((n) => n.id === post.id)
+        ).toBe(true);
+        expect(
+            (await fetchNews(1, 'film')).data.every(
+                (n) => n.category === 'film'
+            )
+        ).toBe(true);
         expect((await fetchNewsBySlug('zmieniony-tytul')).title).toBe(
             'Zmieniony tytuł'
         );
@@ -63,7 +78,15 @@ describe('mock news API', () => {
 
     it('maps backend validation errors via handleError', async () => {
         const error = await createNews(
-            { title: '', excerpt: '', content: '', image_url: null },
+            {
+                title: '',
+                excerpt: '',
+                content: '',
+                image_url: null,
+                category: 'inne',
+                author_name: '',
+                calendar_event_id: null,
+            },
             token
         ).catch((e) => e);
         expect(error).toBe(txt.errors.requiredFields);
@@ -82,11 +105,16 @@ describe('mock calendar API', () => {
             end_date: null,
             location: 'Warszawa',
             country: 'POL',
-            category: 'meeting' as const,
+            category: 'race_walk' as const,
             details_url: null,
             results_url: null,
+            environment: 'outdoor' as const,
+            tier: 'indoor_tour_gold' as const,
+            lekko_competition_slugs: ['mityng-testowy-2027'],
+            medal_note: null,
         };
         const created = await createCalendarEvent(input, token);
+        expect(created.slug).toBe('mityng-testowy-2027');
         expect((await fetchCalendarEvents()).data).toContainEqual(created);
 
         await updateCalendarEvent(
@@ -116,9 +144,118 @@ describe('mock calendar API', () => {
                     category: 'other',
                     details_url: null,
                     results_url: null,
+                    environment: null,
+                    tier: null,
+                    lekko_competition_slugs: [],
+                    medal_note: null,
                 },
                 token
             )
         ).rejects.toBe(txt.errors.validation);
+    });
+});
+
+describe('mock broadcasts API', () => {
+    it('creates, updates and deletes a broadcast of an event', async () => {
+        const { createBroadcast, deleteBroadcast, fetchBroadcasts, updateBroadcast } =
+            await import('../broadcasts');
+        const input = {
+            channel: 'TVP Sport',
+            starts_at: '2031-02-01T18:00:00+01:00',
+            ends_at: null,
+            url: null,
+            note: null,
+        };
+        const created = await createBroadcast(1, input, token);
+        expect(created.calendar_event_id).toBe(1);
+        const listed = async () =>
+            (await fetchBroadcasts({ from: '2031-02-01', to: '2031-02-01' }))
+                .data;
+        expect((await listed()).map((b) => b.id)).toEqual([created.id]);
+        expect((await listed())[0]!.event.id).toBe(1);
+
+        await updateBroadcast(
+            created.id,
+            { ...input, channel: 'Eurosport 1', note: 'Finały' },
+            token
+        );
+        expect((await listed())[0]).toMatchObject({
+            channel: 'Eurosport 1',
+            note: 'Finały',
+        });
+
+        await deleteBroadcast(created.id, token);
+        expect(await listed()).toEqual([]);
+    });
+
+    it('rejects a broadcast without a channel or for a missing event', async () => {
+        const { createBroadcast } = await import('../broadcasts');
+        const input = {
+            channel: ' ',
+            starts_at: '2031-02-01T18:00:00+01:00',
+            ends_at: null,
+            url: null,
+            note: null,
+        };
+        await expect(createBroadcast(1, input, token)).rejects.toThrow();
+        await expect(
+            createBroadcast(99999, { ...input, channel: 'TVP' }, token)
+        ).rejects.toThrow();
+    });
+});
+
+describe('mock venues API', () => {
+    it('creates, updates and deletes a venue', async () => {
+        const { createVenue, deleteVenue, fetchVenueBySlug, fetchVenues, updateVenue, VenueNotFoundError } =
+            await import('../venues');
+        const input = {
+            name: 'Hala Testowa',
+            city: 'Spała',
+            description: 'Opis',
+            photo_url: null,
+            photo_author: null,
+            photo_licence: null,
+            lekko_city: null,
+        };
+        const created = await createVenue(input, token);
+        expect(created.slug).toBe('hala-testowa');
+        expect((await fetchVenues()).data.map((v) => v.id)).toContain(
+            created.id
+        );
+
+        const updated = await updateVenue(
+            created.id,
+            { ...input, name: 'Hala Nowa', lekko_city: 'Spała' },
+            token
+        );
+        // The slug is the public address, so a rename keeps it.
+        expect(updated).toMatchObject({
+            slug: 'hala-testowa',
+            name: 'Hala Nowa',
+            lekko_city: 'Spała',
+        });
+
+        await deleteVenue(created.id, token);
+        await expect(fetchVenueBySlug('hala-testowa')).rejects.toBeInstanceOf(
+            VenueNotFoundError
+        );
+    });
+
+    it('requires a name and a city', async () => {
+        const { createVenue } = await import('../venues');
+        await expect(
+            createVenue(
+                {
+                    name: '',
+                    city: 'Spała',
+                    description: '',
+                    photo_url: null,
+                    photo_author: null,
+                    photo_licence: null,
+                    lekko_city: null,
+                },
+                token
+            )
+        ).rejects.toThrow();
     });
 });

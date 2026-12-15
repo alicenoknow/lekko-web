@@ -8,7 +8,8 @@ import {
 
 // Backend (filipio/athletics-backend) has no news/calendar endpoints yet.
 // Set NEXT_PUBLIC_USE_MOCK_API=false once they exist to hit the real API.
-// Mock writes live in memory and are lost on page reload.
+// Mock writes live in memory and are lost on page reload. The server keeps its
+// own copy, so server-rendered public pages show the seed data only.
 export const USE_MOCK_API = process.env.NEXT_PUBLIC_USE_MOCK_API !== 'false';
 
 export function mockDelay<T>(value: T, ms = 300): Promise<T> {

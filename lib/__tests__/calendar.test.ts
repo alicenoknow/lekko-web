@@ -8,6 +8,7 @@ import {
     shiftMonth,
     isPastEvent,
     monthLabel,
+    parseSlugList,
     validateCalendarInput,
 } from '../calendar';
 import { txt } from '@/nls/texts';
@@ -20,6 +21,7 @@ function event(
 ): CalendarEvent {
     return {
         id,
+        slug: `event-${id}`,
         name: `Event ${id}`,
         start_date,
         end_date,
@@ -28,6 +30,10 @@ function event(
         category: 'meeting',
         details_url: null,
         results_url: null,
+        environment: null,
+        tier: null,
+        lekko_competition_slugs: [],
+        medal_note: null,
     };
 }
 
@@ -159,5 +165,14 @@ describe('month grid', () => {
         expect(eventsInMonth(events, '2027-03').map((e) => e.id)).toEqual([
             2, 1,
         ]);
+    });
+});
+
+describe('parseSlugList', () => {
+    it('splits on commas and whitespace, dropping blanks and duplicates', () => {
+        expect(
+            parseSlugList(' me-2026, hme-2027 ,, me-2026\nmp-2027 ')
+        ).toEqual(['me-2026', 'hme-2027', 'mp-2027']);
+        expect(parseSlugList('')).toEqual([]);
     });
 });

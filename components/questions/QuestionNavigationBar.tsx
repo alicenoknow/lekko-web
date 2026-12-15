@@ -1,10 +1,6 @@
 'use client';
 
-import {
-    FaArrowLeft,
-    FaArrowRight,
-    FaExclamationTriangle,
-} from 'react-icons/fa';
+import { FaArrowLeft, FaArrowRight } from 'react-icons/fa';
 import ActionIcon from '@/components/buttons/ActionIcon';
 import { txt } from '@/nls/texts';
 
@@ -24,29 +20,32 @@ export function QuestionNavigationBar({
     showWarning,
 }: QuestionNavigationBarProps) {
     return (
-        <div className='relative mb-3 flex items-center justify-between gap-4'>
-            {showWarning && (
-                <div className='inline-flex items-center gap-2 rounded-full bg-light-yellow px-4 py-2 text-sm font-semibold text-primary-dark sm:gap-3 sm:px-6 sm:py-3 sm:text-base md:absolute md:left-1/2 md:-translate-x-1/2'>
-                    <FaExclamationTriangle size={18} />
-                    {txt.questions.unanswered}
-                </div>
-            )}
-            <div className='ml-auto flex items-center gap-4'>
-                {currentIndex > 0 && (
-                    <ActionIcon
-                        label={<FaArrowLeft className='text-primary-light' />}
-                        onClick={onPrev}
-                    />
-                )}
-                <span className='px-2'>
-                    {currentIndex + 1} / {total}
+        <div className='flex flex-wrap items-center justify-between gap-3'>
+            <div className='flex flex-wrap items-center gap-2.5'>
+                <span className='text-xs font-bold tracking-[1px] text-muted uppercase'>
+                    {txt.typerPage.questionOf
+                        .replace('{current}', String(currentIndex + 1))
+                        .replace('{total}', String(total))}
                 </span>
-                {currentIndex < total - 1 && (
-                    <ActionIcon
-                        label={<FaArrowRight className='text-primary-light' />}
-                        onClick={onNext}
-                    />
+                {showWarning && (
+                    <span className='rounded-md bg-warn px-2 py-[3px] text-xs font-bold text-warn-text uppercase'>
+                        {txt.questions.unanswered}
+                    </span>
                 )}
+            </div>
+            <div className='flex items-center gap-2'>
+                <ActionIcon
+                    ariaLabel={txt.typerPage.prevQuestion}
+                    label={<FaArrowLeft aria-hidden />}
+                    onClick={onPrev}
+                    disabled={currentIndex === 0}
+                />
+                <ActionIcon
+                    ariaLabel={txt.typerPage.nextQuestion}
+                    label={<FaArrowRight aria-hidden />}
+                    onClick={onNext}
+                    disabled={currentIndex >= total - 1}
+                />
             </div>
         </div>
     );

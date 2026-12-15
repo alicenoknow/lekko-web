@@ -101,7 +101,7 @@ function DropdownField({
     return (
         <div className='flex w-full flex-col gap-1'>
             {label && (
-                <span className='md:text-md text-sm font-bold text-primary-dark uppercase'>
+                <span className='md:text-md text-sm font-bold text-fg uppercase'>
                     {label}
                 </span>
             )}
@@ -115,8 +115,8 @@ function DropdownField({
                     <ListboxButton
                         className={`flex min-h-[44px] w-full items-center justify-between rounded-lg border px-4 py-2 text-sm shadow-sm focus:outline-none md:p-4 md:text-lg ${
                             disabled
-                                ? 'bg-grey/25 text-grey'
-                                : 'bg-white text-primary-dark'
+                                ? 'bg-chip/25 text-muted-2'
+                                : 'bg-surface text-fg'
                         }`}
                     >
                         {getSelectedLabel()}
@@ -126,7 +126,7 @@ function DropdownField({
                     <ListboxOptions
                         anchor='bottom start'
                         onScroll={handleOptionsScroll}
-                        className='z-50 mt-1 max-h-60 w-[var(--button-width)] overflow-auto rounded-lg border bg-white text-sm shadow-lg [--anchor-max-height:240px] focus:outline-none'
+                        className='z-50 mt-1 max-h-60 w-[var(--button-width)] overflow-auto rounded-lg border bg-surface text-sm shadow-lg [--anchor-max-height:240px] focus:outline-none'
                     >
                         <ListboxOption
                             key='none'
@@ -137,7 +137,7 @@ function DropdownField({
                                 <div className='flex items-center justify-between'>
                                     <span>{placeholder}</span>
                                     {selected && (
-                                        <FaCheck className='h-4 w-4 text-primary-dark' />
+                                        <FaCheck className='h-4 w-4 text-fg' />
                                     )}
                                 </div>
                             )}
@@ -152,7 +152,7 @@ function DropdownField({
                                     <div className='flex items-center justify-between'>
                                         <span>{label}</span>
                                         {selected && (
-                                            <FaCheck className='h-4 w-4 text-primary-dark' />
+                                            <FaCheck className='h-4 w-4 text-fg' />
                                         )}
                                     </div>
                                 )}
@@ -162,7 +162,7 @@ function DropdownField({
                             pagination.hasNextPage && (
                                 <button
                                     type='button'
-                                    className='w-full cursor-pointer px-4 py-2 text-left text-sm font-semibold text-primary-dark hover:bg-primary-light/40'
+                                    className='w-full cursor-pointer px-4 py-2 text-left text-sm font-semibold text-fg hover:bg-ground/40'
                                     onMouseDown={(event) =>
                                         event.preventDefault()
                                     }

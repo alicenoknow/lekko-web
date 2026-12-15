@@ -43,7 +43,7 @@ export default function AthleteQuestion({
                             selected={selectedId}
                         />
                     ) : (
-                        <p className='text-sm text-grey'>
+                        <p className='text-sm text-muted-2'>
                             {txt.questions.resolved}
                         </p>
                     )
@@ -65,7 +65,7 @@ export default function AthleteQuestion({
                 </CorrectAnswer>
             )}
             {admin && !question.correct_answer && (
-                <p className='text-sm text-grey'>
+                <p className='text-sm text-muted-2'>
                     {txt.questions.noCorrectAnswer}
                 </p>
             )}

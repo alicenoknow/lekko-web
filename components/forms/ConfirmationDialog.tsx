@@ -26,25 +26,26 @@ export default function ConfirmationDialog({
 }: ConfirmationDialogProps) {
     return (
         <BaseDialog isOpen={isOpen} onClose={onCancel}>
-            <div className='bg-primary-light px-4 pt-5 pb-4 sm:p-6 sm:pb-4'>
+            <div className='bg-ground px-4 pt-5 pb-4 sm:p-6 sm:pb-4'>
                 <div className='flex flex-col items-center gap-4'>
-                    <FaExclamationTriangle
-                        size={40}
-                        className='text-dark-red'
-                    />
+                    <FaExclamationTriangle size={40} className='text-err-2' />
                     <DialogTitle
                         as='h3'
-                        className='text-center text-lg font-semibold text-primary-dark'
+                        className='text-center text-lg font-semibold text-fg'
                     >
                         {title}
                     </DialogTitle>
                     {description && (
-                        <p className='text-center text-sm text-primary-dark'>
+                        <p className='text-center text-sm text-fg'>
                             {description}
                         </p>
                     )}
-                    <div className='mt-4 flex w-full justify-center gap-4'>
-                        <ActionButton label={cancelLabel} onClick={onCancel} />
+                    <div className='mt-4 flex w-full flex-wrap justify-center gap-3'>
+                        <ActionButton
+                            label={cancelLabel}
+                            onClick={onCancel}
+                            variant='ghost'
+                        />
                         <ActionButton
                             label={confirmLabel}
                             onClick={onConfirm}

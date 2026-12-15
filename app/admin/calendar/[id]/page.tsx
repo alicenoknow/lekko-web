@@ -2,6 +2,7 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import AdminPageHeader from '@/components/admin/AdminPageHeader';
+import BroadcastsEditor from '@/components/admin/BroadcastsEditor';
 import CalendarEventForm from '@/components/admin/CalendarEventForm';
 import { LoadingState } from '@/components/LoadingState';
 import { QueryErrorState } from '@/components/error/QueryErrorState';
@@ -28,12 +29,19 @@ export default function AdminEditCalendarEventPage() {
                     onRetry={() => void refetch()}
                 />
             ) : (
-                <CalendarEventForm
-                    key={event.id}
-                    initial={event}
-                    isSaving={save.isPending}
-                    onSubmit={(input) => save.mutate({ id, input })}
-                />
+                <div className='flex flex-wrap items-start gap-6'>
+                    <div className='min-w-0 flex-[999_1_560px]'>
+                        <CalendarEventForm
+                            key={event.id}
+                            initial={event}
+                            isSaving={save.isPending}
+                            onSubmit={(input) => save.mutate({ id, input })}
+                        />
+                    </div>
+                    <div className='min-w-0 flex-[1_1_340px]'>
+                        <BroadcastsEditor calendarEventId={event.id} />
+                    </div>
+                </div>
             )}
         </>
     );

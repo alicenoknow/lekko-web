@@ -49,6 +49,8 @@ pnpm run test:run       # Run Vitest tests once
 
 - **`app/`** - Next.js App Router pages and layouts
   - Routes include: `/user` (login/register), `/typer` (typing competitions), `/ranking` (leaderboards)
+  - Public content uses Polish paths: `/aktualnosci`, `/aktualnosci/[slug]`, `/kalendarz` (path helpers in `lib/routes.ts`; old `/news` and `/calendar` redirect in `next.config.mjs`). These pages are server components that read through the cached helpers in `lib/api/server.ts`
+  - `app/sitemap.ts` and `app/robots.ts` generate `/sitemap.xml` and `/robots.txt`; metadata and JSON-LD builders live in `lib/seo.ts`
   - API integration layer using axios
 
 - **`components/`** - Reusable React components
@@ -124,6 +126,8 @@ pnpm run test:run       # Run Vitest tests once
 ## Environment Configuration
 
 - **`NEXT_PUBLIC_SERVER_URL`** - Backend API base URL (public, used in browser)
+- **`SITE_URL`** - Public origin of the site (server-side, default `http://localhost:3000`). Used for canonical URLs, Open Graph, the sitemap and `robots.txt`. Set it at build time and at runtime
+- **`NEXT_PUBLIC_USE_MOCK_API`** - News/calendar use in-memory mocks unless this is `false`
 - Production build uses standalone output (`next.config.mjs: output: 'standalone'`)
 
 ## Deployment

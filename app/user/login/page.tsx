@@ -9,6 +9,9 @@ import { loginUser, LoginData } from '@/lib/api/auth';
 import { getErrorMessage } from '@/lib/api/common';
 import { safeNextPath } from '@/lib/url';
 
+import Link from 'next/link';
+import { Page } from '@/components/ui/Page';
+import { ROUTES } from '@/lib/routes';
 import { txt } from '@/nls/texts';
 import FormField from '@/components/forms/FormField';
 import ActionButton from '@/components/buttons/ActionButton';
@@ -59,57 +62,68 @@ function LoginPage() {
         [isFormInvalid, login]
     );
 
-    const handleRegisterRedirect = useCallback(() => {
-        router.replace('/user/register');
-    }, [router]);
-
     const validationMessage =
         submitAttempted && isFormInvalid ? txt.forms.fillAllInfo : '';
 
     return (
-        <AuthFormLayout
-            title={txt.login.header}
-            onSubmit={handleSubmit}
-            actions={
-                <>
+        <Page width='form' className='pt-12'>
+            <AuthFormLayout
+                title={txt.login.header}
+                lead={txt.login.lead}
+                onSubmit={handleSubmit}
+                actions={
                     <ActionButton
                         label={txt.forms.login}
                         type='submit'
                         loading={isSubmitting}
-                        disabled={isFormInvalid}
                     />
-                    <ActionButton
-                        label={txt.login.noAccountText}
-                        onClick={handleRegisterRedirect}
-                        type='button'
-                    />
-                </>
-            }
-        >
-            <FormField
-                label={txt.forms.email}
-                id='email'
-                type='email'
-                value={email}
-                onChange={(e) => {
-                    setEmail(e.target.value);
-                    setErrorMessage('');
-                }}
-                required
-            />
-            <FormField
-                label={txt.forms.password}
-                id='password'
-                type='password'
-                value={password}
-                onChange={(e) => {
-                    setPassword(e.target.value);
-                    setErrorMessage('');
-                }}
-                required
-            />
-            <ErrorMessage errorMessage={validationMessage || errorMessage} />
-        </AuthFormLayout>
+                }
+                footer={
+                    <>
+                        {txt.login.noAccountText}{' '}
+                        <Link
+                            href={ROUTES.register}
+                            replace
+                            className='inline-flex min-h-11 items-center px-1 font-bold'
+                        >
+                            {txt.login.registerLink}
+                        </Link>
+                    </>
+                }
+            >
+                <FormField
+                    label={txt.forms.email}
+                    id='email'
+                    type='email'
+                    autoComplete='email'
+                    placeholder={txt.login.emailPlaceholder}
+                    className=''
+                    value={email}
+                    onChange={(e) => {
+                        setEmail(e.target.value);
+                        setErrorMessage('');
+                    }}
+                    required
+                />
+                <FormField
+                    label={txt.forms.password}
+                    id='password'
+                    type='password'
+                    autoComplete='current-password'
+                    placeholder={txt.login.passwordPlaceholder}
+                    className=''
+                    value={password}
+                    onChange={(e) => {
+                        setPassword(e.target.value);
+                        setErrorMessage('');
+                    }}
+                    required
+                />
+                <ErrorMessage
+                    errorMessage={validationMessage || errorMessage}
+                />
+            </AuthFormLayout>
+        </Page>
     );
 }
 
