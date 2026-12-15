@@ -42,6 +42,9 @@ export function useSaveNews(onSaved?: (post: NewsPost) => void) {
         mutationFn: ({ id, input }: { id?: number; input: NewsInput }) =>
             id ? updateNews(id, input, token) : createNews(input, token),
         onSuccess: (post) => {
+            // The slug comes from the response: it follows the title only
+            // until the first publish.
+            queryClient.setQueryData(['news', 'admin', 'post', post.id], post);
             void invalidateNews();
             onSaved?.(post);
         },
@@ -55,7 +58,10 @@ export function useSetNewsStatus() {
     return useMutationWithError({
         mutationFn: ({ id, status }: { id: number; status: NewsStatus }) =>
             setNewsStatus(id, status, token),
-        onSuccess: invalidateNews,
+        onSuccess: (post) => {
+            queryClient.setQueryData(['news', 'admin', 'post', post.id], post);
+            void invalidateNews();
+        },
         errorMessage: (e) => getErrorMessage(e, txt.admin.news.statusError),
         errorLogMessage: 'News status error',
     });

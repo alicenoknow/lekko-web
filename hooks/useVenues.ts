@@ -38,6 +38,9 @@ export function useSaveVenue(onSaved?: (venue: Venue) => void) {
         mutationFn: ({ id, input }: { id?: number; input: VenueInput }) =>
             id ? updateVenue(id, input, token) : createVenue(input, token),
         onSuccess: (venue) => {
+            // The slug in the response is the venue's address; it is assigned
+            // once by the backend and never follows later renames.
+            queryClient.setQueryData(['venues', 'slug', venue.slug], venue);
             void invalidateVenues();
             onSaved?.(venue);
         },

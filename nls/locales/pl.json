@@ -182,7 +182,6 @@
             "deleteTitle": "Usuwanie wpisu",
             "deleteConfirm": "Czy na pewno chcesz usunąć wpis? Tej operacji nie można cofnąć.",
             "requiredFields": "Tytuł i treść są wymagane.",
-            "invalidTitle": "Tytuł musi zawierać litery lub cyfry.",
             "saveError": "Nie udało się zapisać wpisu.",
             "statusError": "Nie udało się zmienić statusu wpisu.",
             "deleteError": "Nie udało się usunąć wpisu.",

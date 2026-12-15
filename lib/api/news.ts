@@ -136,7 +136,9 @@ export async function updateNews(
         if (error) throw handleError(error);
         const post = findMock(id);
         Object.assign(post, pickNewsInput(input), {
-            slug: uniqueSlug(input.title, id),
+            // Like the backend: the slug follows the title until the first
+            // publish, then it is the post's fixed public address.
+            slug: post.published_at ? post.slug : uniqueSlug(input.title, id),
             updated_at: new Date().toISOString(),
         });
         return mockDelay({ ...post });

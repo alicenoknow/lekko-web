@@ -28,7 +28,11 @@ export function slugify(title: string): string {
 
 /** First paragraph of the content, cut to a sensible card length. */
 export function makeExcerpt(content: string): string {
-    const first = content.trim().split(/\n{2,}/)[0]?.replace(/\s+/g, ' ') ?? '';
+    const first =
+        content
+            .trim()
+            .split(/\n{2,}/)[0]
+            ?.replace(/\s+/g, ' ') ?? '';
     if (first.length <= EXCERPT_LENGTH) return first;
     const cut = first.slice(0, EXCERPT_LENGTH);
     const lastSpace = cut.lastIndexOf(' ');
@@ -39,7 +43,6 @@ export function makeExcerpt(content: string): string {
 export function validateNewsInput(input: NewsInput): string | null {
     if (!input.title.trim() || !input.content.trim())
         return txt.admin.news.requiredFields;
-    if (!slugify(input.title)) return txt.admin.news.invalidTitle;
     if (input.image_url && !isValidUrl(input.image_url, true))
         return txt.admin.invalidUrl;
     return null;

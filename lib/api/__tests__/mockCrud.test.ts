@@ -41,6 +41,15 @@ describe('mock news API', () => {
         );
         expect(post.status).toBe('draft');
         expect(post.slug).toBe('nowy-wpis');
+
+        // A draft's slug still follows its title.
+        const renamed = await updateNews(
+            post.id,
+            { ...post, title: 'Nowy wpis po zmianie' },
+            token
+        );
+        expect(renamed.slug).toBe('nowy-wpis-po-zmianie');
+        Object.assign(post, renamed);
         expect(post.author_name).toBe('Redakcja');
         expect(post.updated_at).toEqual(expect.any(String));
 
@@ -57,7 +66,8 @@ describe('mock news API', () => {
             { ...post, title: 'Zmieniony tytuł' },
             token
         );
-        expect(updated.slug).toBe('zmieniony-tytul');
+        // Published once: the slug is fixed.
+        expect(updated.slug).toBe('nowy-wpis-po-zmianie');
         expect(
             (await fetchNews(1, 'inne')).data.some((n) => n.id === post.id)
         ).toBe(true);
@@ -66,7 +76,7 @@ describe('mock news API', () => {
                 (n) => n.category === 'film'
             )
         ).toBe(true);
-        expect((await fetchNewsBySlug('zmieniony-tytul')).title).toBe(
+        expect((await fetchNewsBySlug('nowy-wpis-po-zmianie')).title).toBe(
             'Zmieniony tytuł'
         );
 
@@ -117,11 +127,12 @@ describe('mock calendar API', () => {
         expect(created.slug).toBe('mityng-testowy-2027');
         expect((await fetchCalendarEvents()).data).toContainEqual(created);
 
-        await updateCalendarEvent(
+        const updated = await updateCalendarEvent(
             created.id,
-            { ...input, category: 'road' },
+            { ...input, name: 'Inna nazwa', category: 'road' },
             token
         );
+        expect(updated.slug).toBe('mityng-testowy-2027');
         expect((await fetchCalendarEventById(created.id)).category).toBe(
             'road'
         );
@@ -157,8 +168,12 @@ describe('mock calendar API', () => {
 
 describe('mock broadcasts API', () => {
     it('creates, updates and deletes a broadcast of an event', async () => {
-        const { createBroadcast, deleteBroadcast, fetchBroadcasts, updateBroadcast } =
-            await import('../broadcasts');
+        const {
+            createBroadcast,
+            deleteBroadcast,
+            fetchBroadcasts,
+            updateBroadcast,
+        } = await import('../broadcasts');
         const input = {
             channel: 'TVP Sport',
             starts_at: '2031-02-01T18:00:00+01:00',
@@ -206,8 +221,14 @@ describe('mock broadcasts API', () => {
 
 describe('mock venues API', () => {
     it('creates, updates and deletes a venue', async () => {
-        const { createVenue, deleteVenue, fetchVenueBySlug, fetchVenues, updateVenue, VenueNotFoundError } =
-            await import('../venues');
+        const {
+            createVenue,
+            deleteVenue,
+            fetchVenueBySlug,
+            fetchVenues,
+            updateVenue,
+            VenueNotFoundError,
+        } = await import('../venues');
         const input = {
             name: 'Hala Testowa',
             city: 'Spała',

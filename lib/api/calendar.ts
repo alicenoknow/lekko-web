@@ -30,8 +30,6 @@ export async function fetchCalendarEvents(
     );
 }
 
-// --- Admin (assumed endpoints; backend doesn't have them yet) ---
-
 export async function fetchCalendarEventById(
     id: number
 ): Promise<CalendarEvent> {
@@ -71,9 +69,8 @@ export async function updateCalendarEvent(
     if (USE_MOCK_API) {
         const error = mockValidateCalendarEvent(input);
         if (error) throw handleError(error);
-        const event = Object.assign(findMock(id), pickCalendarInput(input), {
-            slug: uniqueEventSlug(input.name, input.start_date, id),
-        });
+        // Like the backend: the slug is assigned once, on create.
+        const event = Object.assign(findMock(id), pickCalendarInput(input));
         return mockDelay({ ...event });
     }
 

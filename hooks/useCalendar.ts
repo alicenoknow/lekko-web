@@ -51,6 +51,9 @@ export function useSaveCalendarEvent(onSaved?: (event: CalendarEvent) => void) {
                 ? updateCalendarEvent(id, input, token)
                 : createCalendarEvent(input, token),
         onSuccess: (event) => {
+            // Use the response as is: the backend assigns the slug on create
+            // and keeps it on updates.
+            queryClient.setQueryData(['calendar', 'event', event.id], event);
             void invalidateCalendar();
             onSaved?.(event);
         },
@@ -64,8 +67,7 @@ export function useDeleteCalendarEvent() {
     return useMutationWithError({
         mutationFn: (id: number) => deleteCalendarEvent(id, token),
         onSuccess: invalidateCalendar,
-        errorMessage: (e) =>
-            getErrorMessage(e, txt.admin.calendar.deleteError),
+        errorMessage: (e) => getErrorMessage(e, txt.admin.calendar.deleteError),
         errorLogMessage: 'Delete calendar event error',
     });
 }

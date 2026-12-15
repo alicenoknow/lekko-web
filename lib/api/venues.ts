@@ -89,14 +89,11 @@ function findMockVenue(id: number): Venue {
     return venue;
 }
 
-function uniqueVenueSlug(name: string, excludeId?: number): string {
+/** Assigned once, on create, like on the backend. */
+function uniqueVenueSlug(name: string): string {
     const base = slugify(name) || 'obiekt';
     let slug = base;
-    for (
-        let n = 2;
-        mockVenues.some((v) => v.slug === slug && v.id !== excludeId);
-        n++
-    )
+    for (let n = 2; mockVenues.some((v) => v.slug === slug); n++)
         slug = `${base}-${n}`;
     return slug;
 }

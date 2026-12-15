@@ -252,18 +252,10 @@ export function mockValidateCalendarEvent(
 }
 
 /** Name plus start year, e.g. `mistrzostwa-europy-2026`. */
-export function uniqueEventSlug(
-    name: string,
-    startDate: string,
-    excludeId?: number
-): string {
+export function uniqueEventSlug(name: string, startDate: string): string {
     const base = `${slugify(name) || 'zawody'}-${startDate.slice(0, 4)}`;
     let slug = base;
-    for (
-        let i = 2;
-        mockCalendarEvents.some((e) => e.slug === slug && e.id !== excludeId);
-        i++
-    )
+    for (let i = 2; mockCalendarEvents.some((e) => e.slug === slug); i++)
         slug = `${base}-${i}`;
     return slug;
 }
