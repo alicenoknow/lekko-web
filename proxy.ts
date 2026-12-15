@@ -16,6 +16,12 @@ export async function proxy(request: NextRequest) {
     response.headers.set('X-Content-Type-Options', 'nosniff');
     response.headers.set('Referrer-Policy', 'origin-when-cross-origin');
 
+    // Keeps the site out of search results until it has real content.
+    // robots.txt stays open so crawlers can fetch pages and see this header.
+    if (process.env.SITE_NOINDEX === 'true') {
+        response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    }
+
     // HSTS in production only
     if (process.env.NODE_ENV === 'production') {
         response.headers.set(
