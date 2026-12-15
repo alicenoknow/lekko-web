@@ -1,9 +1,3 @@
-import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-    title: 'Aktualności | Lekkoatletawka',
-};
-
 export default function NewsLayout({
     children,
 }: Readonly<{

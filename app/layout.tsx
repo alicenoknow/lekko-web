@@ -6,12 +6,21 @@ import NavBar from '@/components/navbar/NavBar';
 import { HydrateUser } from '@/components/auth/HydrateUser';
 import QueryProvider from '@/context/QueryProvider';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
+import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from '@/lib/seo';
 
-const font = Coda({ subsets: ['latin'], weight: "400" });
+const font = Coda({ subsets: ['latin'], weight: '400' });
 
 export const metadata: Metadata = {
-    title: 'Lekkoatletawka',
-    description: 'Lekkoatletawka lekkoatletyka',
+    metadataBase: new URL(siteUrl()),
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    openGraph: {
+        type: 'website',
+        siteName: SITE_NAME,
+        locale: 'pl_PL',
+        title: SITE_NAME,
+        description: SITE_DESCRIPTION,
+    },
 };
 
 export default function RootLayout({

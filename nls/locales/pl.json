@@ -15,7 +15,8 @@
         "back": "Wróć do aktualności",
         "empty": "Brak aktualności",
         "error": "Nie udało się wczytać aktualności.",
-        "notFound": "Nie znaleziono wpisu."
+        "notFound": "Nie znaleziono wpisu.",
+        "description": "Aktualności ze świata lekkiej atletyki i serwisu Lekkoatletawka."
     },
     "calendar": {
         "title": "Kalendarz",
@@ -49,7 +50,9 @@
         "environments": {
             "indoor": "Hala",
             "outdoor": "Stadion"
-        }
+        },
+        "description": "Kalendarz zawodów lekkoatletycznych: mistrzostwa, mityngi, biegi uliczne i przełajowe.",
+        "monthNav": "Wybór miesiąca"
     },
     "admin": {
         "title": "Panel administratora",
@@ -509,5 +512,10 @@
         "YEM": "Jemen",
         "ZMB": "Zambia",
         "ZWE": "Zimbabwe"
+    },
+    "pagination": {
+        "label": "Stronicowanie",
+        "prev": "Poprzednia strona",
+        "next": "Następna strona"
     }
 }

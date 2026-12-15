@@ -4,9 +4,6 @@ import {
     deleteNews,
     fetchAdminNews,
     fetchAdminNewsById,
-    fetchNews,
-    fetchNewsBySlug,
-    NewsNotFoundError,
     setNewsStatus,
     updateNews,
 } from '@/lib/api/news';
@@ -16,26 +13,6 @@ import { useAuthenticatedUser } from '@/hooks/useAuthenticatedUser';
 import { useMutationWithError } from '@/hooks/useMutationWithError';
 import { NewsInput, NewsPost, NewsStatus } from '@/types/news';
 import { txt } from '@/nls/texts';
-
-export function useNews(page = 1) {
-    return useQuery({
-        queryKey: ['news', page],
-        queryFn: () => fetchNews(page),
-        staleTime: 5 * 60 * 1000,
-        placeholderData: keepPreviousData,
-    });
-}
-
-export function useNewsPost(slug: string) {
-    return useQuery({
-        queryKey: ['news', 'post', slug],
-        queryFn: () => fetchNewsBySlug(slug),
-        enabled: !!slug,
-        retry: (failureCount, error) =>
-            !(error instanceof NewsNotFoundError) && failureCount < 1,
-        staleTime: 5 * 60 * 1000,
-    });
-}
 
 export function useAdminNews(page = 1) {
     const { token } = useAuthenticatedUser();

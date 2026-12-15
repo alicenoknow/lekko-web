@@ -1,73 +1,75 @@
-'use client';
-
-import { Suspense, useCallback, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useNews } from '@/hooks/useNews';
+import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import NewsCard from '@/components/news/NewsCard';
-import Pagination from '@/components/buttons/Pagination';
-import { LoadingState } from '@/components/LoadingState';
+import PaginationLinks from '@/components/navigation/PaginationLinks';
 import { EmptyState } from '@/components/EmptyState';
-import { QueryErrorState } from '@/components/error/QueryErrorState';
+import { getNews } from '@/lib/api/server';
 import { newsListPath, ROUTES } from '@/lib/routes';
+import { pageTitle, SITE_NAME } from '@/lib/seo';
 import { txt } from '@/nls/texts';
 
-function parsePage(value: string | null): number {
-    const parsed = Number.parseInt(value ?? '', 10);
+type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
+
+function parsePage(value: string | string[] | undefined): number {
+    const parsed = Number.parseInt(
+        (Array.isArray(value) ? value[0] : value) ?? '',
+        10
+    );
     return Number.isNaN(parsed) || parsed < 1 ? 1 : parsed;
 }
 
-function NewsContent() {
-    const router = useRouter();
-    const page = parsePage(useSearchParams().get('page'));
-    const { data, isLoading, isError, isFetching, refetch } = useNews(page);
-
-    const changePage = useCallback(
-        (newPage: number) => router.push(newsListPath(newPage)),
-        [router]
-    );
-
-    const outOfRange = !!data?.pagination_info.is_out_of_range_page && page > 1;
-    useEffect(() => {
-        if (outOfRange) router.replace(ROUTES.news);
-    }, [outOfRange, router]);
-
-    if (isLoading || outOfRange)
-        return <LoadingState className='flex justify-center py-8' />;
-    if (isError || !data)
-        return (
-            <QueryErrorState
-                message={txt.news.error}
-                onRetry={() => void refetch()}
-            />
-        );
-    if (data.data.length === 0) return <EmptyState message={txt.news.empty} />;
-
-    return (
-        <div
-            className={`flex flex-col gap-4 transition-opacity duration-200 ${isFetching ? 'pointer-events-none opacity-50' : ''}`}
-        >
-            {data.data.map((post) => (
-                <NewsCard key={post.id} post={post} />
-            ))}
-            {data.pagination_info.total_pages > 1 && (
-                <Pagination
-                    pagination={data.pagination_info}
-                    changePage={changePage}
-                />
-            )}
-        </div>
-    );
+export async function generateMetadata({
+    searchParams,
+}: {
+    searchParams: SearchParams;
+}): Promise<Metadata> {
+    const page = parsePage((await searchParams).page);
+    const title =
+        page > 1
+            ? `${txt.news.title} – ${txt.events.page.toLowerCase()} ${page}`
+            : txt.news.title;
+    return {
+        title: pageTitle(title),
+        description: txt.news.description,
+        alternates: { canonical: newsListPath(page) },
+        openGraph: {
+            type: 'website',
+            url: newsListPath(page),
+            title,
+            description: txt.news.description,
+            siteName: SITE_NAME,
+            locale: 'pl_PL',
+        },
+    };
 }
 
-export default function NewsPage() {
+export default async function NewsPage({
+    searchParams,
+}: {
+    searchParams: SearchParams;
+}) {
+    const page = parsePage((await searchParams).page);
+    const { data: posts, pagination_info } = await getNews(page);
+    if (pagination_info.is_out_of_range_page && page > 1) redirect(ROUTES.news);
+
     return (
         <>
             <h1 className='common-page-title text-left'>{txt.news.title}</h1>
-            <Suspense
-                fallback={<LoadingState className='flex justify-center py-8' />}
-            >
-                <NewsContent />
-            </Suspense>
+            {posts.length === 0 ? (
+                <EmptyState message={txt.news.empty} />
+            ) : (
+                <div className='flex flex-col gap-4'>
+                    {posts.map((post) => (
+                        <NewsCard key={post.id} post={post} />
+                    ))}
+                    {pagination_info.total_pages > 1 && (
+                        <PaginationLinks
+                            pagination={pagination_info}
+                            hrefFor={newsListPath}
+                        />
+                    )}
+                </div>
+            )}
         </>
     );
 }

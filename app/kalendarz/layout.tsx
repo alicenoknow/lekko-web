@@ -1,9 +1,3 @@
-import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-    title: 'Kalendarz | Lekkoatletawka',
-};
-
 export default function CalendarLayout({
     children,
 }: Readonly<{
