@@ -1,3 +1,5 @@
+import { PaginationInfo } from '@/types/pagination';
+
 export interface Discipline {
     id: number;
     name: string;
@@ -6,7 +8,5 @@ export interface Discipline {
 
 export interface Disciplines {
     data: Discipline[];
-    total_count: number;
-    page: number;
-    limit: number;
+    pagination_info?: PaginationInfo;
 }
