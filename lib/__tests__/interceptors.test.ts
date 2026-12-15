@@ -60,6 +60,35 @@ describe('installApiInterceptors', () => {
         expect(onSessionExpired).toHaveBeenCalledTimes(1);
     });
 
+    it('passes a missing-role 401 through without refreshing', async () => {
+        const refresh = vi.fn();
+        const onSessionExpired = vi.fn();
+        eject = installApiInterceptors({ refresh, onSessionExpired });
+
+        const adapter: AxiosAdapter = async (config) => {
+            const response = reply(
+                401,
+                {
+                    error_type: 'auth_error',
+                    details: 'user is unauthorized to perform this action',
+                },
+                config as never
+            );
+            throw new AxiosError('401', '401', config, null, response);
+        };
+
+        await expect(
+            axios.get('/users', {
+                adapter,
+                headers: { Authorization: 'Bearer good' },
+            })
+        ).rejects.toEqual(
+            new ApiRequestError(txt.errors.forbidden, 401, 'auth_error')
+        );
+        expect(refresh).not.toHaveBeenCalled();
+        expect(onSessionExpired).not.toHaveBeenCalled();
+    });
+
     it('does not refresh unauthenticated requests (e.g. login)', async () => {
         const refresh = vi.fn();
         eject = installApiInterceptors({ refresh, onSessionExpired: vi.fn() });

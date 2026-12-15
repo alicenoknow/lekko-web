@@ -1,5 +1,10 @@
 import axios, { InternalAxiosRequestConfig } from 'axios';
-import { ApiRequestError, handleError, isApiError } from './common';
+import {
+    ApiRequestError,
+    handleError,
+    isApiError,
+    isForbiddenError,
+} from './common';
 import { ErrorType } from '@/types/errors';
 import { txt } from '@/nls/texts';
 import { logger } from '@/lib/logger';
@@ -17,7 +22,9 @@ interface AuthHandlers {
  * The backend reports every error with a non-2xx status, so axios rejects
  * before API helpers can inspect the body. This interceptor:
  *  - on 401 `auth_error` for an authenticated request, refreshes the session
- *    once and retries; if that fails, ends the session,
+ *    once and retries; if that fails, ends the session. A 401 for a missing
+ *    role (the backend has no 403) is passed through: refreshing can't fix it,
+ *    and the user stays logged in,
  *  - turns every failure into an `ApiRequestError` with a Polish message.
  */
 export function installApiInterceptors({
@@ -40,6 +47,7 @@ export function installApiInterceptors({
             response.status === 401 &&
             isApiError(data) &&
             data.error_type === ErrorType.AuthError &&
+            !isForbiddenError(data) &&
             isAuthenticatedRequest &&
             config &&
             !config._authRetried

@@ -54,6 +54,20 @@ export function getErrorMessage(error: unknown, fallback: string): string {
     return message && message !== txt.errors.generic ? message : fallback;
 }
 
+/**
+ * `details` of the 401 the backend answers when the user lacks the role.
+ * There is no 403: role failures are `auth_error` like expired sessions.
+ */
+export const FORBIDDEN_DETAILS = 'user is unauthorized to perform this action';
+
+/** True for the backend's "missing role" error body. */
+export function isForbiddenError(data: unknown): boolean {
+    if (!isApiError(data) || data.error_type !== ErrorType.AuthError)
+        return false;
+    const details = String(data.details ?? '');
+    return details === FORBIDDEN_DETAILS || /forbidden/i.test(details);
+}
+
 // Plain-text `details` the backend sends with some errors.
 const DETAIL_MESSAGES: Record<string, string> = {
     'email already registered': txt.errors.emailTaken,
@@ -82,9 +96,11 @@ export function handleError(
         case ErrorType.LoginError:
             return txt.errors.badLogin;
         case ErrorType.AuthError: {
-            const details = String(data.details ?? '');
-            if (/forbidden/i.test(details)) return txt.errors.forbidden;
-            return DETAIL_MESSAGES[details] ?? txt.errors.badAuth;
+            if (isForbiddenError(data)) return txt.errors.forbidden;
+            return (
+                DETAIL_MESSAGES[String(data.details ?? '')] ??
+                txt.errors.badAuth
+            );
         }
         case ErrorType.NotFound:
         case ErrorType.RouteNotFound:
