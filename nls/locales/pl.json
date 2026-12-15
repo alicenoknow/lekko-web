@@ -146,6 +146,72 @@
         "success": "Zarejestrowano pomyślnie. Sprawdź skrzynkę pocztową, aby potwierdzić adres email.",
         "error": "Nie udało się zarejestrować."
     },
+    "broadcasts": {
+        "title": "Transmisje",
+        "description": "Transmisje telewizyjne i internetowe zawodów lekkoatletycznych w najbliższych 14 dniach: godziny, kanały i linki.",
+        "lead": "Gdzie i o której oglądać lekkoatletykę w najbliższych 14 dniach.",
+        "empty": "Brak zaplanowanych transmisji w najbliższych 14 dniach.",
+        "error": "Nie udało się wczytać transmisji.",
+        "today": "Dziś",
+        "tomorrow": "Jutro",
+        "watch": "Oglądaj"
+    },
+    "worldRankings": {
+        "title": "Rankingi",
+        "description": "Światowe listy najlepszych wyników w lekkoatletyce: top 10 wszech czasów i sezonu w każdej konkurencji.",
+        "tabs": {
+            "label": "Zakres rankingu",
+            "allTime": "Świat: wszech czasów",
+            "season": "Świat: sezon",
+            "poland": "Polska"
+        },
+        "sexLabel": "Płeć",
+        "sex": {
+            "F": "Kobiety",
+            "M": "Mężczyźni"
+        },
+        "sexShort": {
+            "F": "K",
+            "M": "M"
+        },
+        "sexGenitive": {
+            "F": "kobiet",
+            "M": "mężczyzn"
+        },
+        "eventLabel": "Konkurencja",
+        "headingAllTime": "top 10 wszech czasów",
+        "headingSeason": "top 10 sezonu",
+        "columns": {
+            "place": "Miejsce",
+            "mark": "Wynik",
+            "wind": "Wiatr",
+            "athlete": "Zawodnik",
+            "country": "Kraj",
+            "venueDate": "Miejsce i data"
+        },
+        "source": "Źródło: World Athletics, stan na {date}",
+        "empty": "Brak wyników na tej liście.",
+        "unavailable": "Ranking jest chwilowo niedostępny."
+    },
+    "venues": {
+        "title": "Stadiony",
+        "description": "Stadiony i hale lekkoatletyczne w Polsce: zdjęcia, opisy i statystyki zawodów.",
+        "lead": "Areny, na których rozgrywa się polska lekkoatletyka.",
+        "empty": "Brak stadionów.",
+        "error": "Nie udało się wczytać stadionów.",
+        "back": "Wróć do stadionów",
+        "photoCredit": "Zdjęcie: {author}",
+        "photoLicence": "licencja {licence}",
+        "stats": {
+            "title": "Statystyki miasta",
+            "lead": "Zawody lekkoatletyczne rozegrane w mieście {city}.",
+            "season": "Sezon",
+            "meetings": "Zawody",
+            "results": "Wyniki",
+            "top10": "Wyniki na poziomie top 10",
+            "sprintEffect": "Wpływ obiektu na wyniki sprinterskie"
+        }
+    },
     "confirmRegistration": {
         "header": "Potwierdzenie rejestracji",
         "success": "Konto zostało aktywowane. Trwa przekierowanie...",
