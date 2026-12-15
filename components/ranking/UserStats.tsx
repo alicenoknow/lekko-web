@@ -16,19 +16,19 @@ export default function UserStats({ place, points }: UserStatsProps) {
 
     return (
         <div className='flex flex-row items-center gap-3'>
-            <div className='flex flex-col items-end rounded-xl bg-accent-dark px-4 py-2 shadow-lg'>
-                <span className='text-sm text-primary-light'>
+            <div className='bg-accent-dark flex flex-col items-end rounded-xl px-4 py-2 shadow-lg'>
+                <span className='text-primary-light text-sm'>
                     {txt.events.yourPlace}
                 </span>
-                <span className='text-2xl font-bold text-primary-light'>
+                <span className='text-primary-light text-2xl font-bold'>
                     {place ?? '-'}
                 </span>
             </div>
-            <div className='flex flex-col items-end rounded-xl bg-accent-dark px-4 py-2 shadow-lg'>
-                <span className='text-sm text-primary-light'>
+            <div className='bg-accent-dark flex flex-col items-end rounded-xl px-4 py-2 shadow-lg'>
+                <span className='text-primary-light text-sm'>
                     {txt.events.yourPoints}
                 </span>
-                <span className='text-2xl font-bold text-primary-light'>
+                <span className='text-primary-light text-2xl font-bold'>
                     {points ?? '-'}
                 </span>
             </div>

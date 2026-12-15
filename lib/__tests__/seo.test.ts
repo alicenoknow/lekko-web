@@ -15,6 +15,7 @@ const post: NewsPost = {
     excerpt: 'Ruszamy! Typuj wyniki zawodów.',
     content: 'Ruszamy!\n\nTypuj wyniki zawodów.',
     image_url: '/track.svg',
+    category: 'podsumowanie',
     status: 'published',
     published_at: '2026-05-01T10:00:00Z',
     updated_at: '2026-05-03T08:00:00Z',

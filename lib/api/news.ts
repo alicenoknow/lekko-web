@@ -1,5 +1,6 @@
 import axios from 'axios';
 import {
+    NewsCategory,
     NewsData,
     NewsInput,
     NewsListItem,
@@ -18,7 +19,7 @@ import { mockDelay, mockNotFoundError, nextId, USE_MOCK_API } from './mocks';
 import { mockNews, mockValidateNews, uniqueSlug } from './mocks/news';
 
 const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
-export const NEWS_PAGE_SIZE = 5;
+export const NEWS_PAGE_SIZE = 7;
 export const ADMIN_NEWS_PAGE_SIZE = 10;
 
 export class NewsNotFoundError extends Error {
@@ -30,11 +31,17 @@ export class NewsNotFoundError extends Error {
 
 // --- Public ---
 
-export async function fetchNews(page = 1): Promise<NewsData> {
-    if (USE_MOCK_API) return mockDelay(paginateMockNews(page));
+/** Published posts, newest first; `category` narrows the list to one section. */
+export async function fetchNews(
+    page = 1,
+    category?: NewsCategory
+): Promise<NewsData> {
+    if (USE_MOCK_API) return mockDelay(paginateMockNews(page, category));
 
     return apiRequest<NewsData>(() =>
-        axios.get(`${API_URL}/api/v1/news`, { params: { page_no: page } })
+        axios.get(`${API_URL}/api/v1/news`, {
+            params: { page_no: page, ...(category && { category }) },
+        })
     );
 }
 
@@ -176,9 +183,16 @@ export async function deleteNews(
 // --- Mock helpers ---
 
 /** Public view of the mock store: published posts only. */
-export function paginateMockNews(page: number): NewsData {
+export function paginateMockNews(
+    page: number,
+    category?: NewsCategory
+): NewsData {
     return paginate(
-        mockNews.filter((n) => n.status === 'published'),
+        mockNews.filter(
+            (n) =>
+                n.status === 'published' &&
+                (!category || n.category === category)
+        ),
         page,
         NEWS_PAGE_SIZE
     );
@@ -190,6 +204,7 @@ function pickNewsInput(input: NewsInput): NewsInput {
         excerpt,
         content,
         image_url,
+        category,
         author_name,
         calendar_event_id,
     } = input;
@@ -198,6 +213,7 @@ function pickNewsInput(input: NewsInput): NewsInput {
         excerpt,
         content,
         image_url,
+        category,
         author_name,
         calendar_event_id,
     };

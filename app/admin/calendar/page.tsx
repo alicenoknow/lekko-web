@@ -9,7 +9,8 @@ import {
 } from '@/hooks/useCalendar';
 import { useConfirmationDialog } from '@/hooks/useConfirmationDialog';
 import AdminPageHeader from '@/components/admin/AdminPageHeader';
-import CategoryBadge from '@/components/calendar/CategoryBadge';
+import Badge from '@/components/ui/Badge';
+import { eventClassLabel } from '@/components/calendar/tierStyles';
 import ActionIcon from '@/components/buttons/ActionIcon';
 import ConfirmationDialog from '@/components/forms/ConfirmationDialog';
 import { LoadingState } from '@/components/LoadingState';
@@ -74,9 +75,7 @@ export default function AdminCalendarPage() {
                                                         event.end_date
                                                     )}
                                                 </time>
-                                                <CategoryBadge
-                                                    category={event.category}
-                                                />
+                                                <Badge>{eventClassLabel(event)}</Badge>
                                             </div>
                                             <h3 className='text-lg font-bold'>
                                                 {event.name}

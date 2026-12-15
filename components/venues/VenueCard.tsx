@@ -1,30 +1,27 @@
-import { venuePath } from '@/lib/routes';
 import Link from 'next/link';
+import PictureSlot from '@/components/ui/PictureSlot';
+import { venuePath } from '@/lib/routes';
 import { VenueListItem } from '@/types/venues';
 
 export default function VenueCard({ venue }: { venue: VenueListItem }) {
     return (
-        <li>
+        <li className='flex min-w-0 flex-[1_1_240px]'>
             <Link
                 href={venuePath(venue.slug)}
-                className='group flex h-full flex-col overflow-hidden rounded-xl border border-light-gray bg-white text-left shadow-sm transition-shadow duration-300 hover:shadow-md'
+                className='group flex w-full flex-col overflow-hidden rounded-xl border border-line bg-surface text-fg hover:border-fg hover:no-underline'
             >
-                {venue.photo_url ? (
-                    <img
-                        src={venue.photo_url}
-                        alt=''
-                        loading='lazy'
-                        className='aspect-video w-full bg-primary-dark object-cover'
-                    />
-                ) : (
-                    <div className='aspect-video w-full bg-primary-dark' />
-                )}
-                <div className='flex flex-col gap-1 p-4'>
-                    <h2 className='text-lg font-bold group-hover:underline'>
+                <PictureSlot
+                    src={venue.photo_url}
+                    alt=''
+                    aspect='aspect-[16/10]'
+                    className='rounded-none'
+                />
+                <span className='flex flex-col gap-1.5 p-4'>
+                    <span className='text-lg font-bold group-hover:underline'>
                         {venue.name}
-                    </h2>
-                    <p className='text-sm text-grey'>{venue.city}</p>
-                </div>
+                    </span>
+                    <span className='text-sm text-muted-2'>{venue.city}</span>
+                </span>
             </Link>
         </li>
     );

@@ -14,6 +14,8 @@ import {
     CalendarEnvironment,
     CalendarEvent,
     CalendarEventInput,
+    CALENDAR_TIERS,
+    CalendarTier,
 } from '@/types/calendar';
 import { txt } from '@/nls/texts';
 
@@ -38,13 +40,15 @@ export default function CalendarEventForm({
         location: initial?.location ?? '',
         details_url: initial?.details_url ?? '',
         results_url: initial?.results_url ?? '',
-        tier: initial?.tier ?? '',
         lekko_competition_slugs:
             initial?.lekko_competition_slugs.join(', ') ?? '',
         medal_note: initial?.medal_note ?? '',
     });
     const [environment, setEnvironment] = useState<CalendarEnvironment | null>(
         initial?.environment ?? null
+    );
+    const [tier, setTier] = useState<CalendarTier | null>(
+        initial?.tier ?? null
     );
     const [country, setCountry] = useState<string | null>(
         initial?.country ?? null
@@ -59,6 +63,14 @@ export default function CalendarEventForm({
             CALENDAR_CATEGORIES.map((value) => ({
                 value,
                 label: txt.calendar.categories[value],
+            })),
+        []
+    );
+    const tierOptions = useMemo(
+        () =>
+            CALENDAR_TIERS.map((value) => ({
+                value,
+                label: txt.calendar.tiers[value],
             })),
         []
     );
@@ -81,7 +93,7 @@ export default function CalendarEventForm({
         details_url: form.details_url.trim() || null,
         results_url: form.results_url.trim() || null,
         environment,
-        tier: form.tier.trim() || null,
+        tier,
         lekko_competition_slugs: parseSlugList(form.lekko_competition_slugs),
         medal_note: form.medal_note.trim() || null,
     };
@@ -150,7 +162,7 @@ export default function CalendarEventForm({
                         <button
                             type='button'
                             onClick={() => setCountry(null)}
-                            className='text-sm font-semibold text-accent-dark uppercase hover:underline'
+                            className='text-accent-dark text-sm font-semibold uppercase hover:underline'
                         >
                             {txt.admin.calendar.noCountry}
                         </button>
@@ -182,12 +194,19 @@ export default function CalendarEventForm({
                     }
                 />
             </div>
-            <FormField
-                id='calendar-tier'
-                label={txt.admin.calendar.fieldTier}
-                value={form.tier}
-                onChange={set('tier')}
-            />
+            <div className='mb-4 flex flex-col gap-2 md:flex-row md:items-center md:gap-8'>
+                <span className={labelClass}>
+                    {txt.admin.calendar.fieldTier}
+                </span>
+                <DropdownField
+                    options={tierOptions}
+                    selected={tier}
+                    placeholder={txt.admin.calendar.noTier}
+                    onSelect={(value: string | null) =>
+                        setTier(value as CalendarTier | null)
+                    }
+                />
+            </div>
             <FormField
                 id='calendar-details-url'
                 label={txt.admin.calendar.fieldDetailsUrl}

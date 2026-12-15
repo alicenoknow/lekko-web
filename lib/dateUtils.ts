@@ -51,3 +51,30 @@ export function todayIsoDate(now: Date = new Date()): string {
         timeZone: 'Europe/Warsaw',
     }).format(now);
 }
+
+/** Short Polish month name of a date, e.g. "lut". */
+export function shortMonth(value: string): string {
+    const date = parseDate(value);
+    if (isNaN(date.getTime())) return '';
+    return new Intl.DateTimeFormat('pl-PL', {
+        month: 'short',
+        timeZone: timeZoneFor(value),
+    })
+        .format(date)
+        .replace('.', '');
+}
+
+/** Day of the month of a date, in the same zone as `formatDate`. */
+export function dayOfMonth(value: string): string {
+    const date = parseDate(value);
+    if (isNaN(date.getTime())) return '';
+    return new Intl.DateTimeFormat('pl-PL', {
+        day: 'numeric',
+        timeZone: timeZoneFor(value),
+    }).format(date);
+}
+
+/** Day and short month, e.g. "7 lut". */
+export function formatDayMonth(value: string): string {
+    return `${dayOfMonth(value)} ${shortMonth(value)}`.trim();
+}

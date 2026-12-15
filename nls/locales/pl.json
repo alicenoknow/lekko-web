@@ -11,12 +11,51 @@
     },
     "news": {
         "title": "Aktualności",
-        "readMore": "Czytaj więcej",
+        "readMore": "Czytaj dalej",
         "back": "Wróć do aktualności",
         "empty": "Brak aktualności",
         "error": "Nie udało się wczytać aktualności.",
         "notFound": "Nie znaleziono wpisu.",
-        "description": "Aktualności ze świata lekkiej atletyki i serwisu Lekkoatletawka."
+        "description": "Aktualności ze świata lekkiej atletyki i serwisu Lekkoatletawka.",
+        "lead": "Podsumowania tygodnia, zapowiedzi, wywiady i transmisje. Nowe teksty co kilka dni.",
+        "readSummary": "Czytaj podsumowanie",
+        "all": "Wszystkie",
+        "filterLabel": "Kategorie artykułów",
+        "summaries": "Podsumowania tygodnia",
+        "nextEvent": "Najbliższa impreza",
+        "calendarLink": "Kalendarz",
+        "readAlso": "Czytaj też",
+        "readingTime": "{minutes} min czytania",
+        "eventBox": "Impreza z tego tekstu",
+        "eventResults": "Pełne wyniki",
+        "eventDetails": "Strona imprezy",
+        "eventBroadcasts": "Transmisje",
+        "breadcrumb": "Ścieżka",
+        "emptyCategory": "Brak artykułów w tej kategorii.",
+        "categories": {
+            "podsumowanie": "Podsumowanie tygodnia",
+            "zapowiedz": "Zapowiedź",
+            "wywiad": "Wywiad",
+            "rozmowa": "Rozmowa",
+            "felieton": "Felieton",
+            "transmisje": "Transmisje",
+            "gra": "Gra",
+            "ksiazka": "Książka",
+            "film": "Film",
+            "inne": "Inne"
+        },
+        "categoriesPlural": {
+            "podsumowanie": "Podsumowania tygodnia",
+            "zapowiedz": "Zapowiedzi",
+            "wywiad": "Wywiady",
+            "rozmowa": "Rozmowy",
+            "felieton": "Felietony",
+            "transmisje": "Transmisje",
+            "gra": "Gry komputerowe",
+            "ksiazka": "Książki",
+            "film": "Filmy",
+            "inne": "Pozostałe"
+        }
     },
     "calendar": {
         "title": "Kalendarz",
@@ -31,13 +70,13 @@
             "race_walk": "Chód sportowy",
             "other": "Inne"
         },
-        "emptyMonth": "Brak zawodów w tym miesiącu",
+        "emptyMonth": "Brak imprez w tym miesiącu.",
         "eventsInMonth": "Zawody w tym miesiącu",
         "prevMonth": "Poprzedni miesiąc",
         "nextMonth": "Następny miesiąc",
         "today": "Dziś",
         "more": "+{count} więcej",
-        "weekdays": ["Pon", "Wt", "Śr", "Czw", "Pt", "Sob", "Nd"],
+        "weekdays": ["Pon", "Wt", "Śr", "Czw", "Pt", "Sob", "Niedz"],
         "weekdaysLong": [
             "Poniedziałek",
             "Wtorek",
@@ -52,7 +91,40 @@
             "outdoor": "Stadion"
         },
         "description": "Kalendarz zawodów lekkoatletycznych: mistrzostwa, mityngi, biegi uliczne i przełajowe.",
-        "monthNav": "Wybór miesiąca"
+        "monthNav": "Wybór miesiąca",
+        "lead": "Imprezy mistrzowskie i najważniejsze mityngi sezonu.",
+        "eventsIn": "Imprezy: {month}",
+        "laterInSeason": "Później w sezonie",
+        "emptyFiltered": "Żadna impreza nie pasuje do wybranych filtrów.",
+        "legend": "Legenda",
+        "broadcast": "Transmisja",
+        "todayLabel": "dziś",
+        "polishMeetings": "Polskie mityngi",
+        "polishMeetingsLead": "Pełna lista krajowych zawodów z wynikami jest na lekko.space.",
+        "openLekko": "Otwórz lekko.space",
+        "backToToday": "Bieżący miesiąc",
+        "filters": {
+            "label": "Filtry kalendarza",
+            "season": "Sezon",
+            "seasonOption": "Sezon {year}",
+            "place": "Miejsce",
+            "tier": "Klasa",
+            "allPlaces": "Wszystkie miejsca",
+            "allTiers": "Wszystkie klasy",
+            "apply": "Filtruj"
+        },
+        "places": {
+            "hala": "Hala",
+            "stadion": "Stadion",
+            "ulica": "Ulica"
+        },
+        "tiers": {
+            "championship": "Mistrzowskie",
+            "diamond_league": "Diamentowa Liga",
+            "continental_tour_gold": "Continental Tour Gold",
+            "indoor_tour_gold": "Indoor Tour Gold",
+            "indoor_tour_silver": "Indoor Tour Silver"
+        }
     },
     "admin": {
         "title": "Panel administratora",
@@ -97,7 +169,8 @@
             "defaultAuthor": "Redakcja",
             "fieldCalendarEvent": "Zawody",
             "calendarEventHint": "Opcjonalnie: zawody z kalendarza, których dotyczy wpis.",
-            "noCalendarEvent": "Brak"
+            "noCalendarEvent": "Brak",
+            "fieldCategory": "Kategoria"
         },
         "calendar": {
             "title": "Kalendarz",
@@ -123,16 +196,28 @@
             "deleteError": "Nie udało się usunąć zawodów.",
             "fieldEnvironment": "Obiekt",
             "noEnvironment": "Nie dotyczy",
-            "fieldTier": "Ranga",
+            "fieldTier": "Klasa",
             "fieldCompetitionSlugs": "Lekko",
             "competitionSlugsHint": "Slugi zawodów w lekko.space, oddzielone przecinkami.",
             "fieldMedalNote": "Medale",
-            "medalNoteHint": "Krótka notka o medalach, np. dorobek reprezentacji."
+            "medalNoteHint": "Krótka notka o medalach, np. dorobek reprezentacji.",
+            "noTier": "Bez klasy"
         }
     },
     "nav": {
         "stats": "Statystyki",
-        "externalLink": "(otwiera się w nowej karcie)"
+        "externalLink": "(otwiera się w nowej karcie)",
+        "main": "Nawigacja główna",
+        "menu": "Menu",
+        "season": "Sezon {year}",
+        "fun": "Rozrywka",
+        "other": "Inne",
+        "login": "Zaloguj",
+        "site": "Strona",
+        "admin": "Panel admina",
+        "logout": "Wyloguj",
+        "skip": "Przejdź do treści",
+        "account": "Konto"
     },
     "login": {
         "header": "Logowanie",
@@ -148,13 +233,21 @@
     },
     "broadcasts": {
         "title": "Transmisje",
-        "description": "Transmisje telewizyjne i internetowe zawodów lekkoatletycznych w najbliższych 14 dniach: godziny, kanały i linki.",
-        "lead": "Gdzie i o której oglądać lekkoatletykę w najbliższych 14 dniach.",
-        "empty": "Brak zaplanowanych transmisji w najbliższych 14 dniach.",
+        "description": "Transmisje telewizyjne i internetowe zawodów lekkoatletycznych: godziny, kanały i linki.",
+        "lead": "Co, gdzie, kiedy i na jakiej stacji. Godziny podajemy w czasie polskim.",
+        "empty": "Brak zaplanowanych transmisji w wybranym okresie.",
         "error": "Nie udało się wczytać transmisji.",
         "today": "Dziś",
         "tomorrow": "Jutro",
-        "watch": "Oglądaj"
+        "watch": "Oglądaj",
+        "heading": "Lekkoatletyka w TV i online",
+        "next": "Najbliższa transmisja",
+        "rangeLabel": "Zakres transmisji",
+        "ranges": {
+            "tydzien": "Ten tydzień",
+            "miesiac": "Ten miesiąc",
+            "sezon": "Cały sezon"
+        }
     },
     "worldRankings": {
         "title": "Rankingi",
@@ -182,21 +275,33 @@
         "headingAllTime": "top 10 wszech czasów",
         "headingSeason": "top 10 sezonu",
         "columns": {
-            "place": "Miejsce",
+            "place": "Poz.",
             "mark": "Wynik",
             "wind": "Wiatr",
             "athlete": "Zawodnik",
             "country": "Kraj",
-            "venueDate": "Miejsce i data"
+            "venueDate": "Miejsce i data",
+            "venue": "Miejsce",
+            "date": "Data"
         },
         "source": "Źródło: World Athletics, stan na {date}",
         "empty": "Brak wyników na tej liście.",
-        "unavailable": "Ranking jest chwilowo niedostępny."
+        "unavailable": "Ranking jest chwilowo niedostępny.",
+        "heading": "Rankingi i statystyki",
+        "lead": "10 najlepszych wyników w każdej konkurencji: światowe tabele wszech czasów i bieżącego sezonu. Polskie tabele prowadzi lekko.space.",
+        "fullStats": "Pełne statystyki",
+        "show": "Pokaż",
+        "polandCard": {
+            "label": "Polska",
+            "title": "Polskie tabele i profile zawodników",
+            "lead": "Rankingi sezonu, tabele wszech czasów, kluby i historia startów każdego zawodnika.",
+            "cta": "Otwórz lekko.space"
+        }
     },
     "venues": {
         "title": "Stadiony",
         "description": "Stadiony i hale lekkoatletyczne w Polsce: zdjęcia, opisy i statystyki zawodów.",
-        "lead": "Areny, na których rozgrywa się polska lekkoatletyka.",
+        "lead": "Areny, na których rozgrywa się polska lekkoatletyka: zdjęcia, opisy i statystyki zawodów.",
         "empty": "Brak stadionów.",
         "error": "Nie udało się wczytać stadionów.",
         "back": "Wróć do stadionów",
@@ -209,8 +314,18 @@
             "meetings": "Zawody",
             "results": "Wyniki",
             "top10": "Wyniki na poziomie top 10",
-            "sprintEffect": "Wpływ obiektu na wyniki sprinterskie"
-        }
+            "sprintEffect": "Wpływ obiektu na wyniki sprinterskie",
+            "label": "Dane z lekko.space",
+            "sprintEffectShort": "wpływ na sprinty",
+            "meetingsTotal": "zawodów w bazie",
+            "resultsTotal": "wyników w bazie",
+            "seasonsTitle": "Sezon po sezonie"
+        },
+        "heading": "Stadiony i hale",
+        "featured": "Obiekt w centrum uwagi",
+        "see": "Zobacz obiekt",
+        "others": "Wszystkie obiekty",
+        "breadcrumb": "Okruszki"
     },
     "confirmRegistration": {
         "header": "Potwierdzenie rejestracji",
@@ -251,7 +366,29 @@
     },
     "home": {
         "title": "Lekkoatletawka",
-        "joinFb": "Dołącz do grupy"
+        "joinFb": "Dołącz do grupy",
+        "heroFallbackLead": "Aktualności, kalendarz zawodów, transmisje i typer lekkoatletyczny.",
+        "upcoming": "Najbliższe imprezy",
+        "fullCalendar": "Cały kalendarz",
+        "allArticles": "Wszystkie artykuły",
+        "latest": "Najnowsze",
+        "calendarLink": "Lista imprez",
+        "broadcastsWeek": "Transmisje w tym tygodniu",
+        "allBroadcasts": "Wszystkie transmisje",
+        "noBroadcasts": "W tym tygodniu nie ma zaplanowanych transmisji.",
+        "more": "Więcej na stronie",
+        "rankingsLead": "Światowe top 10 każdej konkurencji i polskie tabele z lekko.space.",
+        "venuesLead": "Obiekty lekkoatletyczne: opis i statystyki zawodów.",
+        "seasonTitle": "Sezon {year}",
+        "seasonLead": "Najważniejsze mityngi i imprezy mistrzowskie.",
+        "fun": "Rozrywka",
+        "typerLead": "Typuj wyniki najbliższych zawodów i walcz o miejsce w rankingu graczy.",
+        "typerCta": "Typuj",
+        "funCardTitle": "Książki, filmy, gry",
+        "funCardLead": "Polecenia redakcji i recenzje.",
+        "otherCardLead": "Rozmowy, wywiady i dłuższe formy.",
+        "see": "Zobacz",
+        "facebook": "Grupa na Facebooku"
     },
     "user": {
         "login": "Zaloguj się",
@@ -582,6 +719,25 @@
     "pagination": {
         "label": "Stronicowanie",
         "prev": "Poprzednia strona",
-        "next": "Następna strona"
+        "next": "Następna strona",
+        "page": "Strona {page}",
+        "nextLong": "Dalej",
+        "prevLong": "Wstecz"
+    },
+    "theme": {
+        "toggle": "Przełącz motyw jasny / ciemny",
+        "dark": "Ciemny",
+        "light": "Jasny"
+    },
+    "footer": {
+        "privacy": "Polityka prywatności",
+        "terms": "Regulamin",
+        "rights": "Wszystkie prawa zastrzeżone",
+        "builtBy": "Wykonanie"
+    },
+    "notFound": {
+        "title": "Nie ma takiej strony",
+        "lead": "Adres mógł się zmienić albo strona została usunięta.",
+        "home": "Wróć na stronę główną"
     }
 }

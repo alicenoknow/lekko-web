@@ -6,7 +6,10 @@ export default function NewsBody({ content }: { content: string }) {
                 .split(/\n{2,}/)
                 .filter((p) => p.trim())
                 .map((paragraph, i) => (
-                    <p key={i} className='leading-relaxed whitespace-pre-line'>
+                    <p
+                        key={i}
+                        className='text-lg leading-[1.65] whitespace-pre-line'
+                    >
                         {paragraph}
                     </p>
                 ))}

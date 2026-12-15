@@ -3,10 +3,14 @@ import { cache } from 'react';
 import RankingsNav from '@/components/rankings/RankingsNav';
 import ToplistTable from '@/components/rankings/ToplistTable';
 import { EmptyState } from '@/components/EmptyState';
+import { ButtonLink } from '@/components/ui/Button';
+import Card from '@/components/ui/Card';
+import { Page, PageHeader } from '@/components/ui/Page';
 import { fetchWorldToplist, fetchWorldToplistEvents } from '@/lib/lekko/client';
 import { absoluteUrl, pageTitle } from '@/lib/seo';
 import {
     parseRankingsState,
+    POLAND_RANKINGS_URL,
     rankingsHref,
     SearchParams,
 } from '@/lib/worldRankings';
@@ -71,23 +75,53 @@ export default async function WorldRankingsPage({ searchParams }: Props) {
     );
 
     return (
-        <>
-            <h1 className='common-page-title text-left'>{t.title}</h1>
-            {!events ? (
-                <EmptyState message={t.unavailable} />
-            ) : (
-                <>
-                    <RankingsNav state={state} events={events} />
-                    <h2 className='text-left text-xl font-bold'>{heading}</h2>
-                    {!toplist ? (
+        <Page className='gap-6'>
+            <PageHeader title={t.heading} lead={t.lead} />
+            <div className='flex flex-wrap items-start gap-7'>
+                <Card className='flex flex-[999_1_600px] flex-col gap-4'>
+                    {!events ? (
                         <EmptyState message={t.unavailable} />
-                    ) : toplist.rows.length === 0 ? (
-                        <EmptyState message={t.empty} />
                     ) : (
-                        <ToplistTable toplist={toplist} />
+                        <>
+                            <RankingsNav state={state} events={events} />
+                            <h2 className='text-xl first-letter:uppercase'>
+                                {heading}
+                            </h2>
+                            {!toplist ? (
+                                <EmptyState message={t.unavailable} />
+                            ) : toplist.rows.length === 0 ? (
+                                <EmptyState message={t.empty} />
+                            ) : (
+                                <ToplistTable
+                                    toplist={toplist}
+                                    caption={heading}
+                                />
+                            )}
+                        </>
                     )}
-                </>
-            )}
-        </>
+                </Card>
+                <aside className='flex min-w-0 flex-[1_1_280px] flex-col gap-4'>
+                    <section className='flex flex-col items-start gap-2.5 rounded-xl bg-accent p-[22px] text-on-dark'>
+                        <p className='text-xs tracking-[1px] text-lime uppercase'>
+                            {t.polandCard.label}
+                        </p>
+                        <h2 className='text-[22px] leading-tight'>
+                            {t.polandCard.title}
+                        </h2>
+                        <p className='text-[15px] leading-normal text-on-accent-muted'>
+                            {t.polandCard.lead}
+                        </p>
+                        <ButtonLink
+                            href={POLAND_RANKINGS_URL}
+                            external
+                            variant='lime'
+                            className='mt-1.5'
+                        >
+                            {t.polandCard.cta}
+                        </ButtonLink>
+                    </section>
+                </aside>
+            </div>
+        </Page>
     );
 }

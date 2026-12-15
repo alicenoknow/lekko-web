@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
-import { FaArrowLeft } from 'react-icons/fa';
 import VenueCityStats from '@/components/venues/VenueCityStats';
 import { EmptyState } from '@/components/EmptyState';
+import { Page } from '@/components/ui/Page';
+import PictureSlot from '@/components/ui/PictureSlot';
 import { fetchVenueBySlug, VenueNotFoundError } from '@/lib/api/venues';
 import { fetchVenueCityStats } from '@/lib/lekko/client';
+import { ROUTES, venuePath } from '@/lib/routes';
 import { absoluteUrl, pageTitle } from '@/lib/seo';
 import { txt } from '@/nls/texts';
 
@@ -33,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title: pageTitle(`${venue.name}, ${venue.city}`),
         description:
             venue.description.split('\n')[0]?.slice(0, 160) || t.description,
-        alternates: { canonical: absoluteUrl(`/stadiony/${venue.slug}`) },
+        alternates: { canonical: absoluteUrl(venuePath(venue.slug)) },
     };
 }
 
@@ -42,20 +44,22 @@ export default async function VenuePage({ params }: Props) {
     const venue = await loadVenue(slug);
     if (venue === null) notFound();
 
-    const back = (
-        <Link
-            href='/stadiony'
-            className='flex items-center gap-2 self-start text-sm font-semibold uppercase hover:text-grey'
-        >
-            <FaArrowLeft /> {t.back}
-        </Link>
+    const breadcrumb = (
+        <nav aria-label={t.breadcrumb} className='text-[13px] text-muted'>
+            <Link
+                href={ROUTES.venues}
+                className='inline-flex min-h-11 items-center'
+            >
+                {t.title}
+            </Link>
+        </nav>
     );
     if (venue === 'error')
         return (
-            <>
-                {back}
+            <Page width='medium'>
+                {breadcrumb}
                 <EmptyState message={t.error} />
-            </>
+            </Page>
         );
 
     // Fails soft: without lekko data the page renders without the block.
@@ -70,42 +74,47 @@ export default async function VenuePage({ params }: Props) {
         .join(', ');
 
     return (
-        <>
-            {back}
-            <article className='flex flex-col gap-4 text-left'>
-                <header>
-                    <h1 className='text-3xl font-bold'>{venue.name}</h1>
-                    <p className='text-lg text-grey'>{venue.city}</p>
+        <Page width='medium' className='gap-5'>
+            {breadcrumb}
+            <article className='flex flex-col gap-5'>
+                <header className='flex flex-col gap-2'>
+                    <h1 className='text-[34px] leading-[1.08] uppercase sm:text-[44px]'>
+                        {venue.name}
+                    </h1>
+                    <p className='text-lg text-muted'>{venue.city}</p>
                 </header>
                 {venue.photo_url && (
-                    <figure className='flex flex-col gap-1'>
-                        <img
+                    <figure className='flex flex-col gap-1.5'>
+                        <PictureSlot
                             src={venue.photo_url}
                             alt={venue.name}
-                            className='max-h-96 w-full rounded-xl bg-primary-dark object-cover'
+                            priority
                         />
                         {credit && (
-                            <figcaption className='text-xs text-grey'>
+                            <figcaption className='text-[13px] text-muted'>
                                 {credit}
                             </figcaption>
                         )}
                     </figure>
                 )}
-                {venue.description
-                    .split(/\n{2,}/)
-                    .filter((paragraph) => paragraph.trim())
-                    .map((paragraph, index) => (
-                        <p key={index} className='whitespace-pre-line'>
-                            {paragraph}
-                        </p>
-                    ))}
+                <div className='flex flex-col gap-4 text-[17px] leading-[1.65]'>
+                    {venue.description
+                        .split(/\n{2,}/)
+                        .filter((paragraph) => paragraph.trim())
+                        .map((paragraph, index) => (
+                            <p key={index} className='whitespace-pre-line'>
+                                {paragraph}
+                            </p>
+                        ))}
+                </div>
             </article>
             {stats && (
                 <VenueCityStats
                     city={stats.city}
                     attribution={stats.attribution}
+                    detailed
                 />
             )}
-        </>
+        </Page>
     );
 }

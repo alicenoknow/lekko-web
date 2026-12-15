@@ -33,6 +33,7 @@ describe('mock news API', () => {
                 excerpt: 'Zajawka',
                 content: 'Treść',
                 image_url: null,
+                category: 'inne',
                 author_name: 'Redakcja',
                 calendar_event_id: null,
             },
@@ -57,6 +58,14 @@ describe('mock news API', () => {
             token
         );
         expect(updated.slug).toBe('zmieniony-tytul');
+        expect(
+            (await fetchNews(1, 'inne')).data.some((n) => n.id === post.id)
+        ).toBe(true);
+        expect(
+            (await fetchNews(1, 'film')).data.every(
+                (n) => n.category === 'film'
+            )
+        ).toBe(true);
         expect((await fetchNewsBySlug('zmieniony-tytul')).title).toBe(
             'Zmieniony tytuł'
         );
@@ -74,6 +83,7 @@ describe('mock news API', () => {
                 excerpt: '',
                 content: '',
                 image_url: null,
+                category: 'inne',
                 author_name: '',
                 calendar_event_id: null,
             },
@@ -99,7 +109,7 @@ describe('mock calendar API', () => {
             details_url: null,
             results_url: null,
             environment: 'outdoor' as const,
-            tier: 'Gold',
+            tier: 'indoor_tour_gold' as const,
             lekko_competition_slugs: ['mityng-testowy-2027'],
             medal_note: null,
         };

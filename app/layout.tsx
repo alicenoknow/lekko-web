@@ -1,14 +1,26 @@
 import type { Metadata } from 'next';
-import { Coda } from 'next/font/google';
+import { Inter, Metrophobic } from 'next/font/google';
 import './globals.css';
 import Footer from '@/components/Footer';
 import NavBar from '@/components/navbar/NavBar';
 import { HydrateUser } from '@/components/auth/HydrateUser';
 import QueryProvider from '@/context/QueryProvider';
 import { ErrorBoundary } from '@/components/error/ErrorBoundary';
+import { THEME_INIT_SCRIPT } from '@/components/theme/theme';
 import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from '@/lib/seo';
 
-const font = Coda({ subsets: ['latin'], weight: '400' });
+const inter = Inter({
+    subsets: ['latin', 'latin-ext'],
+    variable: '--font-inter',
+    display: 'swap',
+});
+
+const metrophobic = Metrophobic({
+    subsets: ['latin', 'latin-ext'],
+    weight: '400',
+    variable: '--font-metrophobic',
+    display: 'swap',
+});
 
 export const metadata: Metadata = {
     metadataBase: new URL(siteUrl()),
@@ -29,14 +41,22 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang='pl'>
-            <body className={font.className}>
+        // The theme script sets data-theme before React hydrates.
+        <html
+            lang='pl'
+            className={`${inter.variable} ${metrophobic.variable}`}
+            suppressHydrationWarning
+        >
+            <head>
+                <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+            </head>
+            <body>
                 <ErrorBoundary>
                     <QueryProvider>
-                        <div className='flex h-screen flex-col overflow-hidden'>
+                        <div className='flex min-h-screen flex-col'>
                             <HydrateUser />
                             <NavBar />
-                            <main className='flex flex-1 flex-col overflow-y-auto'>
+                            <main id='tresc' className='flex flex-1 flex-col'>
                                 {children}
                             </main>
                             <Footer />

@@ -16,7 +16,7 @@ export default function AdminPageHeader({ title, addHref, backHref }: Props) {
             {backHref && (
                 <Link
                     href={backHref}
-                    className='flex items-center gap-2 self-start text-sm font-semibold uppercase hover:text-grey'
+                    className='hover:text-grey flex items-center gap-2 self-start text-sm font-semibold uppercase'
                 >
                     <FaArrowLeft /> {txt.admin.back}
                 </Link>
@@ -26,7 +26,7 @@ export default function AdminPageHeader({ title, addHref, backHref }: Props) {
                 {addHref && (
                     <Link
                         href={addHref}
-                        className='flex items-center gap-2 rounded-lg bg-accent-dark px-4 py-2 font-extrabold text-primary-light uppercase hover:bg-accent-dark/70'
+                        className='bg-accent-dark text-primary-light hover:bg-accent-dark/70 flex items-center gap-2 rounded-lg px-4 py-2 font-extrabold uppercase'
                     >
                         <FaPlus aria-hidden /> {txt.admin.add}
                     </Link>

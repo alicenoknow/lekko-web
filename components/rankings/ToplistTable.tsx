@@ -3,85 +3,73 @@ import { formatDate } from '@/lib/dateUtils';
 import { txt } from '@/nls/texts';
 
 const t = txt.worldRankings;
-const cell = 'px-3 py-2';
 
-export default function ToplistTable({ toplist }: { toplist: WorldToplist }) {
+export default function ToplistTable({
+    toplist,
+    caption,
+}: {
+    toplist: WorldToplist;
+    caption: string;
+}) {
     const [sourceBefore, sourceAfter = ''] = t.source.split('{date}');
 
     return (
-        <div className='flex flex-col gap-3 text-left'>
-            <div className='overflow-x-auto rounded-xl border border-light-gray bg-white shadow-sm'>
-                <table className='w-full text-sm md:text-base'>
-                    <thead className='bg-primary-dark text-left text-xs text-primary-light uppercase'>
+        <>
+            <div className='table-scroll' tabIndex={0}>
+                <table className='data-table'>
+                    <caption className='sr-only'>{caption}</caption>
+                    <thead>
                         <tr>
-                            <th scope='col' className={cell}>
-                                {t.columns.place}
-                            </th>
-                            <th scope='col' className={cell}>
-                                {t.columns.mark}
-                            </th>
-                            <th scope='col' className={cell}>
-                                {t.columns.wind}
-                            </th>
-                            <th scope='col' className={cell}>
-                                {t.columns.athlete}
-                            </th>
-                            <th scope='col' className={cell}>
-                                {t.columns.country}
-                            </th>
-                            <th scope='col' className={cell}>
-                                {t.columns.venueDate}
-                            </th>
+                            <th scope='col'>{t.columns.place}</th>
+                            <th scope='col'>{t.columns.mark}</th>
+                            <th scope='col'>{t.columns.wind}</th>
+                            <th scope='col'>{t.columns.athlete}</th>
+                            <th scope='col'>{t.columns.country}</th>
+                            <th scope='col'>{t.columns.venue}</th>
+                            <th scope='col'>{t.columns.date}</th>
                         </tr>
                     </thead>
                     <tbody>
                         {toplist.rows.slice(0, 10).map((row, index) => (
-                            <tr
-                                key={`${row.place}-${index}`}
-                                className='border-t border-light-gray'
-                            >
-                                <td className={`${cell} text-grey`}>
-                                    {row.place}
-                                </td>
-                                <td
-                                    className={`${cell} font-bold tabular-nums`}
-                                >
+                            <tr key={`${row.place}-${index}`}>
+                                <td className='font-bold'>{row.place}</td>
+                                <td className='font-bold text-link tabular-nums'>
                                     {row.mark}
                                 </td>
-                                <td className={`${cell} tabular-nums`}>
+                                <td className='tabular-nums'>
                                     {row.wind ?? '–'}
                                 </td>
-                                <td className={`${cell} font-semibold`}>
+                                <th scope='row' className='!font-bold'>
                                     {row.name}
+                                </th>
+                                <td>{row.country}</td>
+                                <td className='text-muted-2'>
+                                    {row.venue || '–'}
                                 </td>
-                                <td className={cell}>{row.country}</td>
-                                <td className={`${cell} text-grey`}>
-                                    {[
-                                        row.venue,
-                                        row.date && formatDate(row.date),
-                                    ]
-                                        .filter(Boolean)
-                                        .join(', ') || '–'}
+                                <td className='text-muted-2 tabular-nums'>
+                                    {row.date ? formatDate(row.date) : '–'}
                                 </td>
                             </tr>
                         ))}
                     </tbody>
                 </table>
             </div>
-            <p className='text-sm text-grey'>
+            <p className='text-[13px] text-muted'>
                 <a
                     href={toplist.sourceUrl}
                     target='_blank'
                     rel='noopener noreferrer'
-                    className='underline hover:text-accent-dark'
+                    className='inline-flex min-h-11 items-center'
                 >
-                    {sourceBefore}
-                    <time dateTime={toplist.fetchedAt}>
-                        {formatDate(toplist.fetchedAt)}
-                    </time>
-                    {sourceAfter}
+                    <span>
+                        {sourceBefore}
+                        <time dateTime={toplist.fetchedAt}>
+                            {formatDate(toplist.fetchedAt)}
+                        </time>
+                        {sourceAfter}
+                    </span>
                 </a>
             </p>
-        </div>
+        </>
     );
 }

@@ -34,9 +34,31 @@ export function newsListPath(page = 1, category?: string): string {
     return search ? `${ROUTES.news}?${search}` : ROUTES.news;
 }
 
-/** `currentMonth` (YYYY-MM) is the default view and gets the bare path. */
-export function calendarPath(month?: string, currentMonth?: string): string {
-    return !month || month === currentMonth
-        ? ROUTES.calendar
-        : `${ROUTES.calendar}?month=${month}`;
+export interface CalendarFilters {
+    /** `hala`, `stadion` or `ulica`. */
+    place?: string | null | undefined;
+    /** A `CalendarTier` id. */
+    tier?: string | null | undefined;
+}
+
+/**
+ * `currentMonth` (YYYY-MM) is the default view and gets the bare path.
+ * Filters ride along as `miejsce` and `klasa`.
+ */
+export function calendarPath(
+    month?: string,
+    currentMonth?: string,
+    filters: CalendarFilters = {}
+): string {
+    const query = new URLSearchParams();
+    if (month && month !== currentMonth) query.set('month', month);
+    if (filters.place) query.set('miejsce', filters.place);
+    if (filters.tier) query.set('klasa', filters.tier);
+    const search = query.toString();
+    return search ? `${ROUTES.calendar}?${search}` : ROUTES.calendar;
+}
+
+/** Anchor of an event in the calendar lists. */
+export function calendarEventAnchor(id: number): string {
+    return `impreza-${id}`;
 }

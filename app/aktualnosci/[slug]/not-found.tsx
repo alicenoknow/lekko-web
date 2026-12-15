@@ -1,19 +1,14 @@
-import Link from 'next/link';
-import { FaArrowLeft } from 'react-icons/fa';
+import ArrowLink from '@/components/ui/ArrowLink';
 import { EmptyState } from '@/components/EmptyState';
+import { Page } from '@/components/ui/Page';
 import { ROUTES } from '@/lib/routes';
 import { txt } from '@/nls/texts';
 
 export default function NewsPostNotFound() {
     return (
-        <>
-            <Link
-                href={ROUTES.news}
-                className='flex items-center gap-2 self-start text-sm font-semibold uppercase hover:text-grey'
-            >
-                <FaArrowLeft /> {txt.news.back}
-            </Link>
+        <Page width='narrow'>
             <EmptyState message={txt.news.notFound} />
-        </>
+            <ArrowLink href={ROUTES.news}>{txt.news.title}</ArrowLink>
+        </Page>
     );
 }

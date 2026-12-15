@@ -9,7 +9,14 @@ import NewsBody from '@/components/news/NewsBody';
 import { useCalendarEvents } from '@/hooks/useCalendar';
 import { formatDateRange } from '@/lib/dateUtils';
 import { makeExcerpt, validateNewsInput } from '@/lib/news';
-import { NewsInput, NewsPost } from '@/types/news';
+import {
+    DEFAULT_NEWS_CATEGORY,
+    NEWS_CATEGORIES,
+    NewsCategory,
+    NewsInput,
+    NewsPost,
+} from '@/types/news';
+import { newsCategoryLabel } from '@/lib/newsCategories';
 import { txt } from '@/nls/texts';
 
 interface Props {
@@ -20,7 +27,7 @@ interface Props {
 
 function FieldHint({ children }: { children: React.ReactNode }) {
     return (
-        <p className='-mt-2 mb-4 text-left text-sm text-grey md:ml-40'>
+        <p className='text-grey -mt-2 mb-4 text-left text-sm md:ml-40'>
             {children}
         </p>
     );
@@ -37,6 +44,9 @@ export default function NewsForm({ initial, isSaving, onSubmit }: Props) {
     const [calendarEventId, setCalendarEventId] = useState<number | null>(
         initial?.calendar_event_id ?? null
     );
+    const [category, setCategory] = useState<NewsCategory>(
+        initial?.category ?? DEFAULT_NEWS_CATEGORY
+    );
     const { data: calendar } = useCalendarEvents();
     const eventOptions = useMemo(
         () =>
@@ -48,6 +58,14 @@ export default function NewsForm({ initial, isSaving, onSubmit }: Props) {
                 })),
         [calendar]
     );
+    const categoryOptions = useMemo(
+        () =>
+            NEWS_CATEGORIES.map((value) => ({
+                value,
+                label: newsCategoryLabel(value),
+            })),
+        []
+    );
     const [submitted, setSubmitted] = useState(false);
     const [showPreview, setShowPreview] = useState(false);
 
@@ -58,6 +76,7 @@ export default function NewsForm({ initial, isSaving, onSubmit }: Props) {
         image_url: form.image_url.trim() || null,
         author_name: form.author_name.trim() || txt.admin.news.defaultAuthor,
         calendar_event_id: calendarEventId,
+        category,
     };
     const error = validateNewsInput(input);
 
@@ -87,6 +106,18 @@ export default function NewsForm({ initial, isSaving, onSubmit }: Props) {
                 onChange={set('title')}
                 required
             />
+            <div className='mb-4 flex flex-col gap-2 md:flex-row md:items-center md:gap-8'>
+                <span className='text-primary-dark shrink-0 text-sm font-bold uppercase md:w-32 md:text-lg'>
+                    {txt.admin.news.fieldCategory}
+                </span>
+                <DropdownField
+                    options={categoryOptions}
+                    selected={category}
+                    onSelect={(value: string | null) =>
+                        value && setCategory(value as NewsCategory)
+                    }
+                />
+            </div>
             <FormField
                 id='news-excerpt'
                 label={txt.admin.news.fieldExcerpt}
@@ -123,7 +154,7 @@ export default function NewsForm({ initial, isSaving, onSubmit }: Props) {
             />
             <FieldHint>{txt.admin.news.authorHint}</FieldHint>
             <div className='mb-4 flex flex-col gap-2 md:flex-row md:items-center md:gap-8'>
-                <span className='shrink-0 text-sm font-bold text-primary-dark uppercase md:w-32 md:text-lg'>
+                <span className='text-primary-dark shrink-0 text-sm font-bold uppercase md:w-32 md:text-lg'>
                     {txt.admin.news.fieldCalendarEvent}
                 </span>
                 <DropdownField
@@ -144,23 +175,23 @@ export default function NewsForm({ initial, isSaving, onSubmit }: Props) {
             <button
                 type='button'
                 onClick={() => setShowPreview((v) => !v)}
-                className='mb-4 self-start text-sm font-semibold text-accent-dark uppercase hover:underline'
+                className='text-accent-dark mb-4 self-start text-sm font-semibold uppercase hover:underline'
             >
                 {showPreview
                     ? txt.admin.news.hidePreview
                     : txt.admin.news.preview}
             </button>
             {showPreview && (
-                <article className='mb-6 flex flex-col gap-4 rounded-xl border border-light-gray bg-white p-5 text-left'>
+                <article className='border-light-gray mb-6 flex flex-col gap-4 rounded-xl border bg-white p-5 text-left'>
                     <h2 className='text-2xl font-bold'>{input.title}</h2>
                     {input.image_url && (
                         <img
                             src={input.image_url}
                             alt=''
-                            className='max-h-72 w-full rounded-xl bg-primary-dark object-cover'
+                            className='bg-primary-dark max-h-72 w-full rounded-xl object-cover'
                         />
                     )}
-                    <p className='text-sm text-grey'>{input.excerpt}</p>
+                    <p className='text-grey text-sm'>{input.excerpt}</p>
                     <NewsBody content={input.content} />
                 </article>
             )}
