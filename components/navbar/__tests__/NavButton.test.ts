@@ -3,18 +3,20 @@ import { isActivePath } from '../NavButton';
 
 describe('isActivePath', () => {
     it('matches the exact route', () => {
-        expect(isActivePath('/news', '/news')).toBe(true);
+        expect(isActivePath('/aktualnosci', '/aktualnosci')).toBe(true);
     });
 
     it('matches nested routes', () => {
-        expect(isActivePath('/news/witamy', '/news')).toBe(true);
+        expect(isActivePath('/aktualnosci/witamy', '/aktualnosci')).toBe(true);
     });
 
     it('does not match routes sharing a prefix', () => {
-        expect(isActivePath('/newsletter', '/news')).toBe(false);
+        expect(isActivePath('/aktualnosci-archiwum', '/aktualnosci')).toBe(
+            false
+        );
     });
 
     it('handles a missing pathname', () => {
-        expect(isActivePath(null, '/news')).toBe(false);
+        expect(isActivePath(null, '/aktualnosci')).toBe(false);
     });
 });

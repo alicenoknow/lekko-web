@@ -21,6 +21,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { QueryErrorState } from '@/components/error/QueryErrorState';
 import { formatDate } from '@/lib/dateUtils';
 import { NewsListItem, NewsStatus } from '@/types/news';
+import { newsPostPath } from '@/lib/routes';
 import { txt } from '@/nls/texts';
 
 const iconClass = 'text-primary-light';
@@ -73,7 +74,7 @@ export default function AdminNewsPage() {
                         <ActionIcon
                             ariaLabel={txt.admin.news.view}
                             label={<FaExternalLinkAlt className={iconClass} />}
-                            onClick={() => router.push(`/news/${post.slug}`)}
+                            onClick={() => router.push(newsPostPath(post.slug))}
                         />
                     )}
                     <ActionIcon

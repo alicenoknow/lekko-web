@@ -18,6 +18,7 @@ import {
     shiftMonth,
 } from '@/lib/calendar';
 import { todayIsoDate } from '@/lib/dateUtils';
+import { calendarPath } from '@/lib/routes';
 import { txt } from '@/nls/texts';
 
 const navButtonClass =
@@ -46,10 +47,7 @@ function CalendarContent() {
 
     const goTo = useCallback(
         (key: string) =>
-            router.push(
-                key === currentMonth ? '/calendar' : `/calendar?month=${key}`,
-                { scroll: false }
-            ),
+            router.push(calendarPath(key, currentMonth), { scroll: false }),
         [router, currentMonth]
     );
 

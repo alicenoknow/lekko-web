@@ -8,6 +8,7 @@ import Pagination from '@/components/buttons/Pagination';
 import { LoadingState } from '@/components/LoadingState';
 import { EmptyState } from '@/components/EmptyState';
 import { QueryErrorState } from '@/components/error/QueryErrorState';
+import { newsListPath, ROUTES } from '@/lib/routes';
 import { txt } from '@/nls/texts';
 
 function parsePage(value: string | null): number {
@@ -22,13 +23,13 @@ function NewsContent() {
 
     const changePage = useCallback(
         (newPage: number) =>
-            router.push(newPage > 1 ? `/news?page=${newPage}` : '/news'),
+            router.push(newsListPath(newPage)),
         [router]
     );
 
     const outOfRange = !!data?.pagination_info.is_out_of_range_page && page > 1;
     useEffect(() => {
-        if (outOfRange) router.replace('/news');
+        if (outOfRange) router.replace(ROUTES.news);
     }, [outOfRange, router]);
 
     if (isLoading || outOfRange)

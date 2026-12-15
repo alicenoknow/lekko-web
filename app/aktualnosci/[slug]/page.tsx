@@ -10,6 +10,7 @@ import { LoadingState } from '@/components/LoadingState';
 import { QueryErrorState } from '@/components/error/QueryErrorState';
 import NewsBody from '@/components/news/NewsBody';
 import { formatDate } from '@/lib/dateUtils';
+import { ROUTES } from '@/lib/routes';
 import { txt } from '@/nls/texts';
 
 export default function NewsPostPage() {
@@ -19,7 +20,7 @@ export default function NewsPostPage() {
     return (
         <>
             <Link
-                href='/news'
+                href={ROUTES.news}
                 className='flex items-center gap-2 self-start text-sm font-semibold uppercase hover:text-grey'
             >
                 <FaArrowLeft /> {txt.news.back}
