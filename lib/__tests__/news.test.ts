@@ -35,6 +35,7 @@ describe('validateNewsInput', () => {
         content: 'Treść',
         image_url: null,
         author_name: 'Redakcja',
+        category: 'inne' as const,
         calendar_event_id: null,
     };
 
