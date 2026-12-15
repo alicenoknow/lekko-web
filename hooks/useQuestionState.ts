@@ -1,10 +1,11 @@
-import { isAdmin } from '@/lib/admin';
+import { canManageTyper } from '@/lib/admin';
 import { useAuthenticatedUser } from '@/hooks/useAuthenticatedUser';
 import { Question } from '@/types/questions';
 
 export function useQuestionState(question: Question, isPastDeadline: boolean) {
     const { user } = useAuthenticatedUser();
-    const admin = isAdmin(user);
+    // Typer managers (admin, organizer) see and set the correct answers.
+    const admin = canManageTyper(user);
     const isResolved = !!question.correct_answer;
     const isLocked = isPastDeadline || isResolved;
 

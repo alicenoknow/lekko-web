@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { AdminOnly } from '../auth/AdminOnly';
+import { RoleOnly } from '@/components/auth/RoleOnly';
+import { TYPER_ROLES } from '@/lib/admin';
 import Badge from '@/components/ui/Badge';
 import { buttonClass } from '@/components/ui/Button';
 import { useIsPast } from '@/hooks/useIsPast';
@@ -83,7 +84,7 @@ export default function EventHeader({
                             </span>
                         </div>
                     )}
-                    <AdminOnly>
+                    <RoleOnly roles={TYPER_ROLES}>
                         <Link
                             href={`/typer/event/${event.id}/admin`}
                             replace
@@ -95,7 +96,7 @@ export default function EventHeader({
                         >
                             {txt.forms.edit}
                         </Link>
-                    </AdminOnly>
+                    </RoleOnly>
                 </div>
             </header>
         </>

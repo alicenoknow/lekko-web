@@ -149,8 +149,8 @@
         }
     },
     "admin": {
-        "title": "Panel admina",
-        "noAccess": "Brak dostępu. Ta strona jest dostępna tylko dla administratorów.",
+        "title": "Panel redakcji",
+        "noAccess": "Brak dostępu. Ta strona jest dostępna tylko dla redakcji i administratorów.",
         "add": "Dodaj",
         "edit": "Edytuj",
         "delete": "Usuń",
@@ -329,11 +329,11 @@
         "other": "Inne",
         "login": "Zaloguj",
         "site": "Strona",
-        "admin": "Panel admina",
+        "admin": "Panel redakcji",
         "logout": "Wyloguj",
         "skip": "Przejdź do treści",
         "account": "Konto",
-        "adminShort": "Admin"
+        "adminShort": "Redakcja"
     },
     "login": {
         "header": "Logowanie",

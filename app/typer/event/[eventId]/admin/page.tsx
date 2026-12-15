@@ -21,7 +21,8 @@ import ConfirmationDialog from '@/components/forms/ConfirmationDialog';
 import EventDetailsForm from '@/components/event/EventDetailsForm';
 import { type EventFormFields } from '@/components/event/EventDetailsForm';
 import { toLocalDatetimeInputFormat } from '@/lib/dateUtils';
-import { AdminOnly } from '@/components/auth/AdminOnly';
+import { RoleOnly } from '@/components/auth/RoleOnly';
+import { TYPER_ROLES } from '@/lib/admin';
 
 const TEMP_QUESTION_ID = -1;
 
@@ -226,10 +227,11 @@ function EventDetailAdmin() {
 
 export default function EventDetailAdminPage() {
     return (
-        <AdminOnly
+        <RoleOnly
+            roles={TYPER_ROLES}
             fallback={<ErrorMessage errorMessage={txt.errors.forbidden} />}
         >
             <EventDetailAdmin />
-        </AdminOnly>
+        </RoleOnly>
     );
 }

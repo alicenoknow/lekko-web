@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { PrivateContent } from '@/components/auth/PrivateContent';
-import { AdminOnly } from '@/components/auth/AdminOnly';
+import { RoleOnly } from '@/components/auth/RoleOnly';
+import { CONTENT_ROLES } from '@/lib/admin';
 import AdminNav from '@/components/admin/AdminNav';
 import { EmptyState } from '@/components/EmptyState';
 import LazyErrorDialog from '@/components/error/LazyErrorDialog';
@@ -29,12 +30,13 @@ export default function AdminLayout({
             }
         >
             <Page className='gap-6'>
-                <AdminOnly
+                <RoleOnly
+                    roles={CONTENT_ROLES}
                     fallback={<EmptyState message={txt.admin.noAccess} />}
                 >
                     <AdminNav />
                     {children}
-                </AdminOnly>
+                </RoleOnly>
             </Page>
             <LazyErrorDialog />
         </PrivateContent>

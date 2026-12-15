@@ -1,7 +1,8 @@
 import React from 'react';
 import { FaEdit, FaEye, FaEyeSlash, FaTimesCircle } from 'react-icons/fa';
 import ActionIcon from '@/components/buttons/ActionIcon';
-import { AdminOnly } from '@/components/auth/AdminOnly';
+import { RoleOnly } from '@/components/auth/RoleOnly';
+import { TYPER_ROLES } from '@/lib/admin';
 import Badge from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useIsPast } from '@/hooks/useIsPast';
@@ -80,7 +81,7 @@ function EventCard({
                 ) : (
                     <Button onClick={onEdit}>{t.cta}</Button>
                 )}
-                <AdminOnly>
+                <RoleOnly roles={TYPER_ROLES}>
                     <ActionIcon
                         ariaLabel={t.manage}
                         label={<FaEdit aria-hidden />}
@@ -107,7 +108,7 @@ function EventCard({
                         disabled={isDeleting}
                         variant='danger'
                     />
-                </AdminOnly>
+                </RoleOnly>
             </div>
         </li>
     );

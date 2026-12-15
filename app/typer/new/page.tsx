@@ -8,7 +8,8 @@ import ActionButton from '@/components/buttons/ActionButton';
 import { ErrorMessage } from '@/components/error/ErrorMessage';
 import { createEvent } from '@/lib/api/events';
 import { useAuthenticatedUser } from '@/hooks/useAuthenticatedUser';
-import { AdminOnly } from '@/components/auth/AdminOnly';
+import { RoleOnly } from '@/components/auth/RoleOnly';
+import { TYPER_ROLES } from '@/lib/admin';
 import { queryClient } from '@/context/QueryProvider';
 import { useMutationWithError } from '@/hooks/useMutationWithError';
 
@@ -104,10 +105,11 @@ function CreateEventPage() {
 
 export default function AdminCreateEventPage() {
     return (
-        <AdminOnly
+        <RoleOnly
+            roles={TYPER_ROLES}
             fallback={<ErrorMessage errorMessage={txt.errors.forbidden} />}
         >
             <CreateEventPage />
-        </AdminOnly>
+        </RoleOnly>
     );
 }

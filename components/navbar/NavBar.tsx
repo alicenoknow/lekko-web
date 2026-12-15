@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import ThemeToggle from '@/components/theme/ThemeToggle';
-import { isAdmin } from '@/lib/admin';
+import { canManageContent } from '@/lib/admin';
 import { todayIsoDate } from '@/lib/dateUtils';
 import { ROUTES } from '@/lib/routes';
 import { seasonYear } from '@/lib/season';
@@ -59,7 +59,7 @@ function AccountLink() {
 
     return (
         <>
-            {isAdmin(user) && (
+            {canManageContent(user) && (
                 <NavLink href='/admin' label={txt.nav.adminShort} />
             )}
             <li>

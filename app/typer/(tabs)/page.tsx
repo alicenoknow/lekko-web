@@ -10,7 +10,8 @@ import Pagination from '@/components/buttons/Pagination';
 import { EmptyState } from '@/components/EmptyState';
 import UserStats from '@/components/ranking/UserStats';
 import { fetchCurrentUserRanking } from '@/lib/api/users';
-import { AdminOnly } from '@/components/auth/AdminOnly';
+import { RoleOnly } from '@/components/auth/RoleOnly';
+import { TYPER_ROLES } from '@/lib/admin';
 import { useRouter } from 'next/navigation';
 import { queryClient } from '@/context/QueryProvider';
 import EventCard from '@/components/event/EventCard';
@@ -122,11 +123,13 @@ export default function EventsPage() {
                 place={userRanking?.place}
                 points={userRanking?.totalPoints}
             />
-            <AdminOnly>
+            <RoleOnly roles={TYPER_ROLES}>
                 <div className='flex justify-end'>
-                    <LazyAddEvent onEventAdd={() => router.push('/typer/new')} />
+                    <LazyAddEvent
+                        onEventAdd={() => router.push('/typer/new')}
+                    />
                 </div>
-            </AdminOnly>
+            </RoleOnly>
             {groups.length === 0 ? (
                 <EmptyState message={t.empty} />
             ) : (
