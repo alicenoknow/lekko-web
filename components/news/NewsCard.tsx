@@ -2,13 +2,14 @@ import Link from 'next/link';
 import { memo } from 'react';
 import { NewsListItem } from '@/types/news';
 import { formatDate } from '@/lib/dateUtils';
+import { newsPostPath } from '@/lib/routes';
 import { txt } from '@/nls/texts';
 
 function NewsCard({ post }: { post: NewsListItem }) {
     return (
         <article className='group overflow-hidden rounded-xl border border-light-gray bg-white text-left shadow-sm transition-shadow duration-300 hover:shadow-md'>
             <Link
-                href={`/news/${post.slug}`}
+                href={newsPostPath(post.slug)}
                 className='flex flex-col md:flex-row'
             >
                 {post.image_url && (

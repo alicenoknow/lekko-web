@@ -46,6 +46,11 @@ export function groupEventsByMonth(
     return groups;
 }
 
+/** Splits a comma/whitespace separated list, dropping blanks and duplicates. */
+export function parseSlugList(value: string): string[] {
+    return [...new Set(value.split(/[\s,]+/).filter(Boolean))];
+}
+
 /** Client-side validation; returns a Polish error message or null. */
 export function validateCalendarInput(
     input: CalendarEventInput

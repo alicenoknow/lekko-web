@@ -34,6 +34,8 @@ describe('validateNewsInput', () => {
         excerpt: '',
         content: 'Treść',
         image_url: null,
+        author_name: 'Redakcja',
+        calendar_event_id: null,
     };
 
     it('accepts valid input, including relative image paths', () => {

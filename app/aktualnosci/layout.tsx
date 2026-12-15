@@ -1,10 +1,4 @@
-import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-    title: 'Kalendarz | Lekkoatletawka',
-};
-
-export default function CalendarLayout({
+export default function NewsLayout({
     children,
 }: Readonly<{
     children: React.ReactNode;

@@ -1,0 +1,53 @@
+import type { MetadataRoute } from 'next';
+import { getAllPublishedNews } from '@/lib/api/server';
+import { newsPostPath, ROUTES } from '@/lib/routes';
+import { absoluteUrl } from '@/lib/seo';
+import { NewsListItem } from '@/types/news';
+
+// Built per request so it reads the runtime SITE_URL and never bakes in a
+// build-time API failure; the article list itself is cached for a few minutes.
+export const dynamic = 'force-dynamic';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+    let posts: NewsListItem[] = [];
+    try {
+        posts = await getAllPublishedNews();
+    } catch (error) {
+        // Still serve the static pages when the API is down.
+        console.error('sitemap: could not load news', error);
+    }
+
+    return [
+        {
+            url: absoluteUrl(ROUTES.home),
+            changeFrequency: 'weekly',
+            priority: 1,
+        },
+        {
+            url: absoluteUrl(ROUTES.news),
+            changeFrequency: 'daily',
+            priority: 0.9,
+        },
+        {
+            url: absoluteUrl(ROUTES.calendar),
+            changeFrequency: 'daily',
+            priority: 0.8,
+        },
+        ...posts.map((post) => ({
+            url: absoluteUrl(newsPostPath(post.slug)),
+            lastModified: post.updated_at,
+            changeFrequency: 'monthly' as const,
+            priority: 0.7,
+        })),
+        {
+            url: absoluteUrl(ROUTES.terms),
+            changeFrequency: 'yearly',
+            priority: 0.2,
+        },
+        {
+            url: absoluteUrl(ROUTES.privacy),
+            changeFrequency: 'yearly',
+            priority: 0.2,
+        },
+    ];
+}

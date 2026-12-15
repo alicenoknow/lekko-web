@@ -1,10 +1,4 @@
-import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-    title: 'Aktualności | Lekkoatletawka',
-};
-
-export default function NewsLayout({
+export default function CalendarLayout({
     children,
 }: Readonly<{
     children: React.ReactNode;

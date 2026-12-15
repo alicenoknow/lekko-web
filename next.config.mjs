@@ -6,7 +6,19 @@ const nextConfig = {
     async redirects() {
         return [
             // Ranking moved into the typer section; query params are kept.
-            { source: '/ranking', destination: '/typer/ranking', permanent: true },
+            {
+                source: '/ranking',
+                destination: '/typer/ranking',
+                permanent: true,
+            },
+            // Public content moved to Polish paths.
+            { source: '/news', destination: '/aktualnosci', permanent: true },
+            {
+                source: '/news/:slug',
+                destination: '/aktualnosci/:slug',
+                permanent: true,
+            },
+            { source: '/calendar', destination: '/kalendarz', permanent: true },
         ];
     },
 
@@ -17,8 +29,14 @@ const nextConfig = {
                 headers: [
                     { key: 'X-Frame-Options', value: 'DENY' },
                     { key: 'X-Content-Type-Options', value: 'nosniff' },
-                    { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-                    { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+                    {
+                        key: 'Referrer-Policy',
+                        value: 'strict-origin-when-cross-origin',
+                    },
+                    {
+                        key: 'Permissions-Policy',
+                        value: 'camera=(), microphone=(), geolocation=()',
+                    },
                     {
                         key: 'Strict-Transport-Security',
                         value: 'max-age=63072000; includeSubDomains; preload',

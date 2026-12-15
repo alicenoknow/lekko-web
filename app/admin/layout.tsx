@@ -9,7 +9,7 @@ import { txt } from '@/nls/texts';
 
 export const metadata: Metadata = {
     title: 'Panel administratora | Lekkoatletawka',
-    robots: { index: false },
+    robots: { index: false, follow: false },
 };
 
 export default function AdminLayout({

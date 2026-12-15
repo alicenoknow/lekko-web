@@ -18,7 +18,9 @@ import {
 import { getErrorMessage } from '../common';
 import { txt } from '@/nls/texts';
 
-beforeAll(() => vi.useFakeTimers({ shouldAdvanceTime: true, advanceTimeDelta: 100 }));
+beforeAll(() =>
+    vi.useFakeTimers({ shouldAdvanceTime: true, advanceTimeDelta: 100 })
+);
 afterAll(() => vi.useRealTimers());
 
 const token = 'token';
@@ -31,11 +33,15 @@ describe('mock news API', () => {
                 excerpt: 'Zajawka',
                 content: 'Treść',
                 image_url: null,
+                author_name: 'Redakcja',
+                calendar_event_id: null,
             },
             token
         );
         expect(post.status).toBe('draft');
         expect(post.slug).toBe('nowy-wpis');
+        expect(post.author_name).toBe('Redakcja');
+        expect(post.updated_at).toEqual(expect.any(String));
 
         const before = await fetchNews(1);
         expect(before.data.some((n) => n.id === post.id)).toBe(false);
@@ -63,7 +69,14 @@ describe('mock news API', () => {
 
     it('maps backend validation errors via handleError', async () => {
         const error = await createNews(
-            { title: '', excerpt: '', content: '', image_url: null },
+            {
+                title: '',
+                excerpt: '',
+                content: '',
+                image_url: null,
+                author_name: '',
+                calendar_event_id: null,
+            },
             token
         ).catch((e) => e);
         expect(error).toBe(txt.errors.requiredFields);
@@ -82,11 +95,16 @@ describe('mock calendar API', () => {
             end_date: null,
             location: 'Warszawa',
             country: 'POL',
-            category: 'meeting' as const,
+            category: 'race_walk' as const,
             details_url: null,
             results_url: null,
+            environment: 'outdoor' as const,
+            tier: 'Gold',
+            lekko_competition_slugs: ['mityng-testowy-2027'],
+            medal_note: null,
         };
         const created = await createCalendarEvent(input, token);
+        expect(created.slug).toBe('mityng-testowy-2027');
         expect((await fetchCalendarEvents()).data).toContainEqual(created);
 
         await updateCalendarEvent(
@@ -116,6 +134,10 @@ describe('mock calendar API', () => {
                     category: 'other',
                     details_url: null,
                     results_url: null,
+                    environment: null,
+                    tier: null,
+                    lekko_competition_slugs: [],
+                    medal_note: null,
                 },
                 token
             )
