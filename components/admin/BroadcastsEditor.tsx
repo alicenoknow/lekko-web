@@ -46,7 +46,9 @@ export default function BroadcastsEditor({
 }: {
     calendarEventId: number;
 }) {
-    const { data, isLoading, isError } = useBroadcasts();
+    const { data, isLoading, isError } = useBroadcasts({
+        calendar_event_id: calendarEventId,
+    });
     const broadcasts = useMemo(
         () =>
             (data?.data ?? [])

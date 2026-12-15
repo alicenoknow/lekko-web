@@ -11,6 +11,7 @@ import { ErrorMessage } from '@/components/error/ErrorMessage';
 import FormField from '@/components/forms/FormField';
 import { parseSlugList, validateCalendarInput } from '@/lib/calendar';
 import { COUNTRIES } from '@/lib/countries';
+import { tierLabel } from '@/components/calendar/tierStyles';
 import {
     CALENDAR_CATEGORIES,
     CALENDAR_ENVIRONMENTS,
@@ -19,7 +20,6 @@ import {
     CalendarEnvironment,
     CalendarEvent,
     CalendarEventInput,
-    CalendarTier,
 } from '@/types/calendar';
 import { txt } from '@/nls/texts';
 
@@ -53,6 +53,14 @@ export default function CalendarEventForm({
     });
     const [submitted, setSubmitted] = useState(false);
 
+    // The backend accepts any tier id; keep one without a label selectable.
+    const tierOptions = useMemo(() => {
+        const tiers: string[] = [...CALENDAR_TIERS];
+        if (initial?.tier && !tiers.includes(initial.tier))
+            tiers.push(initial.tier);
+        return tiers.map((value) => ({ value, label: tierLabel(value) }));
+    }, [initial?.tier]);
+
     const countryOptions = useMemo(
         () =>
             Object.entries(COUNTRIES)
@@ -71,7 +79,7 @@ export default function CalendarEventForm({
         details_url: form.details_url.trim() || null,
         results_url: form.results_url.trim() || null,
         environment: (form.environment || null) as CalendarEnvironment | null,
-        tier: (form.tier || null) as CalendarTier | null,
+        tier: form.tier || null,
         lekko_competition_slugs: parseSlugList(form.lekko_competition_slugs),
         medal_note: form.medal_note.trim() || null,
     };
@@ -160,10 +168,7 @@ export default function CalendarEventForm({
                         label={t.fieldTier}
                         value={form.tier}
                         onChange={pick('tier')}
-                        options={CALENDAR_TIERS.map((value) => ({
-                            value,
-                            label: txt.calendar.tiers[value],
-                        }))}
+                        options={tierOptions}
                         emptyLabel={t.noTier}
                     />
                     <SelectField

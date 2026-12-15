@@ -12,6 +12,7 @@ import { useAuthenticatedUser } from '@/hooks/useAuthenticatedUser';
 import { useMutationWithError } from '@/hooks/useMutationWithError';
 import {
     CalendarEvent,
+    CalendarEventDetails,
     CalendarEventInput,
     CalendarParams,
 } from '@/types/calendar';
@@ -25,6 +26,7 @@ export function useCalendarEvents(params: CalendarParams = {}) {
     });
 }
 
+/** The event with its broadcasts. */
 export function useCalendarEvent(id: number) {
     return useQuery({
         queryKey: ['calendar', 'event', id],
@@ -53,7 +55,11 @@ export function useSaveCalendarEvent(onSaved?: (event: CalendarEvent) => void) {
         onSuccess: (event) => {
             // Use the response as is: the backend assigns the slug on create
             // and keeps it on updates.
-            queryClient.setQueryData(['calendar', 'event', event.id], event);
+            // The write endpoints answer without `broadcasts`.
+            queryClient.setQueryData<CalendarEventDetails>(
+                ['calendar', 'event', event.id],
+                (old) => old && { ...old, ...event }
+            );
             void invalidateCalendar();
             onSaved?.(event);
         },

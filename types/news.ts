@@ -50,6 +50,8 @@ export interface NewsPost {
     status: NewsStatus;
     /** Null for drafts that were never published. */
     published_at: string | null;
+    /** Sent by the backend; the mocks leave it out. */
+    created_at?: string;
     updated_at: string;
     author_name: string;
     /** Calendar event this post is about, if any. */

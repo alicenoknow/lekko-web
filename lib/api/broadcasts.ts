@@ -25,7 +25,10 @@ import { mockCalendarEvents } from './mocks/calendar';
 
 const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 
-/** Broadcasts starting within the bounds, ordered by `starts_at`. */
+/**
+ * Broadcasts starting within the bounds (Polish calendar dates), ordered by
+ * `starts_at`; not paginated. Times come back in UTC.
+ */
 export async function fetchBroadcasts(
     params: BroadcastsParams = {}
 ): Promise<BroadcastsData> {
@@ -38,14 +41,19 @@ export async function fetchBroadcasts(
 
 /** Compares Polish calendar dates; any time part on the bounds is ignored. */
 export function filterMockBroadcasts(
-    { from, to }: BroadcastsParams,
+    { from, to, calendar_event_id }: BroadcastsParams,
     today?: string
 ): BroadcastsData {
     const fromDate = from?.slice(0, 10);
     const toDate = to?.slice(0, 10);
     const data = currentMockBroadcasts(today).filter((b) => {
         const date = warsawDate(b.starts_at);
-        return (!fromDate || date >= fromDate) && (!toDate || date <= toDate);
+        return (
+            (!fromDate || date >= fromDate) &&
+            (!toDate || date <= toDate) &&
+            (calendar_event_id === undefined ||
+                b.calendar_event_id === calendar_event_id)
+        );
     });
     return { data };
 }

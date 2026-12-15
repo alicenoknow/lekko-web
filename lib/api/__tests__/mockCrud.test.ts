@@ -82,7 +82,7 @@ describe('mock news API', () => {
 
         await deleteNews(post.id, token);
         await expect(fetchAdminNewsById(token, post.id)).rejects.toBe(
-            txt.errors.badRequest
+            txt.errors.notFound
         );
     });
 
@@ -136,6 +136,25 @@ describe('mock calendar API', () => {
         expect((await fetchCalendarEventById(created.id)).category).toBe(
             'road'
         );
+
+        const bySlug = await fetchCalendarEventById(created.slug);
+        expect(bySlug.id).toBe(created.id);
+        expect(bySlug.broadcasts).toEqual([]);
+
+        // Any lowercase identifier is a valid tier, like on the backend.
+        const newTier = await updateCalendarEvent(
+            created.id,
+            { ...input, tier: 'world_athletics_label' },
+            token
+        );
+        expect(newTier.tier).toBe('world_athletics_label');
+        await expect(
+            updateCalendarEvent(
+                created.id,
+                { ...input, tier: 'Zła klasa' },
+                token
+            )
+        ).rejects.toBe(txt.errors.validation);
 
         await deleteCalendarEvent(created.id, token);
         expect(

@@ -1,7 +1,7 @@
 import {
     CALENDAR_CATEGORIES,
     CALENDAR_ENVIRONMENTS,
-    CALENDAR_TIERS,
+    TIER_PATTERN,
     CalendarEvent,
     CalendarEventInput,
 } from '@/types/calendar';
@@ -246,8 +246,15 @@ export function mockValidateCalendarEvent(
             'environment',
             ValidationErrorDetailsType.OneOf
         );
-    if (input.tier !== null && !CALENDAR_TIERS.includes(input.tier))
-        return mockValidationError('tier', ValidationErrorDetailsType.OneOf);
+    // Like the backend: any lowercase identifier, not only CALENDAR_TIERS.
+    if (
+        input.tier !== null &&
+        (input.tier.length > 50 || !TIER_PATTERN.test(input.tier))
+    )
+        return mockValidationError(
+            'tier',
+            ValidationErrorDetailsType.Validation
+        );
     return null;
 }
 

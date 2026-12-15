@@ -1,3 +1,5 @@
+import { Broadcast } from '@/types/broadcasts';
+
 export const CALENDAR_CATEGORIES = [
     'championship',
     'meeting',
@@ -13,7 +15,11 @@ export const CALENDAR_ENVIRONMENTS = ['indoor', 'outdoor'] as const;
 
 export type CalendarEnvironment = (typeof CALENDAR_ENVIRONMENTS)[number];
 
-/** Competition classes; ids are sent to the API, labels live in pl.json. */
+/**
+ * Competition classes with a label in pl.json. The backend accepts any
+ * lowercase identifier (`TIER_PATTERN`), so an event can carry a tier that is
+ * not listed here.
+ */
 export const CALENDAR_TIERS = [
     'championship',
     'diamond_league',
@@ -28,6 +34,9 @@ export function isCalendarTier(value: unknown): value is CalendarTier {
     return CALENDAR_TIERS.includes(value as CalendarTier);
 }
 
+/** Same rule as the backend's `slug_id` validator. */
+export const TIER_PATTERN = /^[a-z0-9]+(_[a-z0-9]+)*$/;
+
 export interface CalendarEvent {
     id: number;
     slug: string;
@@ -40,14 +49,30 @@ export interface CalendarEvent {
     details_url: string | null;
     results_url: string | null;
     environment: CalendarEnvironment | null;
-    tier: CalendarTier | null;
+    /** Usually a `CalendarTier`, but any lowercase identifier is valid. */
+    tier: string | null;
     /** Matching competitions in lekko.space. */
     lekko_competition_slugs: string[];
     medal_note: string | null;
+    /** Legacy text from the first calendar version; not shown. */
+    description?: string | null;
+    created_at?: string;
+    updated_at?: string;
 }
 
-/** `slug` is assigned by the backend. */
-export type CalendarEventInput = Omit<CalendarEvent, 'id' | 'slug'>;
+/** `GET /calendar/{id or slug}`: the event with its broadcasts. */
+export interface CalendarEventDetails extends CalendarEvent {
+    broadcasts: Broadcast[];
+}
+
+/**
+ * Body of the calendar write endpoints. The backend assigns the slug once, on
+ * create; `description` is left out so the backend keeps it.
+ */
+export type CalendarEventInput = Omit<
+    CalendarEvent,
+    'id' | 'slug' | 'description' | 'created_at' | 'updated_at'
+>;
 
 export interface CalendarData {
     data: readonly CalendarEvent[];

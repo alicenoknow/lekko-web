@@ -2,6 +2,7 @@ import axios from 'axios';
 import {
     CalendarData,
     CalendarEvent,
+    CalendarEventDetails,
     CalendarEventInput,
     CalendarParams,
 } from '@/types/calendar';
@@ -12,6 +13,7 @@ import {
     handleError,
 } from './common';
 import { mockDelay, mockNotFoundError, nextId, USE_MOCK_API } from './mocks';
+import { mockBroadcastStore } from './mocks/broadcasts';
 import {
     mockCalendarEvents,
     mockValidateCalendarEvent,
@@ -20,6 +22,7 @@ import {
 
 const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 
+/** Every event overlapping the bounds; the backend does not paginate it. */
 export async function fetchCalendarEvents(
     params: CalendarParams = {}
 ): Promise<CalendarData> {
@@ -30,13 +33,25 @@ export async function fetchCalendarEvents(
     );
 }
 
+/** One event with its broadcasts; `idOrSlug` is the numeric id or the slug. */
 export async function fetchCalendarEventById(
-    id: number
-): Promise<CalendarEvent> {
-    if (USE_MOCK_API) return mockDelay({ ...findMock(id) });
+    idOrSlug: number | string
+): Promise<CalendarEventDetails> {
+    if (USE_MOCK_API) {
+        const event =
+            typeof idOrSlug === 'number' || /^\d+$/.test(idOrSlug)
+                ? findMock(Number(idOrSlug))
+                : mockCalendarEvents.find((e) => e.slug === idOrSlug);
+        if (!event) throw handleError(mockNotFoundError());
+        const broadcasts = mockBroadcastStore()
+            .filter((b) => b.calendar_event_id === event.id)
+            .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
+            .map(({ event: _event, ...broadcast }) => broadcast);
+        return mockDelay({ ...event, broadcasts });
+    }
 
-    return apiRequest<CalendarEvent>(() =>
-        axios.get(`${API_URL}/api/v1/calendar/${id}`)
+    return apiRequest<CalendarEventDetails>(() =>
+        axios.get(`${API_URL}/api/v1/calendar/${encodeURIComponent(idOrSlug)}`)
     );
 }
 

@@ -1,5 +1,5 @@
 import { BadgeTone } from '@/components/ui/Badge';
-import { CalendarEvent, CalendarTier } from '@/types/calendar';
+import { CalendarEvent, CalendarTier, isCalendarTier } from '@/types/calendar';
 import { txt } from '@/nls/texts';
 
 /** Badge and grid-chip colour of each competition class. */
@@ -22,15 +22,23 @@ export const CHIP_CLASS: Record<BadgeTone | 'plain', string> = {
     plain: 'border border-line-2 bg-surface text-fg',
 };
 
+/** Label of a tier; tiers without one in pl.json show their id. */
+export function tierLabel(tier: string): string {
+    return isCalendarTier(tier)
+        ? txt.calendar.tiers[tier]
+        : tier.replace(/_/g, ' ');
+}
+
 export function eventTone(event: CalendarEvent): BadgeTone | 'plain' {
-    if (event.tier) return TIER_TONE[event.tier];
+    if (isCalendarTier(event.tier)) return TIER_TONE[event.tier];
+    if (event.tier) return 'chip';
     return event.category === 'championship' ? 'accent' : 'plain';
 }
 
 /** Class label of an event: its tier, else its category. */
 export function eventClassLabel(event: CalendarEvent): string {
     return event.tier
-        ? txt.calendar.tiers[event.tier]
+        ? tierLabel(event.tier)
         : txt.calendar.categories[event.category];
 }
 

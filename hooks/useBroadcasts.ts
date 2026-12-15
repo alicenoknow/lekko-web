@@ -14,17 +14,29 @@ import { txt } from '@/nls/texts';
 
 export function useBroadcasts(params: BroadcastsParams = {}) {
     return useQuery({
-        queryKey: ['broadcasts', params.from ?? null, params.to ?? null],
+        queryKey: [
+            'broadcasts',
+            params.from ?? null,
+            params.to ?? null,
+            params.calendar_event_id ?? null,
+        ],
         queryFn: () => fetchBroadcasts(params),
         staleTime: 60 * 1000,
     });
 }
 
+// Calendar event details carry their broadcasts too.
 const invalidateBroadcasts = () =>
-    queryClient.invalidateQueries({ queryKey: ['broadcasts'] });
+    Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['broadcasts'] }),
+        queryClient.invalidateQueries({ queryKey: ['calendar', 'event'] }),
+    ]);
 
 /** Creates a broadcast for `calendarEventId`, or updates the one with `id`. */
-export function useSaveBroadcast(calendarEventId: number, onSaved?: () => void) {
+export function useSaveBroadcast(
+    calendarEventId: number,
+    onSaved?: () => void
+) {
     const { token } = useAuthenticatedUser();
     return useMutationWithError({
         mutationFn: ({ id, input }: { id?: number; input: BroadcastInput }) =>
