@@ -17,6 +17,7 @@ import FormField from '@/components/forms/FormField';
 import ActionButton from '@/components/buttons/ActionButton';
 import { ErrorMessage } from '@/components/error/ErrorMessage';
 import { AuthFormLayout } from '@/components/auth/AuthFormLayout';
+import { REGISTRATION_OPEN } from '@/lib/features';
 
 function LoginPage() {
     const [email, setEmail] = useState('');
@@ -79,16 +80,22 @@ function LoginPage() {
                     />
                 }
                 footer={
-                    <>
-                        {txt.login.noAccountText}{' '}
-                        <Link
-                            href={ROUTES.register}
-                            replace
-                            className='inline-flex min-h-11 items-center px-1 font-bold'
-                        >
-                            {txt.login.registerLink}
-                        </Link>
-                    </>
+                    REGISTRATION_OPEN ? (
+                        <>
+                            {txt.login.noAccountText}{' '}
+                            <Link
+                                href={ROUTES.register}
+                                replace
+                                className='inline-flex min-h-11 items-center px-1 font-bold'
+                            >
+                                {txt.login.registerLink}
+                            </Link>
+                        </>
+                    ) : (
+                        <span className='text-muted'>
+                            {txt.login.registrationClosed}
+                        </span>
+                    )
                 }
             >
                 <FormField

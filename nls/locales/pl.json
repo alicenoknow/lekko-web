@@ -340,11 +340,13 @@
         "error": "Nie udało się zalogować.",
         "lead": "Konto jest potrzebne tylko do typera. Artykuły, kalendarz i rankingi są dostępne bez logowania.",
         "registerLink": "Zarejestruj się",
+        "registrationClosed": "Rejestracja nowych kont jest chwilowo niedostępna.",
         "emailPlaceholder": "adres@przyklad.pl",
         "passwordPlaceholder": "Twoje hasło"
     },
     "register": {
         "header": "Rejestracja",
+        "closed": "Rejestracja nowych kont jest chwilowo niedostępna. Wróć za jakiś czas.",
         "hasAccountText": "Masz już konto?",
         "passwordMismatch": "Podane hasła nie są takie same.",
         "success": "Zarejestrowano pomyślnie. Sprawdź skrzynkę pocztową, aby potwierdzić adres email.",

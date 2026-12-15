@@ -13,6 +13,8 @@ import ActionButton from '@/components/buttons/ActionButton';
 import { ErrorMessage } from '@/components/error/ErrorMessage';
 import { logger } from '@/lib/logger';
 import { AuthFormLayout } from '@/components/auth/AuthFormLayout';
+import Card from '@/components/ui/Card';
+import { REGISTRATION_OPEN } from '@/lib/features';
 
 // Must match the backend's `min=8` rule.
 const MIN_PASSWORD_LENGTH = 8;
@@ -226,4 +228,31 @@ function RegisterForm() {
     );
 }
 
-export default RegisterForm;
+function RegistrationClosed() {
+    return (
+        <Page width='medium' className='pt-12'>
+            <Card as='section' padding='lg' className='flex flex-col gap-4'>
+                <h1 className='text-[30px] leading-tight uppercase'>
+                    {txt.register.header}
+                </h1>
+                <p className='leading-relaxed text-muted-2'>
+                    {txt.register.closed}
+                </p>
+                <p className='text-[15px]'>
+                    {txt.register.hasAccountText}{' '}
+                    <Link
+                        href={ROUTES.login}
+                        replace
+                        className='inline-flex min-h-11 items-center px-1 font-bold'
+                    >
+                        {txt.register.loginLink}
+                    </Link>
+                </p>
+            </Card>
+        </Page>
+    );
+}
+
+export default function RegisterPage() {
+    return REGISTRATION_OPEN ? <RegisterForm /> : <RegistrationClosed />;
+}
