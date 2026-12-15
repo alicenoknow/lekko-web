@@ -15,6 +15,7 @@ import { mockDelay, mockNotFoundError, nextId, USE_MOCK_API } from './mocks';
 import {
     mockCalendarEvents,
     mockValidateCalendarEvent,
+    uniqueEventSlug,
 } from './mocks/calendar';
 
 const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
@@ -51,6 +52,7 @@ export async function createCalendarEvent(
         const event: CalendarEvent = {
             ...pickCalendarInput(input),
             id: nextId(mockCalendarEvents),
+            slug: uniqueEventSlug(input.name, input.start_date),
         };
         mockCalendarEvents.push(event);
         return mockDelay({ ...event });
@@ -69,7 +71,9 @@ export async function updateCalendarEvent(
     if (USE_MOCK_API) {
         const error = mockValidateCalendarEvent(input);
         if (error) throw handleError(error);
-        const event = Object.assign(findMock(id), pickCalendarInput(input));
+        const event = Object.assign(findMock(id), pickCalendarInput(input), {
+            slug: uniqueEventSlug(input.name, input.start_date, id),
+        });
         return mockDelay({ ...event });
     }
 
@@ -112,6 +116,10 @@ function pickCalendarInput(input: CalendarEventInput): CalendarEventInput {
         category,
         details_url,
         results_url,
+        environment,
+        tier,
+        lekko_competition_slugs,
+        medal_note,
     } = input;
     return {
         name,
@@ -122,6 +130,10 @@ function pickCalendarInput(input: CalendarEventInput): CalendarEventInput {
         category,
         details_url,
         results_url,
+        environment,
+        tier,
+        lekko_competition_slugs: [...lekko_competition_slugs],
+        medal_note,
     };
 }
 

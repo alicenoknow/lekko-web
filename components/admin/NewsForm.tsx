@@ -1,10 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import FormField from '@/components/forms/FormField';
+import DropdownField from '@/components/forms/DropdownField';
 import ActionButton from '@/components/buttons/ActionButton';
 import { ErrorMessage } from '@/components/error/ErrorMessage';
 import NewsBody from '@/components/news/NewsBody';
+import { useCalendarEvents } from '@/hooks/useCalendar';
+import { formatDateRange } from '@/lib/dateUtils';
 import { makeExcerpt, validateNewsInput } from '@/lib/news';
 import { NewsInput, NewsPost } from '@/types/news';
 import { txt } from '@/nls/texts';
@@ -29,7 +32,22 @@ export default function NewsForm({ initial, isSaving, onSubmit }: Props) {
         excerpt: initial?.excerpt ?? '',
         content: initial?.content ?? '',
         image_url: initial?.image_url ?? '',
+        author_name: initial?.author_name ?? '',
     });
+    const [calendarEventId, setCalendarEventId] = useState<number | null>(
+        initial?.calendar_event_id ?? null
+    );
+    const { data: calendar } = useCalendarEvents();
+    const eventOptions = useMemo(
+        () =>
+            [...(calendar?.data ?? [])]
+                .sort((a, b) => b.start_date.localeCompare(a.start_date))
+                .map((event) => ({
+                    value: String(event.id),
+                    label: `${event.name} (${formatDateRange(event.start_date, event.end_date)})`,
+                })),
+        [calendar]
+    );
     const [submitted, setSubmitted] = useState(false);
     const [showPreview, setShowPreview] = useState(false);
 
@@ -38,6 +56,8 @@ export default function NewsForm({ initial, isSaving, onSubmit }: Props) {
         content: form.content.trim(),
         excerpt: form.excerpt.trim() || makeExcerpt(form.content),
         image_url: form.image_url.trim() || null,
+        author_name: form.author_name.trim() || txt.admin.news.defaultAuthor,
+        calendar_event_id: calendarEventId,
     };
     const error = validateNewsInput(input);
 
@@ -95,6 +115,31 @@ export default function NewsForm({ initial, isSaving, onSubmit }: Props) {
                 placeholder='https://'
             />
             <FieldHint>{txt.admin.news.imageHint}</FieldHint>
+            <FormField
+                id='news-author'
+                label={txt.admin.news.fieldAuthor}
+                value={form.author_name}
+                onChange={set('author_name')}
+            />
+            <FieldHint>{txt.admin.news.authorHint}</FieldHint>
+            <div className='mb-4 flex flex-col gap-2 md:flex-row md:items-center md:gap-8'>
+                <span className='shrink-0 text-sm font-bold text-primary-dark uppercase md:w-32 md:text-lg'>
+                    {txt.admin.news.fieldCalendarEvent}
+                </span>
+                <DropdownField
+                    options={eventOptions}
+                    selected={
+                        calendarEventId === null
+                            ? null
+                            : String(calendarEventId)
+                    }
+                    placeholder={txt.admin.news.noCalendarEvent}
+                    onSelect={(value: string | null) =>
+                        setCalendarEventId(value ? Number(value) : null)
+                    }
+                />
+            </div>
+            <FieldHint>{txt.admin.news.calendarEventHint}</FieldHint>
 
             <button
                 type='button'

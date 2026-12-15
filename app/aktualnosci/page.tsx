@@ -22,8 +22,7 @@ function NewsContent() {
     const { data, isLoading, isError, isFetching, refetch } = useNews(page);
 
     const changePage = useCallback(
-        (newPage: number) =>
-            router.push(newsListPath(newPage)),
+        (newPage: number) => router.push(newsListPath(newPage)),
         [router]
     );
 

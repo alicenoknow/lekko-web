@@ -6,5 +6,6 @@ export const CATEGORY_STYLES: Record<CalendarCategory, string> = {
     meeting: 'bg-accent-light text-primary-dark',
     road: 'bg-light-yellow text-primary-dark',
     cross_country: 'bg-light-green text-primary-dark',
+    race_walk: 'bg-light-red text-primary-dark',
     other: 'bg-light-gray text-primary-dark',
 };

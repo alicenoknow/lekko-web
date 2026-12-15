@@ -101,6 +101,7 @@ export async function createNews(
             slug: uniqueSlug(input.title),
             status: 'draft',
             published_at: null,
+            updated_at: new Date().toISOString(),
         };
         mockNews.unshift(post);
         return mockDelay({ ...post });
@@ -122,6 +123,7 @@ export async function updateNews(
         const post = findMock(id);
         Object.assign(post, pickNewsInput(input), {
             slug: uniqueSlug(input.title, id),
+            updated_at: new Date().toISOString(),
         });
         return mockDelay({ ...post });
     }
@@ -139,6 +141,7 @@ export async function setNewsStatus(
     if (USE_MOCK_API) {
         const post = findMock(id);
         post.status = status;
+        post.updated_at = new Date().toISOString();
         if (status === 'published' && !post.published_at)
             post.published_at = new Date().toISOString();
         return mockDelay({ ...post });
@@ -179,8 +182,23 @@ export function paginateMockNews(page: number): NewsData {
     );
 }
 
-function pickNewsInput({ title, excerpt, content, image_url }: NewsInput) {
-    return { title, excerpt, content, image_url };
+function pickNewsInput(input: NewsInput): NewsInput {
+    const {
+        title,
+        excerpt,
+        content,
+        image_url,
+        author_name,
+        calendar_event_id,
+    } = input;
+    return {
+        title,
+        excerpt,
+        content,
+        image_url,
+        author_name,
+        calendar_event_id,
+    };
 }
 
 function findMock(id: number): NewsPost {

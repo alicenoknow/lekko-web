@@ -12,6 +12,10 @@ export interface NewsPost {
     status: NewsStatus;
     /** Null for drafts that were never published. */
     published_at: string | null;
+    updated_at: string;
+    author_name: string;
+    /** Calendar event this post is about, if any. */
+    calendar_event_id: number | null;
 }
 
 export type NewsListItem = Omit<NewsPost, 'content'>;
@@ -26,4 +30,6 @@ export interface NewsInput {
     excerpt: string;
     content: string;
     image_url: string | null;
+    author_name: string;
+    calendar_event_id: number | null;
 }

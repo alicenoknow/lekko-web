@@ -27,6 +27,7 @@
             "meeting": "Mityng",
             "road": "Bieg uliczny",
             "cross_country": "Przełaje",
+            "race_walk": "Chód sportowy",
             "other": "Inne"
         },
         "emptyMonth": "Brak zawodów w tym miesiącu",
@@ -44,7 +45,11 @@
             "Piątek",
             "Sobota",
             "Niedziela"
-        ]
+        ],
+        "environments": {
+            "indoor": "Hala",
+            "outdoor": "Stadion"
+        }
     },
     "admin": {
         "title": "Panel administratora",
@@ -83,7 +88,13 @@
             "invalidTitle": "Tytuł musi zawierać litery lub cyfry.",
             "saveError": "Nie udało się zapisać wpisu.",
             "statusError": "Nie udało się zmienić statusu wpisu.",
-            "deleteError": "Nie udało się usunąć wpisu."
+            "deleteError": "Nie udało się usunąć wpisu.",
+            "fieldAuthor": "Autor",
+            "authorHint": "Pozostaw puste, aby podpisać wpis jako „Redakcja”.",
+            "defaultAuthor": "Redakcja",
+            "fieldCalendarEvent": "Zawody",
+            "calendarEventHint": "Opcjonalnie: zawody z kalendarza, których dotyczy wpis.",
+            "noCalendarEvent": "Brak"
         },
         "calendar": {
             "title": "Kalendarz",
@@ -106,7 +117,14 @@
             "requiredFields": "Nazwa, data początku i miejsce są wymagane.",
             "invalidDates": "Data końca nie może być wcześniejsza niż data początku.",
             "saveError": "Nie udało się zapisać zawodów.",
-            "deleteError": "Nie udało się usunąć zawodów."
+            "deleteError": "Nie udało się usunąć zawodów.",
+            "fieldEnvironment": "Obiekt",
+            "noEnvironment": "Nie dotyczy",
+            "fieldTier": "Ranga",
+            "fieldCompetitionSlugs": "Lekko",
+            "competitionSlugsHint": "Slugi zawodów w lekko.space, oddzielone przecinkami.",
+            "fieldMedalNote": "Medale",
+            "medalNoteHint": "Krótka notka o medalach, np. dorobek reprezentacji."
         }
     },
     "nav": {

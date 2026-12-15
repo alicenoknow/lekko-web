@@ -6,10 +6,12 @@ import DropdownField from '@/components/forms/DropdownField';
 import CountryDropdown from '@/components/forms/CountryDropdown';
 import ActionButton from '@/components/buttons/ActionButton';
 import { ErrorMessage } from '@/components/error/ErrorMessage';
-import { validateCalendarInput } from '@/lib/calendar';
+import { parseSlugList, validateCalendarInput } from '@/lib/calendar';
 import {
     CALENDAR_CATEGORIES,
+    CALENDAR_ENVIRONMENTS,
     CalendarCategory,
+    CalendarEnvironment,
     CalendarEvent,
     CalendarEventInput,
 } from '@/types/calendar';
@@ -36,7 +38,14 @@ export default function CalendarEventForm({
         location: initial?.location ?? '',
         details_url: initial?.details_url ?? '',
         results_url: initial?.results_url ?? '',
+        tier: initial?.tier ?? '',
+        lekko_competition_slugs:
+            initial?.lekko_competition_slugs.join(', ') ?? '',
+        medal_note: initial?.medal_note ?? '',
     });
+    const [environment, setEnvironment] = useState<CalendarEnvironment | null>(
+        initial?.environment ?? null
+    );
     const [country, setCountry] = useState<string | null>(
         initial?.country ?? null
     );
@@ -53,6 +62,14 @@ export default function CalendarEventForm({
             })),
         []
     );
+    const environmentOptions = useMemo(
+        () =>
+            CALENDAR_ENVIRONMENTS.map((value) => ({
+                value,
+                label: txt.calendar.environments[value],
+            })),
+        []
+    );
 
     const input: CalendarEventInput = {
         name: form.name.trim(),
@@ -63,6 +80,10 @@ export default function CalendarEventForm({
         category,
         details_url: form.details_url.trim() || null,
         results_url: form.results_url.trim() || null,
+        environment,
+        tier: form.tier.trim() || null,
+        lekko_competition_slugs: parseSlugList(form.lekko_competition_slugs),
+        medal_note: form.medal_note.trim() || null,
     };
     const error = validateCalendarInput(input);
 
@@ -148,6 +169,25 @@ export default function CalendarEventForm({
                     }
                 />
             </div>
+            <div className='mb-4 flex flex-col gap-2 md:flex-row md:items-center md:gap-8'>
+                <span className={labelClass}>
+                    {txt.admin.calendar.fieldEnvironment}
+                </span>
+                <DropdownField
+                    options={environmentOptions}
+                    selected={environment}
+                    placeholder={txt.admin.calendar.noEnvironment}
+                    onSelect={(value: string | null) =>
+                        setEnvironment(value as CalendarEnvironment | null)
+                    }
+                />
+            </div>
+            <FormField
+                id='calendar-tier'
+                label={txt.admin.calendar.fieldTier}
+                value={form.tier}
+                onChange={set('tier')}
+            />
             <FormField
                 id='calendar-details-url'
                 label={txt.admin.calendar.fieldDetailsUrl}
@@ -163,6 +203,20 @@ export default function CalendarEventForm({
                 value={form.results_url}
                 onChange={set('results_url')}
                 placeholder='https://'
+            />
+            <FormField
+                id='calendar-lekko-slugs'
+                label={txt.admin.calendar.fieldCompetitionSlugs}
+                value={form.lekko_competition_slugs}
+                onChange={set('lekko_competition_slugs')}
+                placeholder={txt.admin.calendar.competitionSlugsHint}
+            />
+            <FormField
+                id='calendar-medal-note'
+                label={txt.admin.calendar.fieldMedalNote}
+                value={form.medal_note}
+                onChange={set('medal_note')}
+                placeholder={txt.admin.calendar.medalNoteHint}
             />
             {submitted && error && <ErrorMessage errorMessage={error} />}
             <ActionButton
