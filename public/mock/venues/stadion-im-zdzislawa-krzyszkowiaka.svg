@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Grafika zastępcza">
+    <rect width="800" height="450" fill="#223239"/>
+    <g fill="none" stroke="#93fc8d" stroke-width="6">
+        <rect x="170" y="105" width="460" height="240" rx="120"/>
+        <rect x="200" y="135" width="400" height="180" rx="90"/>
+        <rect x="230" y="165" width="340" height="120" rx="60"/>
+    </g>
+    <text x="400" y="410" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#93fc8d">grafika zastępcza</text>
+</svg>
