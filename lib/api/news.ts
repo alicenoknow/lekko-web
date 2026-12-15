@@ -19,6 +19,7 @@ import { mockDelay, mockNotFoundError, nextId, USE_MOCK_API } from './mocks';
 import { mockNews, mockValidateNews, uniqueSlug } from './mocks/news';
 
 const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
+// Sent as `per_page`: the backend defaults to 20 (max 100).
 export const NEWS_PAGE_SIZE = 7;
 export const ADMIN_NEWS_PAGE_SIZE = 10;
 
@@ -40,7 +41,11 @@ export async function fetchNews(
 
     return apiRequest<NewsData>(() =>
         axios.get(`${API_URL}/api/v1/news`, {
-            params: { page_no: page, ...(category && { category }) },
+            params: {
+                page_no: page,
+                per_page: NEWS_PAGE_SIZE,
+                ...(category && { category }),
+            },
         })
     );
 }
@@ -69,7 +74,7 @@ export async function fetchNewsBySlug(slug: string): Promise<NewsPost> {
     );
 }
 
-// --- Admin (assumed endpoints; backend doesn't have them yet) ---
+// --- Editor (roles editor or admin) ---
 
 /** All posts, drafts included, newest first. */
 export async function fetchAdminNews(
@@ -81,7 +86,7 @@ export async function fetchAdminNews(
     return apiRequest<NewsData>(() =>
         axios.get(`${API_URL}/api/v1/admin/news`, {
             ...getAuthConfig(token),
-            params: { page_no: page },
+            params: { page_no: page, per_page: ADMIN_NEWS_PAGE_SIZE },
         })
     );
 }
