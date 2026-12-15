@@ -128,7 +128,9 @@ pnpm run test:run       # Run Vitest tests once
 - **`NEXT_PUBLIC_SERVER_URL`** - Backend API base URL (public, used in browser)
 - **`SITE_URL`** - Public origin of the site (server-side, default `http://localhost:3000`). Used for canonical URLs, Open Graph, the sitemap and `robots.txt`. Set it at build time and at runtime
 - **`SITE_NOINDEX`** - When `true`, every response gets `X-Robots-Tag: noindex, nofollow` (runtime, set in `proxy.ts`)
-- **`NEXT_PUBLIC_USE_MOCK_API`** - News/calendar use in-memory mocks unless this is `false`
+- **`NEXT_PUBLIC_USE_MOCK_API`** - News, calendar, broadcasts and venues use in-memory mocks unless this is `false` (build-time: it is inlined into the client bundle)
+- **Roles**: `admin` passes every backend check; `editor` manages content (`/admin`), `organizer` the typer. Gates live in `lib/admin.ts` / `components/auth/RoleOnly.tsx`
+- **Registration** is switched off by `REGISTRATION_OPEN` in `lib/features.ts` (the backend cannot send verification emails yet)
 - Production build uses standalone output (`next.config.mjs: output: 'standalone'`)
 
 ## Deployment
