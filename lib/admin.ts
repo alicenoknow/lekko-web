@@ -1,9 +1,9 @@
-import { User } from '@/types/user';
+import { User, UserRole } from '@/types/user';
 
 // Roles are not hierarchical on the backend: a route passes for its own role
 // or for `admin`. Show only what the user's roles can use.
 
-export type Role = 'admin' | 'user' | 'organizer' | 'editor';
+export type Role = UserRole;
 
 /** News, calendar, broadcasts and venues (`/admin`). */
 export const CONTENT_ROLES: readonly Role[] = ['admin', 'editor'];

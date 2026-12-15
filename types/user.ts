@@ -1,3 +1,5 @@
+import { PaginationInfo } from '@/types/pagination';
+
 export interface User {
     sub: number;
     roles: string[];
@@ -17,22 +19,28 @@ export interface UserApiResponse {
 
 export interface PaginatedUserResponse {
     data: UserApiResponse[];
-    total_count: number;
-    page: number;
-    limit: number;
+    pagination_info: PaginationInfo;
 }
+
+export type UserRole = 'admin' | 'user' | 'organizer' | 'editor';
 
 export type CreateUserPayload = {
     email: string;
     username: string;
+    /** At least 8 characters. */
     password: string;
-    roles?: { id?: number; name: string }[];
+    /** Defaults to `['user']`. */
+    roles?: UserRole[];
 };
 
+/** `PUT /users/{id}`: email and username are required. */
 export type UpdateUserPayload = {
-    email?: string;
-    username?: string;
+    email: string;
+    username: string;
+    /** Empty or left out keeps the current password. */
     password?: string;
+    /** Left out keeps the current roles; given, replaces them. */
+    roles?: UserRole[];
 };
 
 export interface UserRankingResponse {

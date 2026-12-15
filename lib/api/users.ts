@@ -16,6 +16,8 @@ import { NormalizedUserRanking } from '@/types/ranking';
 
 const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 
+// User management (`/users`, `/users/{id}`) is admin-only on the backend.
+
 export async function fetchUsers(
     token: string,
     page = 1
