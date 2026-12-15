@@ -57,6 +57,15 @@ export function NavBarMenu() {
                         title={txt.calendar.title}
                         link={ROUTES.calendar}
                     />
+                    <NavButton
+                        title={txt.broadcasts.title}
+                        link={ROUTES.broadcasts}
+                    />
+                    <NavButton
+                        title={txt.worldRankings.title}
+                        link={ROUTES.rankings}
+                    />
+                    <NavButton title={txt.venues.title} link={ROUTES.venues} />
                     <NavButton title={txt.typer} link='/typer' />
                     <NavButton
                         title={txt.nav.stats}

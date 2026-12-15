@@ -1,3 +1,4 @@
+import { venuePath } from '@/lib/routes';
 import Link from 'next/link';
 import { VenueListItem } from '@/types/venues';
 
@@ -5,7 +6,7 @@ export default function VenueCard({ venue }: { venue: VenueListItem }) {
     return (
         <li>
             <Link
-                href={`/stadiony/${venue.slug}`}
+                href={venuePath(venue.slug)}
                 className='group flex h-full flex-col overflow-hidden rounded-xl border border-light-gray bg-white text-left shadow-sm transition-shadow duration-300 hover:shadow-md'
             >
                 {venue.photo_url ? (

@@ -12,6 +12,7 @@ import {
     EmptyResponse,
     getAuthConfig,
     handleError,
+    isNotFoundResponse,
 } from './common';
 import { mockDelay, mockNotFoundError, nextId, USE_MOCK_API } from './mocks';
 import { mockNews, mockValidateNews, uniqueSlug } from './mocks/news';
@@ -49,15 +50,16 @@ export async function fetchNewsBySlug(slug: string): Promise<NewsPost> {
         return mockDelay({ ...post });
     }
 
-    try {
-        return await apiRequest<NewsPost>(() =>
-            axios.get(`${API_URL}/api/v1/news/${encodeURIComponent(slug)}`)
-        );
-    } catch (error) {
-        if (axios.isAxiosError(error) && error.response?.status === 404)
-            throw new NewsNotFoundError(slug);
-        throw error;
-    }
+    // Checked before `apiRequest` turns the error body into a message.
+    return apiRequest<NewsPost>(() =>
+        axios
+            .get(`${API_URL}/api/v1/news/${encodeURIComponent(slug)}`)
+            .catch((error: unknown) => {
+                if (isNotFoundResponse(error))
+                    throw new NewsNotFoundError(slug);
+                throw error;
+            })
+    );
 }
 
 // --- Admin (assumed endpoints; backend doesn't have them yet) ---

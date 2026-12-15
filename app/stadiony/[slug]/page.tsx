@@ -7,7 +7,7 @@ import VenueCityStats from '@/components/venues/VenueCityStats';
 import { EmptyState } from '@/components/EmptyState';
 import { fetchVenueBySlug, VenueNotFoundError } from '@/lib/api/venues';
 import { fetchVenueCityStats } from '@/lib/lekko/client';
-import { absoluteUrl, pageTitle } from '@/lib/site';
+import { absoluteUrl, pageTitle } from '@/lib/seo';
 import { txt } from '@/nls/texts';
 
 const t = txt.venues;

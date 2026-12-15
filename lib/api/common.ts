@@ -120,6 +120,12 @@ export function handleValidationApiError(error: ValidationApiError): string {
     return txt.errors.validation;
 }
 
+/** True for a 404 from the backend, with or without the client interceptor. */
+export function isNotFoundResponse(error: unknown): boolean {
+    if (error instanceof ApiRequestError) return error.status === 404;
+    return axios.isAxiosError(error) && error.response?.status === 404;
+}
+
 export function isApiError(error: unknown): error is ApiErrorType {
     return typeof error === 'object' && error !== null && 'error_type' in error;
 }

@@ -4,7 +4,7 @@ import RankingsNav from '@/components/rankings/RankingsNav';
 import ToplistTable from '@/components/rankings/ToplistTable';
 import { EmptyState } from '@/components/EmptyState';
 import { fetchWorldToplist, fetchWorldToplistEvents } from '@/lib/lekko/client';
-import { absoluteUrl, pageTitle } from '@/lib/site';
+import { absoluteUrl, pageTitle } from '@/lib/seo';
 import {
     parseRankingsState,
     rankingsHref,

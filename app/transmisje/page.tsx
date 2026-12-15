@@ -9,7 +9,7 @@ import {
     groupBroadcastsByDay,
 } from '@/lib/broadcasts';
 import { todayIsoDate } from '@/lib/dateUtils';
-import { absoluteUrl, pageTitle } from '@/lib/site';
+import { absoluteUrl, pageTitle } from '@/lib/seo';
 import { txt } from '@/nls/texts';
 
 export const metadata: Metadata = {

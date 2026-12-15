@@ -3,7 +3,7 @@ import { connection } from 'next/server';
 import VenueCard from '@/components/venues/VenueCard';
 import { EmptyState } from '@/components/EmptyState';
 import { fetchVenues } from '@/lib/api/venues';
-import { absoluteUrl, pageTitle } from '@/lib/site';
+import { absoluteUrl, pageTitle } from '@/lib/seo';
 import { txt } from '@/nls/texts';
 
 export const metadata: Metadata = {

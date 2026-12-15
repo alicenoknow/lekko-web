@@ -42,6 +42,10 @@ describe('sitemap', () => {
                 'https://example.pl/',
                 'https://example.pl/aktualnosci',
                 'https://example.pl/kalendarz',
+                'https://example.pl/transmisje',
+                'https://example.pl/rankingi',
+                'https://example.pl/stadiony',
+                'https://example.pl/stadiony/stadion-slaski',
                 'https://example.pl/terms-of-service',
                 'https://example.pl/privacy-policy',
             ])

@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { Venue, VenuesData } from '@/types/venues';
-import { apiRequest } from './common';
+import { apiRequest, isNotFoundResponse } from './common';
 import { mockDelay, USE_MOCK_API } from './mocks';
 import { mockVenues } from './mocks/venues';
 
@@ -39,7 +39,7 @@ export async function fetchVenueBySlug(slug: string): Promise<Venue> {
         axios
             .get(`${API_URL}/api/v1/venues/${encodeURIComponent(slug)}`)
             .catch((error: unknown) => {
-                if (axios.isAxiosError(error) && error.response?.status === 404)
+                if (isNotFoundResponse(error))
                     throw new VenueNotFoundError(slug);
                 throw error;
             })
