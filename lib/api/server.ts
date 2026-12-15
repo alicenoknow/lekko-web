@@ -5,6 +5,7 @@ import {
     fetchCalendarEvents,
 } from '@/lib/api/calendar';
 import { fetchNews, fetchNewsBySlug } from '@/lib/api/news';
+import { fetchSitemap } from '@/lib/api/sitemap';
 import { NewsCategory, NewsListItem } from '@/types/news';
 
 // Cached readers for server components. Admin pages keep calling the API
@@ -12,7 +13,6 @@ import { NewsCategory, NewsListItem } from '@/types/news';
 
 /** How long server-rendered public content may be served from cache. */
 const REVALIDATE_SECONDS = 300;
-const MAX_NEWS_PAGES = 200;
 
 export const getNews = unstable_cache(
     (page: number, category?: NewsCategory) => fetchNews(page, category),
@@ -53,16 +53,12 @@ export function soft<T>(promise: Promise<T>): Promise<T | null> {
     });
 }
 
-/** Every published post, walking the paginated list. */
-export async function getAllPublishedNews(): Promise<NewsListItem[]> {
-    const posts: NewsListItem[] = [];
-    for (let page = 1; page <= MAX_NEWS_PAGES; page++) {
-        const { data, pagination_info } = await getNews(page);
-        posts.push(...data);
-        if (pagination_info.next_page === null || data.length === 0) break;
-    }
-    return posts;
-}
+/** Slugs of every public detail page, in one request. */
+export const getSitemap = unstable_cache(
+    () => fetchSitemap(),
+    ['public-sitemap'],
+    { revalidate: REVALIDATE_SECONDS, tags: ['news', 'calendar', 'venues'] }
+);
 
 /**
  * Newest posts of several sections, merged. Reads the first page of each

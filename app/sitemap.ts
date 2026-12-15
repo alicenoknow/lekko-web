@@ -1,30 +1,23 @@
 import type { MetadataRoute } from 'next';
-import { getAllPublishedNews } from '@/lib/api/server';
-import { fetchVenues } from '@/lib/api/venues';
+import { getSitemap } from '@/lib/api/server';
+import { SitemapData } from '@/lib/api/sitemap';
 import { newsPostPath, ROUTES, venuePath } from '@/lib/routes';
 import { absoluteUrl } from '@/lib/seo';
-import { NewsListItem } from '@/types/news';
-import { VenueListItem } from '@/types/venues';
 
 // Built per request so it reads the runtime SITE_URL and never bakes in a
-// build-time API failure; the article list itself is cached for a few minutes.
+// build-time API failure; the slug list itself is cached for a few minutes.
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    let posts: NewsListItem[] = [];
+    // `calendar` is not used: calendar events have no page of their own yet.
+    let pages: SitemapData = { news: [], calendar: [], venues: [] };
     try {
-        posts = await getAllPublishedNews();
+        pages = await getSitemap();
     } catch (error) {
         // Still serve the static pages when the API is down.
-        console.error('sitemap: could not load news', error);
+        console.error('sitemap: could not load the slug list', error);
     }
-
-    let venues: readonly VenueListItem[] = [];
-    try {
-        venues = (await fetchVenues()).data;
-    } catch (error) {
-        console.error('sitemap: could not load venues', error);
-    }
+    const { news: posts, venues } = pages;
 
     return [
         {
@@ -74,6 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         },
         ...venues.map((venue) => ({
             url: absoluteUrl(venuePath(venue.slug)),
+            lastModified: venue.updated_at,
             changeFrequency: 'monthly' as const,
             priority: 0.5,
         })),

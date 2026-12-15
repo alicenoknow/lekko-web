@@ -7,7 +7,7 @@ vi.mock('next/cache', () => ({
 
 import robots from '../robots';
 import sitemap from '../sitemap';
-import * as newsApi from '@/lib/api/news';
+import * as sitemapApi from '@/lib/api/sitemap';
 import { mockNews } from '@/lib/api/mocks/news';
 
 beforeEach(() => {
@@ -58,8 +58,7 @@ describe('sitemap', () => {
     it('lists every published article with lastmod from updated_at', async () => {
         const entries = await sitemap();
         const published = mockNews.filter((n) => n.status === 'published');
-        // More than one API page, so pagination is exercised.
-        expect(published.length).toBeGreaterThan(newsApi.NEWS_PAGE_SIZE);
+        expect(published.length).toBeGreaterThan(0);
 
         for (const post of published) {
             expect(entries).toContainEqual(
@@ -76,11 +75,14 @@ describe('sitemap', () => {
     });
 
     it('still serves the static pages when the news API fails', async () => {
-        vi.spyOn(newsApi, 'fetchNews').mockRejectedValue(new Error('down'));
+        vi.spyOn(sitemapApi, 'fetchSitemap').mockRejectedValue(
+            new Error('down')
+        );
         vi.spyOn(console, 'error').mockImplementation(() => {});
 
         const urls = (await sitemap()).map((entry) => entry.url);
         expect(urls).toContain('https://example.pl/aktualnosci');
         expect(urls.some((url) => url.includes('/aktualnosci/'))).toBe(false);
+        expect(urls.some((url) => url.includes('/stadiony/'))).toBe(false);
     });
 });
