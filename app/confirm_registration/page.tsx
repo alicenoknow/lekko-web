@@ -8,6 +8,8 @@ import { getErrorMessage } from '@/lib/api/common';
 import { useUserStore } from '@/store/user';
 import { txt } from '@/nls/texts';
 import Spinner from '@/components/Spinner';
+import Card from '@/components/ui/Card';
+import { Page } from '@/components/ui/Page';
 import ActionButton from '@/components/buttons/ActionButton';
 
 function ErrorBlock({
@@ -19,15 +21,13 @@ function ErrorBlock({
 }) {
     return (
         <>
-            <p className='mb-12 text-lg font-semibold text-red-600 uppercase'>
+            <p role='alert' className='mb-4 font-bold text-err-2'>
                 {message}
             </p>
-            <div className='mx-auto w-full max-w-xl'>
-                <ActionButton
-                    label={txt.confirmRegistration.goHome}
-                    onClick={onGoHome}
-                />
-            </div>
+            <ActionButton
+                label={txt.confirmRegistration.goHome}
+                onClick={onGoHome}
+            />
         </>
     );
 }
@@ -70,38 +70,36 @@ function ConfirmRegistrationContent() {
     const goHome = () => router.replace('/');
 
     return (
-        <div className='common-page-wrapper'>
-            <div className='common-page-content'>
-                <div className='common-page-stack'>
-                    <h1 className='common-page-title'>
-                        {txt.confirmRegistration.header}
-                    </h1>
-                    <div aria-live='polite'>
-                        {isPending && <Spinner />}
-                        {!token && (
-                            <ErrorBlock
-                                message={txt.confirmRegistration.missingToken}
-                                onGoHome={goHome}
-                            />
-                        )}
-                        {isError && (
-                            <ErrorBlock
-                                message={getErrorMessage(
-                                    error,
-                                    txt.confirmRegistration.error
-                                )}
-                                onGoHome={goHome}
-                            />
-                        )}
-                        {isSuccess && (
-                            <p className='text-dark-green text-lg font-semibold uppercase'>
-                                {txt.confirmRegistration.success}
-                            </p>
-                        )}
-                    </div>
+        <Page width='form' className='pt-12'>
+            <Card padding='lg' className='flex flex-col gap-4'>
+                <h1 className='text-[30px] leading-tight uppercase'>
+                    {txt.confirmRegistration.header}
+                </h1>
+                <div aria-live='polite'>
+                    {isPending && <Spinner />}
+                    {!token && (
+                        <ErrorBlock
+                            message={txt.confirmRegistration.missingToken}
+                            onGoHome={goHome}
+                        />
+                    )}
+                    {isError && (
+                        <ErrorBlock
+                            message={getErrorMessage(
+                                error,
+                                txt.confirmRegistration.error
+                            )}
+                            onGoHome={goHome}
+                        />
+                    )}
+                    {isSuccess && (
+                        <p className='font-bold text-ok-text'>
+                            {txt.confirmRegistration.success}
+                        </p>
+                    )}
                 </div>
-            </div>
-        </div>
+            </Card>
+        </Page>
     );
 }
 
@@ -109,11 +107,9 @@ function ConfirmRegistrationPage() {
     return (
         <Suspense
             fallback={
-                <div className='common-page-wrapper'>
-                    <div className='common-page-content'>
-                        <Spinner />
-                    </div>
-                </div>
+                <Page width='form' className='items-center pt-12'>
+                    <Spinner />
+                </Page>
             }
         >
             <ConfirmRegistrationContent />

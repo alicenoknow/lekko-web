@@ -13,10 +13,12 @@ import { fetchRanking } from '@/lib/api/ranking';
 import { fetchCurrentUserRanking } from '@/lib/api/users';
 import { fetchEvents } from '@/lib/api/events';
 import { TyperEvent } from '@/types/events';
-import UserRank from '@/components/ranking/UserRank';
+import Avatar from '@/components/ranking/Avatar';
+import Badge from '@/components/ui/Badge';
+import { EmptyState } from '@/components/EmptyState';
+import { FIELD_LABEL_CLASS } from '@/components/forms/FormField';
 import UserStats from '@/components/ranking/UserStats';
 import Spinner from '@/components/Spinner';
-import { ErrorMessage } from '@/components/error/ErrorMessage';
 import { txt } from '@/nls/texts';
 import Pagination from '@/components/buttons/Pagination';
 import DropdownField from '@/components/forms/DropdownField';
@@ -143,28 +145,25 @@ function RankingContent() {
 
     if (isLoading) {
         return (
-            <div className='fixed inset-0 flex items-center justify-center'>
+            <div className='flex justify-center py-10'>
                 <Spinner />
             </div>
         );
     }
 
     if (isError || !ranking?.data) {
-        return <ErrorMessage errorMessage={txt.errors.rankingError} />;
+        return <EmptyState message={txt.errors.rankingError} />;
     }
 
     return (
         <>
-            <div className='mt-6 mb-4 flex flex-col gap-4'>
-                <div className='flex min-h-[72px] items-start justify-between gap-4'>
-                    <span className='text-left text-3xl font-bold'>
-                        {selectedEvent ? selectedEvent.name : txt.ranking.title}
-                    </span>
-                    <UserStats
-                        place={userRanking?.place}
-                        points={userRanking?.totalPoints}
-                    />
-                </div>
+            <UserStats
+                username={user.username}
+                place={userRanking?.place}
+                points={userRanking?.totalPoints}
+            />
+            <div className='flex flex-col gap-1.5 sm:max-w-[320px]'>
+                <span className={FIELD_LABEL_CLASS}>{txt.ranking.scope}</span>
                 <DropdownField
                     options={eventOptions}
                     selected={eventId ? String(eventId) : null}
@@ -181,32 +180,88 @@ function RankingContent() {
                     }}
                 />
                 {isEventsError && (
-                    <p className='text-left text-sm text-dark-red'>
+                    <p role='alert' className='text-sm text-err-2'>
                         {txt.fetchErrorText}
                     </p>
                 )}
             </div>
 
             {!isFetching && ranking.data.length === 0 ? (
-                <p className='mt-4 text-center text-grey'>
-                    {eventId ? txt.ranking.noRanking : txt.ranking.noRankingAll}
-                </p>
+                <EmptyState
+                    message={
+                        eventId ? txt.ranking.noRanking : txt.ranking.noRankingAll
+                    }
+                />
             ) : (
                 <div
-                    className={`flex flex-col gap-2 transition-opacity duration-200 ${isFetching ? 'pointer-events-none opacity-50' : ''}`}
+                    className={`flex flex-col gap-4 transition-opacity duration-200 ${isFetching ? 'pointer-events-none opacity-50' : ''}`}
                 >
-                    {ranking.data.map((rank, i) => (
-                        <UserRank
-                            key={rank.username}
-                            index={places[i] ?? i + 1}
-                            username={rank.username}
-                            points={rank.total_points}
-                            isCurrentUser={
-                                rank.username.trim().toLowerCase() ===
-                                normalizedCurrentUsername
-                            }
-                        />
-                    ))}
+                    <div className='table-scroll' tabIndex={0}>
+                        <table className='data-table !min-w-[340px]'>
+                            <caption className='sr-only'>
+                                {selectedEvent
+                                    ? `${txt.ranking.caption}: ${selectedEvent.name}`
+                                    : txt.ranking.caption}
+                            </caption>
+                            <thead>
+                                <tr>
+                                    <th scope='col' className='w-[18%]'>
+                                        {txt.ranking.columns.place}
+                                    </th>
+                                    <th scope='col'>
+                                        {txt.ranking.columns.player}
+                                    </th>
+                                    <th scope='col' className='w-[22%]'>
+                                        {txt.ranking.columns.points}
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {ranking.data.map((rank, i) => {
+                                    const mine =
+                                        rank.username.trim().toLowerCase() ===
+                                        normalizedCurrentUsername;
+                                    const cell = mine ? 'bg-tint font-bold' : '';
+                                    return (
+                                        <tr
+                                            key={rank.username}
+                                            aria-current={
+                                                mine ? 'true' : undefined
+                                            }
+                                        >
+                                            <td className={`font-bold ${cell}`}>
+                                                {places[i] ?? i + 1}
+                                            </td>
+                                            <th
+                                                scope='row'
+                                                className={`!font-bold ${cell}`}
+                                            >
+                                                <span className='flex items-center gap-2.5'>
+                                                    <Avatar
+                                                        username={rank.username}
+                                                        size={32}
+                                                    />
+                                                    <span className='[overflow-wrap:anywhere]'>
+                                                        {rank.username}
+                                                    </span>
+                                                    {mine && (
+                                                        <Badge tone='accent'>
+                                                            {txt.ranking.you}
+                                                        </Badge>
+                                                    )}
+                                                </span>
+                                            </th>
+                                            <td
+                                                className={`tabular-nums ${cell}`}
+                                            >
+                                                {rank.total_points}
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
                     {ranking.pagination_info.total_pages > 1 && (
                         <Pagination
                             pagination={ranking.pagination_info}
@@ -223,7 +278,7 @@ export default function RankingPage() {
     return (
         <Suspense
             fallback={
-                <div className='fixed inset-0 flex items-center justify-center'>
+                <div className='flex justify-center py-10'>
                     <Spinner />
                 </div>
             }

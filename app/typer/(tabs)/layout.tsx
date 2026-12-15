@@ -13,7 +13,16 @@ export default function TyperTabsLayout({
 }>) {
     return (
         <>
-            <SectionTabs links={LINKS} exact={['/typer']} />
+            <div className='flex flex-col gap-2.5'>
+                <h1 className='text-[32px] leading-tight uppercase sm:text-[40px]'>
+                    {txt.typerPage.heading}
+                </h1>
+                <SectionTabs
+                    label={txt.typerPage.tabsLabel}
+                    links={LINKS}
+                    exact={['/typer']}
+                />
+            </div>
             {children}
         </>
     );

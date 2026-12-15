@@ -1,5 +1,5 @@
 import { BroadcastEvent, BroadcastWithEvent } from '@/types/broadcasts';
-import { addDays } from '@/lib/broadcasts';
+import { addDays, warsawOffset } from '@/lib/broadcasts';
 import { todayIsoDate } from '@/lib/dateUtils';
 
 const events = {
@@ -103,17 +103,6 @@ const seeds: Seed[] = [
     },
 ];
 
-/** UTC offset of Polish time on the given day, e.g. "+01:00". */
-function warsawOffset(date: string): string {
-    const name = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'Europe/Warsaw',
-        timeZoneName: 'longOffset',
-    })
-        .formatToParts(new Date(`${date}T12:00:00Z`))
-        .find((part) => part.type === 'timeZoneName')?.value;
-    return name?.replace('GMT', '') || '+00:00';
-}
-
 export function buildMockBroadcasts(
     today: string = todayIsoDate()
 ): BroadcastWithEvent[] {
@@ -128,4 +117,22 @@ export function buildMockBroadcasts(
             ends_at: end ? `${date}T${end}:00${offset}` : null,
         };
     });
+}
+
+// Admin writes replace the generated list with an in-memory copy.
+let store: BroadcastWithEvent[] | null = null;
+
+/** The mutable list the mock write endpoints work on. */
+export function mockBroadcastStore(): BroadcastWithEvent[] {
+    store ??= buildMockBroadcasts();
+    return store;
+}
+
+/** Current mock broadcasts: the edited copy if there is one. */
+export function currentMockBroadcasts(today?: string): BroadcastWithEvent[] {
+    return today === undefined && store ? store : buildMockBroadcasts(today);
+}
+
+export function resetMockBroadcasts(): void {
+    store = null;
 }

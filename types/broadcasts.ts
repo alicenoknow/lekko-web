@@ -29,3 +29,13 @@ export interface BroadcastsParams {
     from?: string;
     to?: string;
 }
+
+/** Body of the broadcast write endpoints. */
+export interface BroadcastInput {
+    channel: string;
+    /** ISO datetime with offset. */
+    starts_at: string;
+    ends_at: string | null;
+    url: string | null;
+    note: string | null;
+}

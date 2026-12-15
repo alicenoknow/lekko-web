@@ -7,7 +7,9 @@ import { useAuthenticatedUser } from '@/hooks/useAuthenticatedUser';
 import Spinner from '@/components/Spinner';
 import { txt } from '@/nls/texts';
 import Pagination from '@/components/buttons/Pagination';
-import { ErrorMessage } from '@/components/error/ErrorMessage';
+import { EmptyState } from '@/components/EmptyState';
+import UserStats from '@/components/ranking/UserStats';
+import { fetchCurrentUserRanking } from '@/lib/api/users';
 import { AdminOnly } from '@/components/auth/AdminOnly';
 import { useRouter } from 'next/navigation';
 import { queryClient } from '@/context/QueryProvider';
@@ -17,10 +19,18 @@ import ConfirmationDialog from '@/components/forms/ConfirmationDialog';
 import { useMutationWithError } from '@/hooks/useMutationWithError';
 import { useConfirmationDialog } from '@/hooks/useConfirmationDialog';
 
+const t = txt.typerPage;
+
 export default function EventsPage() {
     const router = useRouter();
     const [page, setPage] = useState(1);
-    const { token } = useAuthenticatedUser();
+    const { user, token } = useAuthenticatedUser();
+    const { data: userRanking } = useQuery({
+        queryKey: ['userRanking', 'me', undefined],
+        queryFn: () => fetchCurrentUserRanking(token),
+        enabled: !!token,
+        staleTime: 60 * 1000,
+    });
 
     const {
         data: events,
@@ -85,50 +95,84 @@ export default function EventsPage() {
 
     if (isLoading)
         return (
-            <div className='flex flex-1 items-center justify-center'>
+            <div className='flex justify-center py-10'>
                 <Spinner />
             </div>
         );
 
-    if (isError) return <ErrorMessage errorMessage={txt.events.notFound} />;
+    if (isError) return <EmptyState message={t.error} />;
 
-    const hasEvents = !!events?.data?.length;
+    const now = Date.now();
+    const list = events?.data ?? [];
+    const groups = [
+        {
+            title: t.open,
+            items: list.filter((event) => Date.parse(event.deadline) > now),
+        },
+        {
+            title: t.closed,
+            items: list.filter((event) => !(Date.parse(event.deadline) > now)),
+        },
+    ].filter((group) => group.items.length > 0);
 
     return (
         <>
-            <div className='mt-6 mb-4 flex items-center justify-between'>
-                <span className='text-3xl font-bold'>{txt.events.title}</span>
-                <AdminOnly>
-                    <LazyAddEvent
-                        onEventAdd={() => router.push('/typer/new')}
-                    />
-                </AdminOnly>
-            </div>
-            {hasEvents ? (
-                events!.data.map((event) => (
-                    <EventCard
-                        key={event.id}
-                        event={event}
-                        onEdit={() => router.push(`/typer/event/${event.id}`)}
-                        onAdminEdit={() =>
-                            router.push(`/typer/event/${event.id}/admin`)
-                        }
-                        onDelete={() => deleteConfirm.openDialog(event.id)}
-                        onToggleStatus={() =>
-                            handleToggleStatusRequest(event.id, event.status)
-                        }
-                        onGoToRanking={() =>
-                            router.push(`/typer/ranking?eventId=${event.id}`)
-                        }
-                        isDeleting={isDeleting && deletingEventId === event.id}
-                        isTogglingStatus={
-                            isTogglingStatus &&
-                            togglingStatusId?.id === event.id
-                        }
-                    />
-                ))
+            <UserStats
+                username={user.username}
+                place={userRanking?.place}
+                points={userRanking?.totalPoints}
+            />
+            <AdminOnly>
+                <div className='flex justify-end'>
+                    <LazyAddEvent onEventAdd={() => router.push('/typer/new')} />
+                </div>
+            </AdminOnly>
+            {groups.length === 0 ? (
+                <EmptyState message={t.empty} />
             ) : (
-                <ErrorMessage errorMessage={txt.events.notFound} />
+                groups.map((group) => (
+                    <section key={group.title} className='flex flex-col gap-3'>
+                        <h2 className='text-xl uppercase'>{group.title}</h2>
+                        <ul className='flex flex-col gap-3'>
+                            {group.items.map((event) => (
+                                <EventCard
+                                    key={event.id}
+                                    event={event}
+                                    onEdit={() =>
+                                        router.push(`/typer/event/${event.id}`)
+                                    }
+                                    onAdminEdit={() =>
+                                        router.push(
+                                            `/typer/event/${event.id}/admin`
+                                        )
+                                    }
+                                    onDelete={() =>
+                                        deleteConfirm.openDialog(event.id)
+                                    }
+                                    onToggleStatus={() =>
+                                        handleToggleStatusRequest(
+                                            event.id,
+                                            event.status
+                                        )
+                                    }
+                                    onGoToRanking={() =>
+                                        router.push(
+                                            `/typer/ranking?eventId=${event.id}`
+                                        )
+                                    }
+                                    isDeleting={
+                                        isDeleting &&
+                                        deletingEventId === event.id
+                                    }
+                                    isTogglingStatus={
+                                        isTogglingStatus &&
+                                        togglingStatusId?.id === event.id
+                                    }
+                                />
+                            ))}
+                        </ul>
+                    </section>
+                ))
             )}
             {events && events.pagination_info.total_pages > 1 && (
                 <Pagination

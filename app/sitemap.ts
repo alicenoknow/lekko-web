@@ -57,6 +57,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             changeFrequency: 'monthly',
             priority: 0.6,
         },
+        {
+            url: absoluteUrl(ROUTES.season),
+            changeFrequency: 'weekly',
+            priority: 0.7,
+        },
+        {
+            url: absoluteUrl(ROUTES.fun),
+            changeFrequency: 'weekly',
+            priority: 0.5,
+        },
+        {
+            url: absoluteUrl(ROUTES.other),
+            changeFrequency: 'weekly',
+            priority: 0.5,
+        },
         ...venues.map((venue) => ({
             url: absoluteUrl(venuePath(venue.slug)),
             changeFrequency: 'monthly' as const,

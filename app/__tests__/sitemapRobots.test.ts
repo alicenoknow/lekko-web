@@ -27,7 +27,7 @@ describe('robots', () => {
             rules: {
                 userAgent: '*',
                 allow: '/',
-                disallow: ['/admin', '/user', '/typer/new'],
+                disallow: ['/admin', '/user', '/konto', '/typer/new'],
             },
             sitemap: 'https://example.pl/sitemap.xml',
         });

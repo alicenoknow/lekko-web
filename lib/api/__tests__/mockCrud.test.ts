@@ -154,3 +154,108 @@ describe('mock calendar API', () => {
         ).rejects.toBe(txt.errors.validation);
     });
 });
+
+describe('mock broadcasts API', () => {
+    it('creates, updates and deletes a broadcast of an event', async () => {
+        const { createBroadcast, deleteBroadcast, fetchBroadcasts, updateBroadcast } =
+            await import('../broadcasts');
+        const input = {
+            channel: 'TVP Sport',
+            starts_at: '2031-02-01T18:00:00+01:00',
+            ends_at: null,
+            url: null,
+            note: null,
+        };
+        const created = await createBroadcast(1, input, token);
+        expect(created.calendar_event_id).toBe(1);
+        const listed = async () =>
+            (await fetchBroadcasts({ from: '2031-02-01', to: '2031-02-01' }))
+                .data;
+        expect((await listed()).map((b) => b.id)).toEqual([created.id]);
+        expect((await listed())[0]!.event.id).toBe(1);
+
+        await updateBroadcast(
+            created.id,
+            { ...input, channel: 'Eurosport 1', note: 'Finały' },
+            token
+        );
+        expect((await listed())[0]).toMatchObject({
+            channel: 'Eurosport 1',
+            note: 'Finały',
+        });
+
+        await deleteBroadcast(created.id, token);
+        expect(await listed()).toEqual([]);
+    });
+
+    it('rejects a broadcast without a channel or for a missing event', async () => {
+        const { createBroadcast } = await import('../broadcasts');
+        const input = {
+            channel: ' ',
+            starts_at: '2031-02-01T18:00:00+01:00',
+            ends_at: null,
+            url: null,
+            note: null,
+        };
+        await expect(createBroadcast(1, input, token)).rejects.toThrow();
+        await expect(
+            createBroadcast(99999, { ...input, channel: 'TVP' }, token)
+        ).rejects.toThrow();
+    });
+});
+
+describe('mock venues API', () => {
+    it('creates, updates and deletes a venue', async () => {
+        const { createVenue, deleteVenue, fetchVenueBySlug, fetchVenues, updateVenue, VenueNotFoundError } =
+            await import('../venues');
+        const input = {
+            name: 'Hala Testowa',
+            city: 'Spała',
+            description: 'Opis',
+            photo_url: null,
+            photo_author: null,
+            photo_licence: null,
+            lekko_city: null,
+        };
+        const created = await createVenue(input, token);
+        expect(created.slug).toBe('hala-testowa');
+        expect((await fetchVenues()).data.map((v) => v.id)).toContain(
+            created.id
+        );
+
+        const updated = await updateVenue(
+            created.id,
+            { ...input, name: 'Hala Nowa', lekko_city: 'Spała' },
+            token
+        );
+        // The slug is the public address, so a rename keeps it.
+        expect(updated).toMatchObject({
+            slug: 'hala-testowa',
+            name: 'Hala Nowa',
+            lekko_city: 'Spała',
+        });
+
+        await deleteVenue(created.id, token);
+        await expect(fetchVenueBySlug('hala-testowa')).rejects.toBeInstanceOf(
+            VenueNotFoundError
+        );
+    });
+
+    it('requires a name and a city', async () => {
+        const { createVenue } = await import('../venues');
+        await expect(
+            createVenue(
+                {
+                    name: '',
+                    city: 'Spała',
+                    description: '',
+                    photo_url: null,
+                    photo_author: null,
+                    photo_licence: null,
+                    lekko_city: null,
+                },
+                token
+            )
+        ).rejects.toThrow();
+    });
+});

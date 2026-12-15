@@ -1,33 +1,26 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import {
-    FaExternalLinkAlt,
-    FaEye,
-    FaEyeSlash,
-    FaPen,
-    FaTimesCircle,
-} from 'react-icons/fa';
 import { useAdminNews, useDeleteNews, useSetNewsStatus } from '@/hooks/useNews';
 import { useConfirmationDialog } from '@/hooks/useConfirmationDialog';
 import AdminPageHeader from '@/components/admin/AdminPageHeader';
+import { ROW_ACTION_CLASS } from '@/components/admin/AdminSection';
 import StatusBadge from '@/components/admin/StatusBadge';
-import ActionIcon from '@/components/buttons/ActionIcon';
 import Pagination from '@/components/buttons/Pagination';
 import ConfirmationDialog from '@/components/forms/ConfirmationDialog';
 import { LoadingState } from '@/components/LoadingState';
 import { EmptyState } from '@/components/EmptyState';
 import { QueryErrorState } from '@/components/error/QueryErrorState';
+import NewsCategoryBadge from '@/components/news/NewsCategoryBadge';
 import { formatDate } from '@/lib/dateUtils';
-import { NewsListItem, NewsStatus } from '@/types/news';
 import { newsPostPath } from '@/lib/routes';
+import { NewsStatus } from '@/types/news';
 import { txt } from '@/nls/texts';
 
-const iconClass = 'text-primary-light';
+const t = txt.admin.news;
 
 export default function AdminNewsPage() {
-    const router = useRouter();
     const [page, setPage] = useState(1);
     const { data, isLoading, isError, isFetching, refetch } =
         useAdminNews(page);
@@ -42,108 +35,144 @@ export default function AdminNewsPage() {
         id: number;
         status: NewsStatus;
     }>((item) => statusMutation.mutate(item));
-
-    const renderRow = (post: NewsListItem) => {
-        const isDeleting =
-            deleteMutation.isPending && deleteMutation.variables === post.id;
-        const isToggling =
-            statusMutation.isPending &&
-            statusMutation.variables?.id === post.id;
-        return (
-            <li
-                key={post.id}
-                className='flex flex-col gap-3 rounded-xl border border-light-gray bg-white p-4 text-left shadow-sm md:flex-row md:items-center md:justify-between'
-            >
-                <div className='flex flex-col gap-1'>
-                    <div className='flex flex-wrap items-center gap-2'>
-                        <StatusBadge status={post.status} />
-                        {post.published_at && (
-                            <time
-                                dateTime={post.published_at}
-                                className='text-sm text-grey'
-                            >
-                                {formatDate(post.published_at)}
-                            </time>
-                        )}
-                    </div>
-                    <h2 className='text-lg font-bold'>{post.title}</h2>
-                    <p className='text-sm text-grey'>{post.excerpt}</p>
-                </div>
-                <div className='flex shrink-0 gap-2'>
-                    {post.status === 'published' && (
-                        <ActionIcon
-                            ariaLabel={txt.admin.news.view}
-                            label={<FaExternalLinkAlt className={iconClass} />}
-                            onClick={() => router.push(newsPostPath(post.slug))}
-                        />
-                    )}
-                    <ActionIcon
-                        ariaLabel={txt.admin.edit}
-                        label={<FaPen className={iconClass} />}
-                        onClick={() => router.push(`/admin/news/${post.id}`)}
-                    />
-                    <ActionIcon
-                        ariaLabel={
-                            post.status === 'draft'
-                                ? txt.admin.news.publish
-                                : txt.admin.news.unpublish
-                        }
-                        label={
-                            post.status === 'draft' ? (
-                                <FaEye className={iconClass} />
-                            ) : (
-                                <FaEyeSlash className={iconClass} />
-                            )
-                        }
-                        onClick={() =>
-                            statusConfirm.openDialog({
-                                id: post.id,
-                                status:
-                                    post.status === 'draft'
-                                        ? 'published'
-                                        : 'draft',
-                            })
-                        }
-                        loading={isToggling}
-                        disabled={isToggling}
-                    />
-                    <ActionIcon
-                        ariaLabel={txt.admin.delete}
-                        label={<FaTimesCircle className='text-light-red' />}
-                        onClick={() => deleteConfirm.openDialog(post.id)}
-                        loading={isDeleting}
-                        disabled={isDeleting}
-                        variant='danger'
-                    />
-                </div>
-            </li>
-        );
-    };
-
     const publishing = statusConfirm.item?.status === 'published';
 
     return (
         <>
             <AdminPageHeader
-                title={txt.admin.news.title}
+                title={t.title}
                 addHref='/admin/news/new'
+                addLabel={t.add}
             />
             {isLoading ? (
                 <LoadingState className='flex justify-center py-8' />
             ) : isError || !data ? (
                 <QueryErrorState
-                    message={txt.admin.news.loadError}
+                    message={t.loadError}
                     onRetry={() => void refetch()}
                 />
             ) : data.data.length === 0 ? (
-                <EmptyState message={txt.admin.news.empty} />
+                <EmptyState message={t.empty} />
             ) : (
                 <div
-                    className={`flex flex-col gap-4 transition-opacity ${isFetching ? 'opacity-60' : ''}`}
+                    className={`flex flex-col gap-4 ${isFetching ? 'opacity-60' : ''}`}
                 >
-                    <ul className='flex flex-col gap-3'>
-                        {data.data.map(renderRow)}
-                    </ul>
+                    <div className='table-scroll' tabIndex={0}>
+                        <table className='data-table !min-w-[900px]'>
+                            <caption className='sr-only'>
+                                {t.listCaption}
+                            </caption>
+                            <thead>
+                                <tr>
+                                    <th scope='col' className='w-[32%]'>
+                                        {t.colTitle}
+                                    </th>
+                                    <th scope='col'>{t.colCategory}</th>
+                                    <th scope='col'>{t.colStatus}</th>
+                                    <th scope='col'>{t.colPublished}</th>
+                                    <th scope='col'>{txt.admin.actions}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {data.data.map((post) => {
+                                    const busy =
+                                        (deleteMutation.isPending &&
+                                            deleteMutation.variables ===
+                                                post.id) ||
+                                        (statusMutation.isPending &&
+                                            statusMutation.variables?.id ===
+                                                post.id);
+                                    return (
+                                        <tr key={post.id}>
+                                            <th
+                                                scope='row'
+                                                className='!font-bold [overflow-wrap:anywhere]'
+                                            >
+                                                {post.title}
+                                            </th>
+                                            <td>
+                                                <NewsCategoryBadge
+                                                    category={post.category}
+                                                />
+                                            </td>
+                                            <td>
+                                                <StatusBadge
+                                                    status={post.status}
+                                                />
+                                            </td>
+                                            <td className='whitespace-nowrap text-muted-2'>
+                                                {post.published_at
+                                                    ? formatDate(
+                                                          post.published_at
+                                                      )
+                                                    : '–'}
+                                            </td>
+                                            <td>
+                                                <div className='flex gap-x-3.5 whitespace-nowrap'>
+                                                    <Link
+                                                        href={`/admin/news/${post.id}`}
+                                                        className={
+                                                            ROW_ACTION_CLASS
+                                                        }
+                                                    >
+                                                        {txt.admin.edit}
+                                                    </Link>
+                                                    {post.status ===
+                                                        'published' && (
+                                                        <Link
+                                                            href={newsPostPath(
+                                                                post.slug
+                                                            )}
+                                                            className={
+                                                                ROW_ACTION_CLASS
+                                                            }
+                                                        >
+                                                            {t.view}
+                                                        </Link>
+                                                    )}
+                                                    <button
+                                                        type='button'
+                                                        disabled={busy}
+                                                        className={
+                                                            ROW_ACTION_CLASS
+                                                        }
+                                                        onClick={() =>
+                                                            statusConfirm.openDialog(
+                                                                {
+                                                                    id: post.id,
+                                                                    status:
+                                                                        post.status ===
+                                                                        'draft'
+                                                                            ? 'published'
+                                                                            : 'draft',
+                                                                }
+                                                            )
+                                                        }
+                                                    >
+                                                        {post.status === 'draft'
+                                                            ? t.publish
+                                                            : t.unpublish}
+                                                    </button>
+                                                    <button
+                                                        type='button'
+                                                        disabled={busy}
+                                                        className={`${ROW_ACTION_CLASS} !text-err-2`}
+                                                        onClick={() =>
+                                                            deleteConfirm.openDialog(
+                                                                post.id
+                                                            )
+                                                        }
+                                                    >
+                                                        {txt.admin.delete}
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
                     {data.pagination_info.total_pages > 1 && (
                         <Pagination
                             pagination={data.pagination_info}
@@ -154,8 +183,8 @@ export default function AdminNewsPage() {
             )}
             <ConfirmationDialog
                 isOpen={deleteConfirm.isOpen}
-                title={txt.admin.news.deleteTitle}
-                description={txt.admin.news.deleteConfirm}
+                title={t.deleteTitle}
+                description={t.deleteConfirm}
                 onConfirm={deleteConfirm.handleConfirm}
                 onCancel={deleteConfirm.handleCancel}
                 confirmLabel={txt.forms.confirm}
@@ -163,15 +192,9 @@ export default function AdminNewsPage() {
             />
             <ConfirmationDialog
                 isOpen={statusConfirm.isOpen}
-                title={
-                    publishing
-                        ? txt.admin.news.publish
-                        : txt.admin.news.unpublish
-                }
+                title={publishing ? t.publish : t.unpublish}
                 description={
-                    publishing
-                        ? txt.admin.news.publishConfirm
-                        : txt.admin.news.unpublishConfirm
+                    publishing ? t.publishConfirm : t.unpublishConfirm
                 }
                 onConfirm={statusConfirm.handleConfirm}
                 onCancel={statusConfirm.handleCancel}

@@ -146,7 +146,7 @@ function EventDetailAdmin() {
                 }}
                 onSave={() => updateEventQuery.mutate(form)}
             />
-            <h2 className='pt-8 text-xl font-bold md:text-3xl'>
+            <h2 className='pt-4 text-2xl md:text-[30px]'>
                 {txt.events.questions}
             </h2>
             <QuestionTypeSelector
@@ -170,7 +170,7 @@ function EventDetailAdmin() {
                             {selectedIndex > 0 && (
                                 <ActionIcon
                                     label={
-                                        <FaArrowLeft className='text-primary-light' />
+                                        <FaArrowLeft className='text-on-dark' />
                                     }
                                     onClick={handlePrevQuestion}
                                 />
@@ -181,7 +181,7 @@ function EventDetailAdmin() {
                             {selectedIndex < questions.length - 1 && (
                                 <ActionIcon
                                     label={
-                                        <FaArrowRight className='text-primary-light' />
+                                        <FaArrowRight className='text-on-dark' />
                                     }
                                     onClick={handleNextQuestion}
                                 />

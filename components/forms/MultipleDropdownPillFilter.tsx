@@ -58,8 +58,8 @@ function MultipleDropdownPillFilter({
                     <ListboxButton
                         className={`flex min-h-12 w-full items-center justify-between gap-2 rounded-lg border px-2 py-2 text-sm shadow-sm focus:outline-none ${
                             disabled
-                                ? 'bg-grey/25 text-grey cursor-not-allowed'
-                                : 'bg-white'
+                                ? 'cursor-not-allowed bg-chip/25 text-muted-2'
+                                : 'bg-surface'
                         }`}
                     >
                         <div className='flex flex-wrap items-center gap-2 overflow-hidden'>
@@ -67,7 +67,7 @@ function MultipleDropdownPillFilter({
                                 selectedOptions.map((opt) => (
                                     <span
                                         key={opt.value}
-                                        className='bg-primary-light text-primary-dark flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold whitespace-nowrap'
+                                        className='flex items-center gap-1 rounded bg-ground px-2 py-1 text-xs font-semibold whitespace-nowrap text-fg'
                                     >
                                         {opt.label}
                                         <span
@@ -95,7 +95,7 @@ function MultipleDropdownPillFilter({
                                                     );
                                                 }
                                             }}
-                                            className='hover:text-dark-red ml-1 cursor-pointer p-1.5'
+                                            className='ml-1 cursor-pointer p-1.5 hover:text-err-2'
                                         >
                                             <FaTimes className='h-3 w-3' />
                                         </span>
@@ -109,7 +109,7 @@ function MultipleDropdownPillFilter({
                     </ListboxButton>
                     <ListboxOptions
                         anchor='bottom start'
-                        className='z-50 mt-1 max-h-60 w-[var(--button-width)] overflow-auto rounded-lg border bg-white text-sm shadow-lg [--anchor-max-height:240px] focus:outline-none'
+                        className='z-50 mt-1 max-h-60 w-[var(--button-width)] overflow-auto rounded-lg border bg-surface text-sm shadow-lg [--anchor-max-height:240px] focus:outline-none'
                     >
                         <ListboxOption
                             value={undefined}
@@ -120,7 +120,7 @@ function MultipleDropdownPillFilter({
                                 <div className='flex items-center justify-between'>
                                     <span>{txt.forms.all}</span>
                                     {selected && (
-                                        <FaCheck className='text-primary-dark h-4 w-4' />
+                                        <FaCheck className='h-4 w-4 text-fg' />
                                     )}
                                 </div>
                             )}
@@ -135,7 +135,7 @@ function MultipleDropdownPillFilter({
                                     <div className='flex items-center justify-between'>
                                         <span>{label}</span>
                                         {selected && (
-                                            <FaCheck className='text-primary-dark h-4 w-4' />
+                                            <FaCheck className='h-4 w-4 text-fg' />
                                         )}
                                     </div>
                                 )}

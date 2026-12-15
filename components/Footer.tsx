@@ -9,6 +9,10 @@ const creators = [
     { name: 'Filip Juza', github: 'https://github.com/filipio' },
 ];
 
+const FACEBOOK_URL =
+    process.env.NEXT_PUBLIC_FACEBOOK_URL ||
+    'https://www.facebook.com/groups/715213372162917/';
+
 const LINK =
     'inline-flex min-h-11 items-center text-on-dark-muted hover:text-on-dark';
 
@@ -29,6 +33,16 @@ const Footer = () => (
                 <Link href={ROUTES.terms} className={LINK}>
                     {txt.footer.terms}
                 </Link>
+            </li>
+            <li>
+                <a
+                    href={FACEBOOK_URL}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    className={LINK}
+                >
+                    {txt.home.facebook}&nbsp;<span aria-hidden>↗</span>
+                </a>
             </li>
         </ul>
         <p className='flex flex-wrap items-center justify-center gap-x-2 text-[13px]'>

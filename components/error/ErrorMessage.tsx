@@ -4,12 +4,14 @@ interface ErrorProps {
     errorMessage: string;
 }
 
+/** Inline form error; keeps its line so the form does not jump. */
 export const ErrorMessage = (props: ErrorProps) => {
     return (
         <p
-            className={`mb-6 text-sm font-semibold uppercase md:text-lg ${props.errorMessage ? 'text-dark-red' : 'invisible'}`}
+            role='alert'
+            className='mb-2 min-h-6 text-left text-sm font-bold text-err-2'
         >
-            {props.errorMessage || '\u00A0'}
+            {props.errorMessage}
         </p>
     );
 };

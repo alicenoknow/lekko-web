@@ -33,9 +33,9 @@ export function buttonClass(
 }
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-    variant?: ButtonVariant;
-    size?: ButtonSize;
-    loading?: boolean;
+    variant?: ButtonVariant | undefined;
+    size?: ButtonSize | undefined;
+    loading?: boolean | undefined;
 }
 
 export function Button({

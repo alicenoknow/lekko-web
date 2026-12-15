@@ -18,40 +18,40 @@ const CorrectAnswer = memo(function CorrectAnswer({
     const { backgroundClass, borderClass, iconColor, icon } = useMemo(() => {
         if (maxPoints === undefined) {
             return {
-                backgroundClass: 'bg-light-green',
-                borderClass: 'border-dark-green',
-                iconColor: 'text-dark-green',
+                backgroundClass: 'bg-ok-soft',
+                borderClass: 'border-ok-2',
+                iconColor: 'text-ok-text',
                 icon: <FaCheckCircle />,
             };
         }
         if (grantedPoints !== undefined) {
             if (grantedPoints === maxPoints) {
                 return {
-                    backgroundClass: 'bg-light-green',
-                    borderClass: 'border-dark-green',
-                    iconColor: 'text-dark-green',
+                    backgroundClass: 'bg-ok-soft',
+                    borderClass: 'border-ok-2',
+                    iconColor: 'text-ok-text',
                     icon: <FaCheckCircle />,
                 };
             } else if (grantedPoints > 0 && grantedPoints < maxPoints) {
                 return {
-                    backgroundClass: 'bg-light-yellow',
-                    borderClass: 'border-yellow-600',
-                    iconColor: 'text-yellow-600',
+                    backgroundClass: 'bg-warn',
+                    borderClass: 'border-warn-text',
+                    iconColor: 'text-warn-text',
                     icon: <FaMinusCircle />,
                 };
             } else if (grantedPoints === 0) {
                 return {
-                    backgroundClass: 'bg-light-red',
-                    borderClass: 'border-dark-red',
-                    iconColor: 'text-dark-red',
+                    backgroundClass: 'bg-err-soft',
+                    borderClass: 'border-err-2',
+                    iconColor: 'text-err-2',
                     icon: <FaTimesCircle />,
                 };
             }
         }
         return {
-            backgroundClass: 'bg-light-red',
-            borderClass: 'border-dark-red',
-            iconColor: 'text-dark-red',
+            backgroundClass: 'bg-err-soft',
+            borderClass: 'border-err-2',
+            iconColor: 'text-err-2',
             icon: <FaTimesCircle />,
         };
     }, [grantedPoints, maxPoints]);
@@ -62,7 +62,7 @@ const CorrectAnswer = memo(function CorrectAnswer({
         >
             <div className='mb-4 flex items-center gap-3'>
                 <span className={`text-xl ${iconColor}`}>{icon}</span>
-                <div className='text-sm font-bold uppercase text-primary-dark md:text-base'>
+                <div className='text-sm font-bold uppercase text-fg md:text-base'>
                     {txt.forms.correctAnswer}
                 </div>
             </div>

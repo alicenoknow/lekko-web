@@ -1,20 +1,13 @@
-import {
-    FaTimesCircle,
-    FaEdit,
-    FaEye,
-    FaEyeSlash,
-    FaPen,
-    FaClipboardList,
-    FaTrophy,
-} from 'react-icons/fa';
-import { MdLeaderboard } from 'react-icons/md';
+import React from 'react';
+import { FaEdit, FaEye, FaEyeSlash, FaTimesCircle } from 'react-icons/fa';
 import ActionIcon from '@/components/buttons/ActionIcon';
 import { AdminOnly } from '@/components/auth/AdminOnly';
+import Badge from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { useIsPast } from '@/hooks/useIsPast';
 import { TyperEvent } from '@/types/events';
 import { txt } from '@/nls/texts';
 import { DeadlineDisplay } from './DeadlineDisplay';
-import { useIsPast } from '@/hooks/useIsPast';
-import React from 'react';
 
 interface Props {
     event: TyperEvent;
@@ -26,6 +19,8 @@ interface Props {
     isDeleting: boolean;
     isTogglingStatus: boolean;
 }
+
+const t = txt.typerPage;
 
 function EventCard({
     event,
@@ -39,130 +34,82 @@ function EventCard({
 }: Props) {
     const isPastDeadline = useIsPast(event.deadline);
     const deadline = new Date(event.deadline);
-    const eventActionIconClass = 'p-3';
 
     return (
-        <div className='group border-light-gray flex flex-col gap-4 rounded-xl border bg-white p-5 shadow-sm transition-all duration-300 hover:shadow-md md:flex-row md:items-center md:gap-6'>
-            {/* Icon and content */}
-            <div className='flex flex-1 items-center gap-4'>
-                <div className='bg-blue-accent text-primary-dark flex-shrink-0 rounded-lg p-3'>
-                    <FaTrophy size={36} />
-                </div>
-                <div className='flex flex-col items-start gap-2 text-left'>
-                    <div className='flex items-center gap-2'>
-                        <h2 className='text-primary-dark text-left text-lg font-bold md:text-xl'>
-                            {event.name}
-                        </h2>
-                        {event.status === 'draft' && (
-                            <span className='rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-semibold text-yellow-700'>
-                                {txt.events.draft}
-                            </span>
-                        )}
-                    </div>
-                    {event.description && (
-                        <p className='text-grey text-left text-sm md:text-base'>
-                            {event.description}
-                        </p>
+        <li
+            className={`flex flex-wrap items-center gap-x-6 gap-y-3.5 rounded-xl bg-surface p-5 ${
+                isPastDeadline ? 'border border-line' : 'border-2 border-link'
+            }`}
+        >
+            <div className='flex min-w-0 flex-[999_1_300px] flex-col gap-1.5'>
+                <div className='flex flex-wrap items-center gap-2'>
+                    {isPastDeadline ? (
+                        <Badge>{t.statusClosed}</Badge>
+                    ) : (
+                        <span className='rounded-md bg-ok-soft px-2 py-[3px] text-xs font-bold whitespace-nowrap text-ok-text uppercase'>
+                            {t.statusOpen}
+                        </span>
                     )}
+                    {event.status === 'draft' && (
+                        <span className='rounded-md bg-warn px-2 py-[3px] text-xs font-bold text-warn-text uppercase'>
+                            {txt.events.draft}
+                        </span>
+                    )}
+                    <DeadlineDisplay
+                        deadline={deadline}
+                        isPastDeadline={isPastDeadline}
+                    />
                 </div>
+                <h3 className='text-[22px] leading-snug [overflow-wrap:anywhere]'>
+                    {event.name}
+                </h3>
+                {event.description && (
+                    <p className='text-sm text-muted-2'>{event.description}</p>
+                )}
             </div>
-
-            <div className='flex items-center justify-between gap-4 md:justify-end'>
-                {/* Deadline info */}
-                <DeadlineDisplay
-                    deadline={deadline}
-                    isPastDeadline={isPastDeadline}
-                />
-
-                {/* Actions */}
-                <div className='flex shrink-0 items-center gap-2'>
-                    <AdminOnly
-                        fallback={
-                            isPastDeadline ? (
-                                <>
-                                    <ActionIcon
-                                        label={
-                                            <FaClipboardList
-                                                size={24}
-                                                className='text-primary-light'
-                                            />
-                                        }
-                                        onClick={onEdit}
-                                        className={eventActionIconClass}
-                                    />
-                                    <ActionIcon
-                                        label={
-                                            <MdLeaderboard
-                                                size={24}
-                                                className='text-primary-light'
-                                            />
-                                        }
-                                        onClick={onGoToRanking}
-                                        className={eventActionIconClass}
-                                    />
-                                </>
+            <div className='flex flex-wrap items-center gap-2'>
+                {isPastDeadline ? (
+                    <>
+                        <Button variant='outline' onClick={onEdit}>
+                            {t.seeAnswers}
+                        </Button>
+                        <Button variant='outline' onClick={onGoToRanking}>
+                            {t.ranking}
+                        </Button>
+                    </>
+                ) : (
+                    <Button onClick={onEdit}>{t.cta}</Button>
+                )}
+                <AdminOnly>
+                    <ActionIcon
+                        ariaLabel={t.manage}
+                        label={<FaEdit aria-hidden />}
+                        onClick={onAdminEdit}
+                    />
+                    <ActionIcon
+                        ariaLabel={event.status === 'draft' ? t.show : t.hide}
+                        label={
+                            event.status === 'draft' ? (
+                                <FaEye aria-hidden />
                             ) : (
-                                <ActionIcon
-                                    label={
-                                        <FaPen
-                                            size={24}
-                                            className='text-primary-light'
-                                        />
-                                    }
-                                    onClick={onEdit}
-                                    className={eventActionIconClass}
-                                />
+                                <FaEyeSlash aria-hidden />
                             )
                         }
-                    >
-                        {null}
-
-                        <ActionIcon
-                            label={
-                                <FaEdit
-                                    size={24}
-                                    className='text-primary-light'
-                                />
-                            }
-                            onClick={onAdminEdit}
-                            className={eventActionIconClass}
-                        />
-                        <ActionIcon
-                            label={
-                                event.status === 'draft' ? (
-                                    <FaEye
-                                        size={24}
-                                        className='text-primary-light'
-                                    />
-                                ) : (
-                                    <FaEyeSlash
-                                        size={24}
-                                        className='text-primary-light'
-                                    />
-                                )
-                            }
-                            onClick={onToggleStatus}
-                            loading={isTogglingStatus}
-                            disabled={isTogglingStatus}
-                            className={eventActionIconClass}
-                        />
-                        <ActionIcon
-                            label={
-                                <FaTimesCircle
-                                    size={24}
-                                    className='text-light-red'
-                                />
-                            }
-                            onClick={onDelete}
-                            loading={isDeleting}
-                            disabled={isDeleting}
-                            variant='danger'
-                            className={eventActionIconClass}
-                        />
-                    </AdminOnly>
-                </div>
+                        onClick={onToggleStatus}
+                        loading={isTogglingStatus}
+                        disabled={isTogglingStatus}
+                    />
+                    <ActionIcon
+                        ariaLabel={t.remove}
+                        label={<FaTimesCircle aria-hidden />}
+                        onClick={onDelete}
+                        loading={isDeleting}
+                        disabled={isDeleting}
+                        variant='danger'
+                    />
+                </AdminOnly>
             </div>
-        </div>
+        </li>
     );
 }
 

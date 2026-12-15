@@ -1,32 +1,35 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import FormField from '@/components/forms/FormField';
-import DropdownField from '@/components/forms/DropdownField';
-import CountryDropdown from '@/components/forms/CountryDropdown';
+import {
+    AdminSection,
+    FieldRow,
+    SelectField,
+} from '@/components/admin/AdminSection';
 import ActionButton from '@/components/buttons/ActionButton';
 import { ErrorMessage } from '@/components/error/ErrorMessage';
+import FormField from '@/components/forms/FormField';
 import { parseSlugList, validateCalendarInput } from '@/lib/calendar';
+import { COUNTRIES } from '@/lib/countries';
 import {
     CALENDAR_CATEGORIES,
     CALENDAR_ENVIRONMENTS,
+    CALENDAR_TIERS,
     CalendarCategory,
     CalendarEnvironment,
     CalendarEvent,
     CalendarEventInput,
-    CALENDAR_TIERS,
     CalendarTier,
 } from '@/types/calendar';
 import { txt } from '@/nls/texts';
+
+const t = txt.admin.calendar;
 
 interface Props {
     initial?: CalendarEvent;
     isSaving: boolean;
     onSubmit: (input: CalendarEventInput) => void;
 }
-
-const labelClass =
-    'shrink-0 text-sm font-bold text-primary-dark uppercase md:w-32 md:text-lg';
 
 export default function CalendarEventForm({
     initial,
@@ -43,43 +46,18 @@ export default function CalendarEventForm({
         lekko_competition_slugs:
             initial?.lekko_competition_slugs.join(', ') ?? '',
         medal_note: initial?.medal_note ?? '',
+        country: initial?.country ?? '',
+        category: initial?.category ?? ('meeting' as CalendarCategory),
+        environment: initial?.environment ?? '',
+        tier: initial?.tier ?? '',
     });
-    const [environment, setEnvironment] = useState<CalendarEnvironment | null>(
-        initial?.environment ?? null
-    );
-    const [tier, setTier] = useState<CalendarTier | null>(
-        initial?.tier ?? null
-    );
-    const [country, setCountry] = useState<string | null>(
-        initial?.country ?? null
-    );
-    const [category, setCategory] = useState<CalendarCategory>(
-        initial?.category ?? 'meeting'
-    );
     const [submitted, setSubmitted] = useState(false);
 
-    const categoryOptions = useMemo(
+    const countryOptions = useMemo(
         () =>
-            CALENDAR_CATEGORIES.map((value) => ({
-                value,
-                label: txt.calendar.categories[value],
-            })),
-        []
-    );
-    const tierOptions = useMemo(
-        () =>
-            CALENDAR_TIERS.map((value) => ({
-                value,
-                label: txt.calendar.tiers[value],
-            })),
-        []
-    );
-    const environmentOptions = useMemo(
-        () =>
-            CALENDAR_ENVIRONMENTS.map((value) => ({
-                value,
-                label: txt.calendar.environments[value],
-            })),
+            Object.entries(COUNTRIES)
+                .map(([value, label]) => ({ value, label: String(label) }))
+                .sort((a, b) => a.label.localeCompare(b.label, 'pl')),
         []
     );
 
@@ -88,12 +66,12 @@ export default function CalendarEventForm({
         start_date: form.start_date,
         end_date: form.end_date || null,
         location: form.location.trim(),
-        country,
-        category,
+        country: form.country || null,
+        category: form.category,
         details_url: form.details_url.trim() || null,
         results_url: form.results_url.trim() || null,
-        environment,
-        tier,
+        environment: (form.environment || null) as CalendarEnvironment | null,
+        tier: (form.tier || null) as CalendarTier | null,
         lekko_competition_slugs: parseSlugList(form.lekko_competition_slugs),
         medal_note: form.medal_note.trim() || null,
     };
@@ -103,148 +81,152 @@ export default function CalendarEventForm({
         (field: keyof typeof form) =>
         (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
             setForm((f) => ({ ...f, [field]: e.target.value }));
-
-    const handleSubmit = () => {
-        setSubmitted(true);
-        if (!error) onSubmit(input);
-    };
+    const pick = (field: keyof typeof form) => (value: string) =>
+        setForm((f) => ({ ...f, [field]: value }));
 
     return (
         <form
             noValidate
-            className='flex flex-col'
+            className='flex flex-col gap-5'
             onSubmit={(e) => {
                 e.preventDefault();
-                handleSubmit();
+                setSubmitted(true);
+                if (!error) onSubmit(input);
             }}
         >
-            <FormField
-                id='calendar-name'
-                label={txt.admin.calendar.fieldName}
-                value={form.name}
-                onChange={set('name')}
-                required
-            />
-            <FormField
-                id='calendar-start'
-                label={txt.admin.calendar.fieldStartDate}
-                type='date'
-                value={form.start_date}
-                onChange={set('start_date')}
-                required
-            />
-            <FormField
-                id='calendar-end'
-                label={txt.admin.calendar.fieldEndDate}
-                type='date'
-                value={form.end_date}
-                onChange={set('end_date')}
-            />
-            <FormField
-                id='calendar-location'
-                label={txt.admin.calendar.fieldLocation}
-                value={form.location}
-                onChange={set('location')}
-                required
-            />
-            <div className='mb-4 flex flex-col gap-2 md:flex-row md:items-center md:gap-8'>
-                <span className={labelClass}>
-                    {txt.admin.calendar.fieldCountry}
-                </span>
-                <div className='flex w-full items-center gap-2'>
-                    <div className='flex-1 [&>div>div]:mb-0'>
-                        <CountryDropdown
-                            selected={country}
-                            onSelect={setCountry}
-                        />
-                    </div>
-                    {country && (
-                        <button
-                            type='button'
-                            onClick={() => setCountry(null)}
-                            className='text-accent-dark text-sm font-semibold uppercase hover:underline'
-                        >
-                            {txt.admin.calendar.noCountry}
-                        </button>
-                    )}
-                </div>
-            </div>
-            <div className='mb-4 flex flex-col gap-2 md:flex-row md:items-center md:gap-8'>
-                <span className={labelClass}>
-                    {txt.admin.calendar.fieldCategory}
-                </span>
-                <DropdownField
-                    options={categoryOptions}
-                    selected={category}
-                    onSelect={(value: string | null) =>
-                        value && setCategory(value as CalendarCategory)
-                    }
+            <AdminSection title={t.sectionBasic}>
+                <FormField
+                    id='calendar-name'
+                    label={t.fieldName}
+                    value={form.name}
+                    onChange={set('name')}
+                    className=''
+                    required
+                />
+                <FieldRow>
+                    <FormField
+                        id='calendar-start'
+                        label={t.fieldStartDate}
+                        type='date'
+                        value={form.start_date}
+                        onChange={set('start_date')}
+                        className=''
+                        required
+                    />
+                    <FormField
+                        id='calendar-end'
+                        label={t.fieldEndDate}
+                        type='date'
+                        value={form.end_date}
+                        onChange={set('end_date')}
+                        hint={t.optional}
+                        className=''
+                    />
+                </FieldRow>
+                <FieldRow>
+                    <FormField
+                        id='calendar-location'
+                        label={t.fieldLocation}
+                        value={form.location}
+                        onChange={set('location')}
+                        className=''
+                        required
+                    />
+                    <SelectField
+                        id='calendar-country'
+                        label={t.fieldCountry}
+                        value={form.country}
+                        onChange={pick('country')}
+                        options={countryOptions}
+                        emptyLabel={t.noCountry}
+                    />
+                </FieldRow>
+            </AdminSection>
+
+            <AdminSection title={t.sectionClass}>
+                <FieldRow>
+                    <SelectField
+                        id='calendar-category'
+                        label={t.fieldCategory}
+                        value={form.category}
+                        onChange={pick('category')}
+                        options={CALENDAR_CATEGORIES.map((value) => ({
+                            value,
+                            label: txt.calendar.categories[value],
+                        }))}
+                    />
+                    <SelectField
+                        id='calendar-tier'
+                        label={t.fieldTier}
+                        value={form.tier}
+                        onChange={pick('tier')}
+                        options={CALENDAR_TIERS.map((value) => ({
+                            value,
+                            label: txt.calendar.tiers[value],
+                        }))}
+                        emptyLabel={t.noTier}
+                    />
+                    <SelectField
+                        id='calendar-environment'
+                        label={t.fieldEnvironment}
+                        value={form.environment}
+                        onChange={pick('environment')}
+                        options={CALENDAR_ENVIRONMENTS.map((value) => ({
+                            value,
+                            label: txt.calendar.environments[value],
+                        }))}
+                        emptyLabel={t.noEnvironment}
+                    />
+                </FieldRow>
+            </AdminSection>
+
+            <AdminSection title={t.sectionLinks}>
+                <FieldRow>
+                    <FormField
+                        id='calendar-details-url'
+                        label={t.fieldDetailsUrl}
+                        type='url'
+                        value={form.details_url}
+                        onChange={set('details_url')}
+                        placeholder='https://'
+                        className=''
+                    />
+                    <FormField
+                        id='calendar-results-url'
+                        label={t.fieldResultsUrl}
+                        type='url'
+                        value={form.results_url}
+                        onChange={set('results_url')}
+                        placeholder='https://'
+                        className=''
+                    />
+                </FieldRow>
+                <FormField
+                    id='calendar-lekko-slugs'
+                    label={t.fieldCompetitionSlugs}
+                    value={form.lekko_competition_slugs}
+                    onChange={set('lekko_competition_slugs')}
+                    hint={t.competitionSlugsHint}
+                    className=''
+                />
+                <FormField
+                    id='calendar-medal-note'
+                    label={t.fieldMedalNote}
+                    value={form.medal_note}
+                    onChange={set('medal_note')}
+                    hint={t.medalNoteHint}
+                    className=''
+                />
+            </AdminSection>
+
+            <div>
+                {submitted && error && <ErrorMessage errorMessage={error} />}
+                <ActionButton
+                    type='submit'
+                    label={txt.admin.save}
+                    loading={isSaving}
                 />
             </div>
-            <div className='mb-4 flex flex-col gap-2 md:flex-row md:items-center md:gap-8'>
-                <span className={labelClass}>
-                    {txt.admin.calendar.fieldEnvironment}
-                </span>
-                <DropdownField
-                    options={environmentOptions}
-                    selected={environment}
-                    placeholder={txt.admin.calendar.noEnvironment}
-                    onSelect={(value: string | null) =>
-                        setEnvironment(value as CalendarEnvironment | null)
-                    }
-                />
-            </div>
-            <div className='mb-4 flex flex-col gap-2 md:flex-row md:items-center md:gap-8'>
-                <span className={labelClass}>
-                    {txt.admin.calendar.fieldTier}
-                </span>
-                <DropdownField
-                    options={tierOptions}
-                    selected={tier}
-                    placeholder={txt.admin.calendar.noTier}
-                    onSelect={(value: string | null) =>
-                        setTier(value as CalendarTier | null)
-                    }
-                />
-            </div>
-            <FormField
-                id='calendar-details-url'
-                label={txt.admin.calendar.fieldDetailsUrl}
-                type='url'
-                value={form.details_url}
-                onChange={set('details_url')}
-                placeholder='https://'
-            />
-            <FormField
-                id='calendar-results-url'
-                label={txt.admin.calendar.fieldResultsUrl}
-                type='url'
-                value={form.results_url}
-                onChange={set('results_url')}
-                placeholder='https://'
-            />
-            <FormField
-                id='calendar-lekko-slugs'
-                label={txt.admin.calendar.fieldCompetitionSlugs}
-                value={form.lekko_competition_slugs}
-                onChange={set('lekko_competition_slugs')}
-                placeholder={txt.admin.calendar.competitionSlugsHint}
-            />
-            <FormField
-                id='calendar-medal-note'
-                label={txt.admin.calendar.fieldMedalNote}
-                value={form.medal_note}
-                onChange={set('medal_note')}
-                placeholder={txt.admin.calendar.medalNoteHint}
-            />
-            {submitted && error && <ErrorMessage errorMessage={error} />}
-            <ActionButton
-                type='submit'
-                label={txt.forms.save}
-                loading={isSaving}
-                disabled={submitted && !!error}
-                className='self-start'
-            />
         </form>
     );
 }

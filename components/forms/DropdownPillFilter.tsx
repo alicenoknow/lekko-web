@@ -61,8 +61,8 @@ function DropdownPillFilter({
                         <ListboxButton
                             className={`flex min-h-12 w-full items-center justify-between rounded-lg border px-2 py-2 text-sm shadow-sm focus:outline-none ${
                                 disabled
-                                    ? 'text-grey cursor-not-allowed bg-gray-100'
-                                    : 'bg-white'
+                                    ? 'cursor-not-allowed bg-chip text-muted-2'
+                                    : 'bg-surface'
                             }`}
                         >
                             {getLabel()}
@@ -70,7 +70,7 @@ function DropdownPillFilter({
                         </ListboxButton>
                         <ListboxOptions
                             anchor='bottom start'
-                            className='z-50 mt-1 max-h-60 w-[var(--button-width)] overflow-auto rounded-lg border bg-white text-sm shadow-lg [--anchor-max-height:240px] focus:outline-none'
+                            className='z-50 mt-1 max-h-60 w-[var(--button-width)] overflow-auto rounded-lg border bg-surface text-sm shadow-lg [--anchor-max-height:240px] focus:outline-none'
                         >
                             <ListboxOption
                                 value={NO_SELECTION}
@@ -81,7 +81,7 @@ function DropdownPillFilter({
                                     <div className='flex items-center justify-between'>
                                         <span>{txt.forms.all}</span>
                                         {selected && (
-                                            <FaCheck className='text-primary-dark h-4 w-4' />
+                                            <FaCheck className='h-4 w-4 text-fg' />
                                         )}
                                     </div>
                                 )}
@@ -96,7 +96,7 @@ function DropdownPillFilter({
                                         <div className='flex items-center justify-between'>
                                             <span>{label}</span>
                                             {selected && (
-                                                <FaCheck className='text-primary-dark h-4 w-4' />
+                                                <FaCheck className='h-4 w-4 text-fg' />
                                             )}
                                         </div>
                                     )}

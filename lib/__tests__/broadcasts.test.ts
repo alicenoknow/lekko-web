@@ -122,3 +122,18 @@ describe('filterMockBroadcasts', () => {
         );
     });
 });
+
+describe('Polish datetime-local conversion', () => {
+    it('round-trips winter and summer times with the right offset', async () => {
+        const { fromWarsawLocal, toWarsawLocal } =
+            await import('@/lib/broadcasts');
+        expect(fromWarsawLocal('2027-01-30T18:15')).toBe(
+            '2027-01-30T18:15:00+01:00'
+        );
+        expect(fromWarsawLocal('2027-07-04T20:00')).toBe(
+            '2027-07-04T20:00:00+02:00'
+        );
+        expect(toWarsawLocal('2027-07-04T18:00:00Z')).toBe('2027-07-04T20:00');
+        expect(toWarsawLocal('nope')).toBe('');
+    });
+});

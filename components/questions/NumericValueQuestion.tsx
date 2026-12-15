@@ -44,30 +44,30 @@ export default function NumericValueQuestion({
                 (isLocked ? (
                     hasAnswer ? (
                         <div className='flex flex-col gap-2'>
-                            <label className='md:text-md text-primary-dark text-sm font-bold uppercase'>
+                            <label className='md:text-md text-sm font-bold text-fg uppercase'>
                                 {txt.forms.yourAnswer}
                             </label>
                             <input
                                 type='number'
-                                className='input-field disabled:bg-gray-100'
+                                className='field-input disabled:bg-chip'
                                 value={inputValue}
                                 onChange={handleChange}
                                 disabled
                             />
                         </div>
                     ) : (
-                        <p className='text-grey text-sm'>
+                        <p className='text-sm text-muted-2'>
                             {txt.questions.resolved}
                         </p>
                     )
                 ) : (
                     <div className='flex flex-col gap-2'>
-                        <label className='md:text-md text-primary-dark text-sm font-bold uppercase'>
+                        <label className='md:text-md text-sm font-bold text-fg uppercase'>
                             {txt.forms.yourAnswer}
                         </label>
                         <input
                             type='number'
-                            className='input-field disabled:bg-gray-100'
+                            className='field-input disabled:bg-chip'
                             value={inputValue}
                             onChange={handleChange}
                         />
@@ -78,13 +78,13 @@ export default function NumericValueQuestion({
                     maxPoints={admin ? undefined : question.points}
                     grantedPoints={admin ? undefined : answer?.points}
                 >
-                    <p className='text-primary-dark text-left text-lg font-bold'>
+                    <p className='text-left text-lg font-bold text-fg'>
                         {question.correct_answer.value}
                     </p>
                 </CorrectAnswer>
             )}
             {admin && !question.correct_answer && (
-                <p className='text-grey text-sm'>
+                <p className='text-sm text-muted-2'>
                     {txt.questions.noCorrectAnswer}
                 </p>
             )}

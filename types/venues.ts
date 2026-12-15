@@ -16,3 +16,6 @@ export type VenueListItem = Omit<Venue, 'description'>;
 export interface VenuesData {
     data: readonly VenueListItem[];
 }
+
+/** Body of the venue write endpoints; the backend derives the slug. */
+export type VenueInput = Omit<Venue, 'id' | 'slug'>;

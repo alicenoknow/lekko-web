@@ -71,3 +71,25 @@ export function formatDayHeading(date: string): string {
         timeZone: 'UTC',
     }).format(new Date(`${date}T00:00:00Z`));
 }
+
+/** UTC offset of Polish time on the given day, e.g. "+01:00". */
+export function warsawOffset(date: string): string {
+    const name = new Intl.DateTimeFormat('en-US', {
+        timeZone: TIME_ZONE,
+        timeZoneName: 'longOffset',
+    })
+        .formatToParts(new Date(`${date}T12:00:00Z`))
+        .find((part) => part.type === 'timeZoneName')?.value;
+    return name?.replace('GMT', '') || '+00:00';
+}
+
+/** `datetime-local` value (Polish wall-clock time) of an ISO datetime. */
+export function toWarsawLocal(iso: string): string {
+    const time = formatTime(iso);
+    return time ? `${warsawDate(iso)}T${time}` : '';
+}
+
+/** ISO datetime with offset from a Polish `datetime-local` value. */
+export function fromWarsawLocal(local: string): string {
+    return `${local.slice(0, 16)}:00${warsawOffset(local.slice(0, 10))}`;
+}

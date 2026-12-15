@@ -54,3 +54,24 @@ describe('redirects from the old English paths', () => {
         expect(find('/ranking')?.destination).toBe('/typer/ranking');
     });
 });
+
+describe('filtered list paths', () => {
+    it('adds the news category before the page', () => {
+        expect(newsListPath(1, 'wywiad')).toBe('/aktualnosci?kategoria=wywiad');
+        expect(newsListPath(2, 'wywiad')).toBe(
+            '/aktualnosci?kategoria=wywiad&page=2'
+        );
+    });
+
+    it('carries calendar filters and drops empty ones', () => {
+        expect(
+            calendarPath('2027-03', '2027-02', {
+                place: 'hala',
+                tier: 'indoor_tour_gold',
+            })
+        ).toBe('/kalendarz?month=2027-03&miejsce=hala&klasa=indoor_tour_gold');
+        expect(calendarPath('2027-02', '2027-02', { place: null })).toBe(
+            '/kalendarz'
+        );
+    });
+});

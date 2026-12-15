@@ -38,7 +38,7 @@ export default function QuestionModal({
             contentClassName='flex min-h-full items-end justify-center p-2 text-center sm:items-center sm:p-4'
             panelClassName={DIALOG_PANEL_LG}
         >
-            <div className='bg-primary-light px-4 pb-4 pt-5 sm:p-6 sm:pb-4'>
+            <div className='bg-ground px-4 pb-4 pt-5 sm:p-6 sm:pb-4'>
                 <div className='mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left'>
                     <DialogTitle as='h3' className='text-xl font-bold uppercase'>
                         {txt.questions.modalTitle}

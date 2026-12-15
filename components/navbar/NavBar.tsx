@@ -13,7 +13,7 @@ import { useUserStore } from '@/store/user';
 import { isActivePath } from './NavButton';
 
 const LINK =
-    'block px-2 py-3 text-sm text-fg uppercase hover:text-link hover:no-underline';
+    'block px-2 py-3 text-sm xl:max-2xl:px-1.5 text-fg uppercase hover:text-link hover:no-underline';
 const ACTIVE = 'border-b-[3px] border-link font-bold';
 const BOXED =
     'block rounded-lg border-2 border-fg px-3 py-2 text-sm font-bold text-fg uppercase hover:bg-fg hover:text-nav hover:no-underline xl:ml-1';
@@ -59,11 +59,13 @@ function AccountLink() {
 
     return (
         <>
-            {isAdmin(user) && <NavLink href='/admin' label={txt.nav.admin} />}
+            {isAdmin(user) && (
+                <NavLink href='/admin' label={txt.nav.adminShort} />
+            )}
             <li>
                 <Link
                     href={ROUTES.account}
-                    className={`${BOXED} max-w-[14rem] truncate`}
+                    className={`${BOXED} max-w-[9rem] truncate`}
                 >
                     <span className='sr-only'>{txt.nav.account}: </span>
                     {user.username}

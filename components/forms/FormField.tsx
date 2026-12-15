@@ -21,9 +21,17 @@ interface FormFieldProps {
     rows?: number;
     emoji?: string | undefined;
     placeholder?: string;
+    /** Short help text under the field. */
+    hint?: React.ReactNode;
+    autoComplete?: string;
     inputRef?: React.Ref<HTMLInputElement | HTMLTextAreaElement>;
+    className?: string;
 }
 
+export const FIELD_LABEL_CLASS =
+    'text-[13px] font-bold tracking-[0.3px] text-muted uppercase';
+
+/** Labelled text field: label on top, input, optional hint. */
 const FormField: React.FC<FormFieldProps> = ({
     id,
     value,
@@ -37,60 +45,60 @@ const FormField: React.FC<FormFieldProps> = ({
     rows = 4,
     emoji,
     placeholder,
+    hint,
+    autoComplete,
     inputRef,
+    className = 'mb-4',
 }) => {
+    const shared = {
+        id,
+        className: 'field-input',
+        value: value ?? '',
+        onChange,
+        onFocus,
+        onBlur,
+        required,
+        placeholder,
+        autoComplete,
+        'aria-describedby': hint ? `${id}-hint` : undefined,
+    };
     return (
-        <div className='mb-4 flex w-full items-center gap-4'>
-            {emoji && <span className='text-3xl'>{emoji}</span>}
-            <div className='flex w-full flex-col gap-2 md:flex-row md:items-center md:gap-8'>
+        <div
+            className={`flex w-full gap-3 text-left ${emoji ? 'items-end' : 'items-start'} ${className}`}
+        >
+            {emoji && (
+                <span aria-hidden className='pb-1.5 text-3xl'>
+                    {emoji}
+                </span>
+            )}
+            <div className='flex w-full min-w-0 flex-col gap-1.5'>
                 {label && (
-                    <label
-                        htmlFor={id}
-                        className='text-primary-dark shrink-0 text-sm font-bold uppercase md:w-32 md:text-lg'
-                    >
+                    <label htmlFor={id} className={FIELD_LABEL_CLASS}>
                         {label}
                         {required && (
-                            <span className='ml-1 text-red-500'>*</span>
+                            <span aria-hidden className='ml-1 text-err-2'>
+                                *
+                            </span>
                         )}
                     </label>
                 )}
                 {multiline ? (
                     <textarea
-                        id={id}
+                        {...shared}
                         ref={inputRef as React.Ref<HTMLTextAreaElement>}
-                        className='input-field'
-                        value={value ?? ''}
-                        onChange={onChange}
-                        onFocus={onFocus}
-                        onBlur={onBlur}
-                        required={required}
-                        placeholder={placeholder}
                         rows={rows}
                     />
                 ) : (
                     <input
-                        id={id}
+                        {...shared}
                         ref={inputRef as React.Ref<HTMLInputElement>}
-                        className={`input-field ${
-                            type === 'datetime-local'
-                                ? '[&::-webkit-calendar-picker-indicator]:opacity-100 [&::-webkit-calendar-picker-indicator]:brightness-0 [&::-webkit-calendar-picker-indicator]:contrast-200 [&::-webkit-calendar-picker-indicator]:invert-0 [&::-webkit-calendar-picker-indicator]:filter-none'
-                                : ''
-                        }`}
-                        style={
-                            type === 'datetime-local'
-                                ? {
-                                      colorScheme: 'light',
-                                  }
-                                : undefined
-                        }
-                        value={value ?? ''}
-                        onChange={onChange}
-                        onFocus={onFocus}
-                        onBlur={onBlur}
-                        required={required}
-                        placeholder={placeholder}
                         type={type}
                     />
+                )}
+                {hint && (
+                    <p id={`${id}-hint`} className='text-[13px] text-muted-2'>
+                        {hint}
+                    </p>
                 )}
             </div>
         </div>

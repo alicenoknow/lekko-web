@@ -77,8 +77,8 @@ export default function QuestionRenderer({
     const QuestionComponent = QUESTION_COMPONENT_MAP[question.type] ?? null;
 
     return (
-        <div className='border-light-gray w-full rounded-xl border bg-white shadow-sm'>
-            <div className='border-light-gray border-b px-6 py-6 md:px-8 md:py-8'>
+        <div className='w-full rounded-xl border border-line bg-surface text-left'>
+            <div className='border-b border-line p-5'>
                 <QuestionHeader
                     content={question.content}
                     maxPoints={question.points}
@@ -89,7 +89,7 @@ export default function QuestionRenderer({
                 />
             </div>
             <div>
-                <div className='px-6 py-6 md:px-8 md:py-8'>
+                <div className='p-5'>
                     {QuestionComponent && (
                         <QuestionComponent
                             question={question}
@@ -99,7 +99,7 @@ export default function QuestionRenderer({
                         />
                     )}
                 </div>
-                <div className='border-light-gray border-t px-6 py-4 md:px-8 md:py-6'>
+                <div className='border-t border-line px-5 py-4'>
                     <QuestionFooterButtons
                         isSubmitting={isSubmitting}
                         isModified={isModified}
