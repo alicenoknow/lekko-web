@@ -12,7 +12,10 @@ FROM base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-COPY .env .env
+ARG NEXT_PUBLIC_SERVER_URL
+ARG NEXT_PUBLIC_USE_MOCK_API
+ARG NEXT_PUBLIC_FACEBOOK_URL
+ARG SITE_URL
 ENV NODE_OPTIONS="--max-old-space-size=14000"
 RUN pnpm build
 

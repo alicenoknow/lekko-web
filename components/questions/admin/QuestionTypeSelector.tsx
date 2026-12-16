@@ -2,7 +2,7 @@
 
 import { FaPlus } from 'react-icons/fa';
 import ActionButton from '@/components/buttons/ActionButton';
-import DropdownArrow from '@/components/forms/DropdownArrow';
+import NativeSelect from '@/components/forms/NativeSelect';
 import { txt } from '@/nls/texts';
 import React from 'react';
 import { QuestionType } from '@/types/questions';
@@ -24,23 +24,18 @@ const questionOptions: { label: string; value: QuestionType }[] = [
 function QuestionTypeSelector({ selected, setSelected, onAdd }: Props) {
     return (
         <div className='mx-auto flex max-w-sm flex-col gap-4 sm:flex-row sm:items-center sm:gap-6'>
-            <div className='relative'>
-                <select
-                    aria-label='select question type'
-                    className='w-full cursor-pointer appearance-none rounded-lg border border-line-2 bg-surface p-3 pr-12 text-base text-fg focus:border-fg md:p-4 md:pr-16 md:text-xl'
-                    value={selected}
-                    onChange={(e) => {
-                        setSelected(e.target.value as QuestionType);
-                    }}
-                >
-                    {questionOptions.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                        </option>
-                    ))}
-                </select>
-                <DropdownArrow />
-            </div>
+            <NativeSelect
+                aria-label='select question type'
+                className='py-3 focus:border-fg md:py-4 md:pl-4 md:text-xl'
+                value={selected}
+                onChange={(e) => setSelected(e.target.value as QuestionType)}
+            >
+                {questionOptions.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                    </option>
+                ))}
+            </NativeSelect>
             <ActionButton
                 label={
                     <span className='flex items-center gap-2'>

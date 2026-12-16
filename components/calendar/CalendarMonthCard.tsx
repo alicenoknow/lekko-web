@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Chevron from '@/components/ui/Chevron';
 import { CalendarEvent, CALENDAR_TIERS } from '@/types/calendar';
 import {
     buildMonthGrid,
@@ -12,7 +13,7 @@ import { CHIP_CLASS, eventTone, TIER_TONE } from './tierStyles';
 const MAX_CHIPS = 3;
 
 const NAV_BUTTON =
-    'flex size-11 items-center justify-center rounded-lg border border-on-dark/40 text-xl text-on-dark hover:bg-on-dark hover:text-on-lime hover:no-underline';
+    'flex size-11 items-center justify-center rounded-lg border border-on-dark/40 text-on-dark hover:bg-on-dark hover:text-on-lime hover:no-underline';
 
 interface Props {
     /** Displayed month, YYYY-MM. */
@@ -59,7 +60,7 @@ export default function CalendarMonthCard({
                         aria-label={txt.calendar.prevMonth}
                         className={NAV_BUTTON}
                     >
-                        <span aria-hidden>‹</span>
+                        <Chevron direction='left' />
                     </Link>
                     <Heading className='min-w-[150px] text-center text-xl tracking-[1px] uppercase'>
                         {monthLabel(month)}
@@ -71,7 +72,7 @@ export default function CalendarMonthCard({
                         aria-label={txt.calendar.nextMonth}
                         className={NAV_BUTTON}
                     >
-                        <span aria-hidden>›</span>
+                        <Chevron direction='right' />
                     </Link>
                 </nav>
                 <ul

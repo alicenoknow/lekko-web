@@ -1,7 +1,15 @@
 import { USE_MOCK_API } from '@/lib/api/mocks';
-import { mapToplistEvents, mapVenueMap, mapWorldToplist } from './mapping';
-import { mockToplistEvents, mockVenueMap, mockWorldToplist } from './mocks';
+import { POLAND_RANKINGS_URL } from '@/lib/worldRankings';
 import {
+    mapPolishRanking,
+    mapPolishRankingEvents,
+    mapWorldToplistEvents,
+    mapVenueMap,
+    mapWorldToplist,
+} from './mapping';
+import { mockVenueMap } from './mocks';
+import {
+    ToplistSex,
     VenueMap,
     VenueMapCity,
     WorldToplist,
@@ -12,18 +20,23 @@ import {
 // Read-only client for the lekko API (a separate service). Server-side only:
 // `LEKKO_API_URL` is not exposed to the browser.
 //
-// Every call fails soft. When `LEKKO_API_URL` is unset or the request fails,
-// the mock is returned if mocks are on, otherwise `null`, and the caller
-// renders the page without that block.
+// Failed reads return null. Some callers supply mock data or an explicit
+// public origin when LEKKO_API_URL is unset.
 
 const TIMEOUT_MS = 5000;
 const REVALIDATE_SECONDS = 3600;
 
 type Params = Record<string, string>;
 
-/** The `data` of a `{ data, meta }` response, or null on any failure. */
-async function lekkoGet(path: string, params?: Params): Promise<unknown> {
-    const base = process.env.LEKKO_API_URL?.replace(/\/+$/, '');
+async function lekkoGetEnvelope(
+    path: string,
+    params?: Params,
+    fallbackOrigin?: string
+): Promise<{ data?: unknown; pagination?: unknown } | null> {
+    const base = (process.env.LEKKO_API_URL || fallbackOrigin)?.replace(
+        /\/+$/,
+        ''
+    );
     if (!base) return null;
     const query = params ? `?${new URLSearchParams(params)}` : '';
     try {
@@ -34,10 +47,18 @@ async function lekkoGet(path: string, params?: Params): Promise<unknown> {
         });
         if (!res.ok) return null;
         const body: unknown = await res.json();
-        return (body as { data?: unknown } | null)?.data ?? null;
+        return typeof body === 'object' && body !== null ? body : null;
     } catch {
         return null;
     }
+}
+
+async function lekkoGet(
+    path: string,
+    params?: Params,
+    fallbackOrigin?: string
+): Promise<unknown> {
+    return (await lekkoGetEnvelope(path, params, fallbackOrigin))?.data ?? null;
 }
 
 async function load<T>(
@@ -52,20 +73,63 @@ async function load<T>(
     return USE_MOCK_API ? mock() : null;
 }
 
-/** Events that have world toplists (planned endpoint). */
-export function fetchWorldToplistEvents(): Promise<WorldToplistEvent[] | null> {
-    return load('/world-toplists/events', undefined, mapToplistEvents, () =>
-        mockToplistEvents.map((event) => ({ ...event }))
+/** Events with a stored world list matching the selected sex and scope. */
+export async function fetchWorldToplistEvents(
+    selection?: Pick<WorldToplistQuery, 'sex' | 'list' | 'season'>
+): Promise<WorldToplistEvent[] | null> {
+    const data = await lekkoGet(
+        '/world-toplists/lists',
+        undefined,
+        POLAND_RANKINGS_URL
     );
+    return mapWorldToplistEvents(data, selection);
 }
 
-/** One world top 10 (planned endpoint). */
-export function fetchWorldToplist(
+export async function fetchWorldToplist(
     query: WorldToplistQuery
 ): Promise<WorldToplist | null> {
-    return load('/world-toplists', { ...query }, mapWorldToplist, () =>
-        mockWorldToplist(query)
+    const data = await lekkoGet(
+        '/world-toplists',
+        {
+            event: query.event,
+            sex: query.sex,
+            scope: query.list === 'all-time' ? 'all_time' : 'season',
+            ...(query.list === 'season' &&
+                query.season !== undefined && { season: String(query.season) }),
+        },
+        POLAND_RANKINGS_URL
     );
+    const toplist = mapWorldToplist(data);
+    return query.list !== 'season' ||
+        query.season === undefined ||
+        toplist?.season === query.season
+        ? toplist
+        : null;
+}
+
+export async function fetchPolishRankingEvents(sex: ToplistSex) {
+    const data = await lekkoGet('/events', undefined, POLAND_RANKINGS_URL);
+    return mapPolishRankingEvents(data, sex);
+}
+
+export async function fetchPolishRanking(
+    query: WorldToplistQuery,
+    page: number
+) {
+    const envelope = await lekkoGetEnvelope(
+        '/rankings',
+        {
+            event: query.event,
+            sex: query.sex,
+            ranking: query.list,
+            ...(query.list === 'season' &&
+                query.season !== undefined && { season: String(query.season) }),
+            page: String(page),
+            limit: '10',
+        },
+        POLAND_RANKINGS_URL
+    );
+    return mapPolishRanking(envelope);
 }
 
 export function fetchVenueMap(): Promise<VenueMap | null> {

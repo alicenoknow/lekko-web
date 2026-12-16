@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { FaChevronDown } from 'react-icons/fa';
+import Chevron from '@/components/ui/Chevron';
 import { txt } from '@/nls/texts';
 import FormField from '@/components/forms/FormField';
 import ActionButton from '@/components/buttons/ActionButton';
@@ -31,15 +31,10 @@ export default function EventDetailsForm({
                 type='button'
                 aria-expanded={isOpen}
                 onClick={() => setIsOpen((v) => !v)}
-                className='flex min-h-11 w-full items-center justify-between text-left'
+                className='group flex min-h-11 w-full items-center justify-between gap-2 text-left'
             >
                 <h1 className='text-2xl md:text-[30px]'>{txt.events.edit}</h1>
-                <FaChevronDown
-                    className={`text-fg transition-transform duration-300 ${
-                        isOpen ? 'rotate-180' : ''
-                    }`}
-                    size={20}
-                />
+                <Chevron className='group-aria-expanded:rotate-180' />
             </button>
             {isOpen && (
                 <div className='flex flex-col gap-2'>

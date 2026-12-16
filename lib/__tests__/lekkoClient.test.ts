@@ -1,5 +1,10 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { mapVenueMap, mapWorldToplist } from '../lekko/mapping';
+import {
+    mapPolishRanking,
+    mapWorldToplistEvents,
+    mapVenueMap,
+    mapWorldToplist,
+} from '../lekko/mapping';
 import { findVenueCity } from '../lekko/client';
 import { mockVenueMap } from '../lekko/mocks';
 
@@ -64,6 +69,98 @@ describe('lekko mapping', () => {
                 fetched_at: fetchedAt,
             })
         ).toEqual(mapWorldToplist(toplist));
+    });
+
+    it('maps the current world toplist fields and filters the event catalog', () => {
+        expect(
+            mapWorldToplist({
+                ...toplist,
+                scope: 'all_time',
+                rows: [
+                    {
+                        rank: 1,
+                        mark: '10.49',
+                        wind: 0.0,
+                        athleteName: 'Florence Griffith Joyner',
+                        nationality: 'USA',
+                        venue: 'Indianapolis',
+                        resultDate: '1988-07-16',
+                    },
+                ],
+            })
+        ).toMatchObject({
+            list: 'all-time',
+            rows: [
+                {
+                    place: 1,
+                    name: 'Florence Griffith Joyner',
+                    country: 'USA',
+                    date: '1988-07-16',
+                    wind: '0.0',
+                },
+            ],
+        });
+
+        const event = { id: '60m-indoor', name: '60 m (hala)' };
+        expect(
+            mapWorldToplistEvents(
+                [
+                    { sex: 'M', scope: 'all_time', event },
+                    { sex: 'F', scope: 'all_time', event: toplist.event },
+                    { sex: 'F', scope: 'season', event },
+                ],
+                { sex: 'F', list: 'season' }
+            )
+        ).toEqual([event]);
+    });
+
+    it('filters stored world toplists by season', () => {
+        const event = {
+            id: '60m-indoor',
+            name: '60 m (hala)',
+            environment: 'INDOOR',
+        };
+        const stored = [
+            { event: toplist.event, sex: 'F', scope: 'season', season: 2026 },
+            { event, sex: 'F', scope: 'season', season: 2027 },
+        ];
+        expect(
+            mapWorldToplistEvents(stored, {
+                sex: 'F',
+                list: 'season',
+                season: 2027,
+            })
+        ).toEqual([event]);
+        expect(
+            mapWorldToplistEvents(stored, {
+                sex: 'F',
+                list: 'season',
+                season: 2028,
+            })
+        ).toEqual([]);
+    });
+
+    it('maps national rankings with their pagination', () => {
+        expect(
+            mapPolishRanking({
+                data: [
+                    {
+                        rank: 11,
+                        athlete: { name: 'Zawodniczka' },
+                        performance: {
+                            mark: { display: '11.50' },
+                            wind: 0.9,
+                            date: '2026-06-26',
+                            competition: { city: 'Zagreb' },
+                        },
+                    },
+                ],
+                pagination: { page: 2, pageSize: 10, pages: 3, total: 25 },
+            })
+        ).toMatchObject({
+            rows: [{ place: 11, mark: '11.50', wind: '+0.9', venue: 'Zagreb' }],
+            pagination: { prev_page: 1, next_page: 3 },
+        });
     });
 
     it('rejects payloads that are not a toplist', () => {
@@ -151,29 +248,47 @@ describe('lekko client', () => {
         });
         const result = await client.fetchWorldToplist(query);
         expect(fetchMock.mock.calls[0]?.[0]).toBe(
-            'https://lekko.test/api/v1/world-toplists?event=100m&sex=F&list=season'
+            'https://lekko.test/api/v1/world-toplists?event=100m&sex=F&scope=season'
         );
         expect(result?.rows[0]?.name).toBe('A');
     });
 
-    it('does not call the network without LEKKO_API_URL', async () => {
+    it('requests exact season rankings and rejects a different world season', async () => {
+        const fetchMock = stubFetch(json({ data: toplist }));
+        const client = await loadClient({
+            url: 'https://lekko.test/',
+            mocks: false,
+        });
+        expect(
+            await client.fetchWorldToplist({ ...query, season: 2027 })
+        ).toBeNull();
+        await client.fetchPolishRanking({ ...query, season: 2027 }, 2);
+
+        expect(fetchMock.mock.calls[0]?.[0]).toBe(
+            'https://lekko.test/api/v1/world-toplists?event=100m&sex=F&scope=season&season=2027'
+        );
+        expect(fetchMock.mock.calls[1]?.[0]).toBe(
+            'https://lekko.test/api/v1/rankings?event=100m&sex=F&ranking=season&season=2027&page=2&limit=10'
+        );
+    });
+
+    it('uses the public API origin for rankings when LEKKO_API_URL is unset', async () => {
         const fetchMock = stubFetch(json({ data: toplist }));
         const client = await loadClient({ mocks: false });
-        expect(await client.fetchWorldToplist(query)).toBeNull();
-        expect(await client.fetchWorldToplistEvents()).toBeNull();
+        expect((await client.fetchWorldToplist(query))?.rows[0]?.name).toBe(
+            'A'
+        );
+        expect(fetchMock.mock.calls[0]?.[0]).toBe(
+            'https://lekko.space/api/v1/world-toplists?event=100m&sex=F&scope=season'
+        );
+        fetchMock.mockClear();
         expect(await client.fetchVenueMap()).toBeNull();
         expect(await client.fetchVenueCityStats('Chorzów')).toBeNull();
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it('uses the mock without LEKKO_API_URL when mocks are on', async () => {
+    it('still permits venue fixtures without LEKKO_API_URL in mock mode', async () => {
         const client = await loadClient({ mocks: true });
-        const result = await client.fetchWorldToplist(query);
-        expect(result?.rows).toHaveLength(10);
-        expect(result?.rows[0]?.name).toMatch(/Przykładowa/);
-        expect(
-            (await client.fetchWorldToplistEvents())?.length
-        ).toBeGreaterThan(0);
         expect((await client.fetchVenueCityStats('Chorzów'))?.city.city).toBe(
             'Chorzów'
         );
@@ -203,7 +318,7 @@ describe('lekko client', () => {
         expect(await off.fetchVenueMap()).toBeNull();
 
         const on = await loadClient({ url: 'https://lekko.test', mocks: true });
-        expect((await on.fetchWorldToplist(query))?.rows).toHaveLength(10);
+        expect(await on.fetchWorldToplist(query)).toBeNull();
         expect((await on.fetchVenueMap())?.venues.length).toBeGreaterThan(0);
     });
 });

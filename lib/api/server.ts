@@ -4,7 +4,13 @@ import {
     fetchCalendarEventById,
     fetchCalendarEvents,
 } from '@/lib/api/calendar';
-import { fetchNews, fetchNewsBySlug } from '@/lib/api/news';
+import {
+    fetchNews,
+    fetchNewsBySlug,
+    NEWS_PAGE_SIZE,
+    paginateNews,
+} from '@/lib/api/news';
+import { filterNewsByQuery } from '@/lib/news';
 import { NewsCategory, NewsListItem } from '@/types/news';
 
 // Cached readers for server components. Admin pages keep calling the API
@@ -12,7 +18,6 @@ import { NewsCategory, NewsListItem } from '@/types/news';
 
 /** How long server-rendered public content may be served from cache. */
 const REVALIDATE_SECONDS = 300;
-const MAX_NEWS_PAGES = 200;
 
 export const getNews = unstable_cache(
     (page: number, category?: NewsCategory) => fetchNews(page, category),
@@ -54,14 +59,27 @@ export function soft<T>(promise: Promise<T>): Promise<T | null> {
 }
 
 /** Every published post, walking the paginated list. */
-export async function getAllPublishedNews(): Promise<NewsListItem[]> {
-    const posts: NewsListItem[] = [];
-    for (let page = 1; page <= MAX_NEWS_PAGES; page++) {
-        const { data, pagination_info } = await getNews(page);
+export async function getAllPublishedNews(
+    category?: NewsCategory
+): Promise<NewsListItem[]> {
+    const firstPage = await getNews(1, category);
+    const posts = [...firstPage.data];
+    for (let page = 2; page <= firstPage.pagination_info.total_pages; page++) {
+        const { data } = await getNews(page, category);
+        if (data.length === 0) break;
         posts.push(...data);
-        if (pagination_info.next_page === null || data.length === 0) break;
     }
     return posts;
+}
+
+/** Filter the published archive before cutting a page of search results. */
+export async function searchPublishedNews(
+    query: string,
+    page: number,
+    category?: NewsCategory
+) {
+    const posts = await getAllPublishedNews(category);
+    return paginateNews(filterNewsByQuery(posts, query), page, NEWS_PAGE_SIZE);
 }
 
 /**

@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import Form, { type FormProps } from 'next/form';
 
-type Props = Omit<React.FormHTMLAttributes<HTMLFormElement>, 'onChange'>;
+type Props = Omit<FormProps, 'action' | 'onChange'> & { action: string };
 
 /**
  * GET form that submits as soon as one of its selects changes. Without
@@ -10,7 +10,7 @@ type Props = Omit<React.FormHTMLAttributes<HTMLFormElement>, 'onChange'>;
  */
 export default function AutoSubmitForm({ children, ...rest }: Props) {
     return (
-        <form
+        <Form
             {...rest}
             onChange={(event) => {
                 if (event.target instanceof HTMLSelectElement)
@@ -18,6 +18,6 @@ export default function AutoSubmitForm({ children, ...rest }: Props) {
             }}
         >
             {children}
-        </form>
+        </Form>
     );
 }

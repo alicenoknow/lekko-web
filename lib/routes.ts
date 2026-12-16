@@ -25,10 +25,15 @@ export function venuePath(slug: string): string {
     return `${ROUTES.venues}/${encodeURIComponent(slug)}`;
 }
 
-/** List path for a page and an optional category filter. */
-export function newsListPath(page = 1, category?: string): string {
+/** List path with optional category and search filters. */
+export function newsListPath(
+    page = 1,
+    category?: string,
+    searchTerm?: string
+): string {
     const query = new URLSearchParams();
     if (category) query.set('kategoria', category);
+    if (searchTerm) query.set('szukaj', searchTerm);
     if (page > 1) query.set('page', String(page));
     const search = query.toString();
     return search ? `${ROUTES.news}?${search}` : ROUTES.news;

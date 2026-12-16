@@ -1,36 +1,22 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { connection } from 'next/server';
-import CalendarMonthCard from '@/components/calendar/CalendarMonthCard';
-import { CHIP_CLASS } from '@/components/calendar/tierStyles';
+import { CHIP_CLASS, isChampionship } from '@/components/calendar/tierStyles';
 import HeroTrack from '@/components/home/HeroTrack';
 import NewsCard from '@/components/news/NewsCard';
-import NewsCategoryBadge from '@/components/news/NewsCategoryBadge';
 import ArrowLink from '@/components/ui/ArrowLink';
 import { buttonClass } from '@/components/ui/Button';
 import { EmptyState } from '@/components/EmptyState';
 import FilterPills from '@/components/ui/FilterPills';
 import { SectionHeader } from '@/components/ui/Page';
-import {
-    getBroadcasts,
-    getCalendarEvents,
-    getNews,
-    soft,
-} from '@/lib/api/server';
-import { addDays, formatDayHeading, formatTime } from '@/lib/broadcasts';
-import { buildMonthGrid, upcomingEvents } from '@/lib/calendar';
+import { getCalendarEvents, getNews, soft } from '@/lib/api/server';
+import { addDays } from '@/lib/broadcasts';
+import { upcomingEvents } from '@/lib/calendar';
 import { formatDayMonth, todayIsoDate } from '@/lib/dateUtils';
 import { NEWS_LIST_FILTERS, newsCategoryPlural } from '@/lib/newsCategories';
-import {
-    calendarEventAnchor,
-    calendarPath,
-    newsListPath,
-    newsPostPath,
-    ROUTES,
-} from '@/lib/routes';
+import { newsListPath, newsPostPath, ROUTES } from '@/lib/routes';
 import { seasonYear } from '@/lib/season';
 import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME } from '@/lib/seo';
-import { isChampionship } from '@/components/calendar/tierStyles';
 import { txt } from '@/nls/texts';
 
 const t = txt.home;
@@ -49,20 +35,10 @@ export default async function Home() {
     // "Today" drives every block: render per request, not at build.
     await connection();
     const today = todayIsoDate();
-    const month = today.slice(0, 7);
-    const weeks = buildMonthGrid(month);
 
-    // Every block is optional: the page still renders when one call fails.
-    const [news, monthEvents, laterEvents, weekBroadcasts] = await Promise.all([
+    const [news, laterEvents] = await Promise.all([
         soft(getNews(1)),
-        soft(
-            getCalendarEvents(
-                weeks[0]![0]!.date,
-                weeks[weeks.length - 1]![6]!.date
-            )
-        ),
         soft(getCalendarEvents(today, addDays(today, UPCOMING_DAYS))),
-        soft(getBroadcasts(today, addDays(today, 6))),
     ]);
 
     const posts = news?.data ?? [];
@@ -74,9 +50,6 @@ export default async function Home() {
         0,
         UPCOMING_COUNT
     );
-    const broadcasts = [...(weekBroadcasts?.data ?? [])].sort(
-        (a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at)
-    );
     const season = seasonYear(today);
 
     return (
@@ -87,7 +60,6 @@ export default async function Home() {
                     <div className='flex min-w-0 flex-[0_1_560px] flex-col items-start gap-4'>
                         {lead ? (
                             <>
-                                <NewsCategoryBadge category={lead.category} />
                                 <h1 className='text-4xl leading-[1.05] uppercase [overflow-wrap:anywhere] sm:text-[52px]'>
                                     {lead.title}
                                 </h1>
@@ -121,29 +93,31 @@ export default async function Home() {
                 </div>
                 {upcoming.length > 0 && (
                     <div className='relative border-t border-on-dark/15 bg-ink-deep'>
-                        <div className='mx-auto flex max-w-[1120px] flex-wrap items-center gap-x-7 gap-y-2.5 px-4 py-3.5 text-left sm:px-6'>
+                        <div className='mx-auto grid max-w-[1120px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-2 text-left sm:px-6 lg:grid-cols-[auto_minmax(0,1fr)_auto]'>
                             <h2 className='font-sans text-xs font-bold tracking-[1px] text-lime uppercase'>
                                 {t.upcoming}
                             </h2>
-                            <ul className='contents'>
+                            <ul className='col-span-2 col-start-1 row-start-2 grid gap-x-4 gap-y-2 pb-2 sm:auto-cols-fr sm:grid-flow-col lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:pb-0'>
                                 {upcoming.map((event) => (
                                     <li
                                         key={event.id}
-                                        className='flex items-center gap-2 text-[15px]'
+                                        className='flex min-w-0 items-center gap-2 text-[15px] leading-tight'
                                     >
                                         <time
                                             dateTime={event.start_date}
-                                            className={`rounded-md px-2 py-[3px] text-xs font-bold uppercase ${isChampionship(event) ? CHIP_CLASS.lime : 'bg-on-dark text-on-lime'}`}
+                                            className={`shrink-0 rounded-md px-2 py-[3px] text-xs font-bold whitespace-nowrap uppercase ${isChampionship(event) ? CHIP_CLASS.lime : 'bg-on-dark text-on-lime'}`}
                                         >
                                             {formatDayMonth(event.start_date)}
                                         </time>
-                                        <strong>{event.name}</strong>
+                                        <strong className='min-w-0 [overflow-wrap:anywhere]'>
+                                            {event.name}
+                                        </strong>
                                     </li>
                                 ))}
                             </ul>
                             <ArrowLink
                                 href={ROUTES.calendar}
-                                className='sm:ml-auto'
+                                className='col-start-2 row-start-1 justify-self-end whitespace-nowrap lg:col-start-3'
                             >
                                 {t.fullCalendar}
                             </ArrowLink>
@@ -155,27 +129,22 @@ export default async function Home() {
             <div className='mx-auto flex w-full max-w-[1120px] flex-col gap-14 px-4 pt-12 pb-16 text-left sm:px-6'>
                 <section className='flex flex-col gap-5'>
                     <SectionHeader title={txt.news.title}>
-                        <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
-                            <ArrowLink href={ROUTES.news}>
-                                {t.allArticles}
-                            </ArrowLink>
-                            <FilterPills
-                                label={txt.news.filterLabel}
-                                options={[
-                                    {
-                                        href: ROUTES.news,
-                                        label: t.latest,
-                                        active: true,
-                                    },
-                                    ...NEWS_LIST_FILTERS.filter(
-                                        (c) => c !== 'transmisje'
-                                    ).map((category) => ({
-                                        href: newsListPath(1, category),
-                                        label: newsCategoryPlural(category),
-                                    })),
-                                ]}
-                            />
-                        </div>
+                        <FilterPills
+                            label={txt.news.filterLabel}
+                            options={[
+                                {
+                                    href: ROUTES.news,
+                                    label: t.latest,
+                                    active: true,
+                                },
+                                ...NEWS_LIST_FILTERS.filter(
+                                    (c) => c !== 'transmisje'
+                                ).map((category) => ({
+                                    href: newsListPath(1, category),
+                                    label: newsCategoryPlural(category),
+                                })),
+                            ]}
+                        />
                     </SectionHeader>
                     {cards.length === 0 ? (
                         <EmptyState message={txt.news.empty} />
@@ -189,65 +158,6 @@ export default async function Home() {
                                 />
                             ))}
                         </div>
-                    )}
-                </section>
-
-                {monthEvents && (
-                    <section className='flex flex-col gap-5'>
-                        <SectionHeader title={txt.calendar.title}>
-                            <ArrowLink href={ROUTES.calendar}>
-                                {t.calendarLink}
-                            </ArrowLink>
-                        </SectionHeader>
-                        <CalendarMonthCard
-                            month={month}
-                            events={monthEvents.data}
-                            today={today}
-                            headingLevel='h3'
-                            monthHref={(key) => calendarPath(key, month)}
-                            eventHref={(event) =>
-                                `${ROUTES.calendar}#${calendarEventAnchor(event.id)}`
-                            }
-                        />
-                    </section>
-                )}
-
-                <section className='flex flex-col gap-5'>
-                    <SectionHeader title={t.broadcastsWeek}>
-                        <ArrowLink href={ROUTES.broadcasts}>
-                            {t.allBroadcasts}
-                        </ArrowLink>
-                    </SectionHeader>
-                    {broadcasts.length === 0 ? (
-                        <EmptyState message={t.noBroadcasts} />
-                    ) : (
-                        <ul className='overflow-hidden rounded-xl border border-line bg-surface'>
-                            {broadcasts.map((broadcast) => (
-                                <li
-                                    key={broadcast.id}
-                                    className='flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line px-5 py-4 last:border-b-0'
-                                >
-                                    <time
-                                        dateTime={broadcast.starts_at}
-                                        className='flex-[0_0_190px] font-bold first-letter:uppercase'
-                                    >
-                                        {formatDayHeading(
-                                            todayIsoDate(
-                                                new Date(broadcast.starts_at)
-                                            )
-                                        )}{' '}
-                                        · {formatTime(broadcast.starts_at)}
-                                    </time>
-                                    <span className='min-w-0 flex-[999_1_260px] text-[17px] font-bold'>
-                                        {broadcast.event.name},{' '}
-                                        {broadcast.event.location}
-                                    </span>
-                                    <span className='rounded-md bg-ground px-2.5 py-1 text-sm'>
-                                        {broadcast.channel}
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
                     )}
                 </section>
 
@@ -287,58 +197,6 @@ export default async function Home() {
                                 {t.seasonLead}
                             </span>
                         </Link>
-                    </div>
-                </section>
-
-                <section className='flex flex-col gap-5'>
-                    <SectionHeader title={t.fun} />
-                    <div className='flex flex-wrap gap-5'>
-                        <div className='flex min-w-0 flex-[2_1_420px] flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-fg bg-surface p-6'>
-                            <div className='flex min-w-0 flex-[1_1_240px] flex-col gap-1.5'>
-                                <h3 className='font-sans text-[22px] font-bold uppercase'>
-                                    {txt.typer}
-                                </h3>
-                                <p className='text-[15px] leading-snug text-muted-2'>
-                                    {t.typerLead}
-                                </p>
-                            </div>
-                            <Link
-                                href={ROUTES.typer}
-                                className={buttonClass('primary', 'lg')}
-                            >
-                                {t.typerCta}
-                            </Link>
-                        </div>
-                        <div className='flex min-w-0 flex-[1_1_240px] flex-col gap-1.5 rounded-xl border border-line bg-surface p-6'>
-                            <h3 className='font-sans text-lg font-bold uppercase'>
-                                {t.funCardTitle}
-                            </h3>
-                            <p className='text-[15px] leading-snug text-muted-2'>
-                                {t.funCardLead}
-                            </p>
-                            <Link
-                                href={ROUTES.fun}
-                                className='mt-auto flex min-h-11 items-end text-sm font-bold uppercase'
-                                aria-label={`${t.see}: ${t.funCardTitle}`}
-                            >
-                                {t.see}
-                            </Link>
-                        </div>
-                        <div className='flex min-w-0 flex-[1_1_240px] flex-col gap-1.5 rounded-xl border border-line bg-surface p-6'>
-                            <h3 className='font-sans text-lg font-bold uppercase'>
-                                {txt.nav.other}
-                            </h3>
-                            <p className='text-[15px] leading-snug text-muted-2'>
-                                {t.otherCardLead}
-                            </p>
-                            <Link
-                                href={ROUTES.other}
-                                className='mt-auto flex min-h-11 items-end text-sm font-bold uppercase'
-                                aria-label={`${t.see}: ${txt.nav.other}`}
-                            >
-                                {t.see}
-                            </Link>
-                        </div>
                     </div>
                 </section>
             </div>

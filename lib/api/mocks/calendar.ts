@@ -84,10 +84,10 @@ export const mockCalendarEvents: CalendarEvent[] = [
         country: 'GBR',
         category: 'championship',
         details_url: null,
-        results_url: 'https://lekko.space',
+        results_url: null,
         environment: 'outdoor',
         tier: 'championship',
-        lekko_competition_slugs: ['mistrzostwa-europy-2026'],
+        lekko_competition_slugs: ['27-mistrzostwa-europy-2026'],
         medal_note: 'Polska: 2 złote, 1 srebrny, 3 brązowe',
     },
     {
@@ -100,10 +100,12 @@ export const mockCalendarEvents: CalendarEvent[] = [
         country: 'POL',
         category: 'meeting',
         details_url: null,
-        results_url: 'https://lekko.space',
+        results_url: null,
         environment: 'outdoor',
         tier: 'diamond_league',
-        lekko_competition_slugs: [],
+        lekko_competition_slugs: [
+            '17-memorial-kamili-skolimowskiej-2026-08-23',
+        ],
         medal_note: null,
     },
     {

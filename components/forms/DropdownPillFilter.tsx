@@ -6,7 +6,8 @@ import {
     ListboxOption,
     ListboxOptions,
 } from '@headlessui/react';
-import { FaChevronDown, FaCheck } from 'react-icons/fa';
+import { FaCheck } from 'react-icons/fa';
+import Chevron from '@/components/ui/Chevron';
 import { txt } from '@/nls/texts';
 import React, { useCallback } from 'react';
 
@@ -59,14 +60,14 @@ function DropdownPillFilter({
                 {({ open }) => (
                     <div className='relative inline-block w-full text-left'>
                         <ListboxButton
-                            className={`flex min-h-12 w-full items-center justify-between rounded-lg border px-2 py-2 text-sm shadow-sm focus:outline-none ${
+                            className={`group flex min-h-12 w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm shadow-sm focus:outline-none ${
                                 disabled
                                     ? 'cursor-not-allowed bg-chip text-muted-2'
                                     : 'bg-surface'
                             }`}
                         >
                             {getLabel()}
-                            <FaChevronDown className='ml-2 h-4 w-4' />
+                            <Chevron className='group-aria-expanded:rotate-180' />
                         </ListboxButton>
                         <ListboxOptions
                             anchor='bottom start'

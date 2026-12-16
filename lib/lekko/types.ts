@@ -1,12 +1,16 @@
+import type { PaginationInfo } from '@/types/pagination';
+
 export type ToplistSex = 'M' | 'F';
 export type ToplistKind = 'all-time' | 'season';
 
 export interface WorldToplistEvent {
     id: string;
     name: string;
+    environment?: 'INDOOR' | 'OUTDOOR';
+    category?: string;
 }
 
-export interface WorldToplistRow {
+export interface RankingRow {
     place: number;
     mark: string;
     wind: string | null;
@@ -23,13 +27,19 @@ export interface WorldToplist {
     season: number | null;
     sourceUrl: string;
     fetchedAt: string;
-    rows: WorldToplistRow[];
+    rows: RankingRow[];
+}
+
+export interface PolishRanking {
+    rows: RankingRow[];
+    pagination: PaginationInfo;
 }
 
 export interface WorldToplistQuery {
     event: string;
     sex: ToplistSex;
     list: ToplistKind;
+    season?: number;
 }
 
 export interface VenueMapSeason {

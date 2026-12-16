@@ -43,6 +43,10 @@
         "readSummary": "Czytaj podsumowanie",
         "all": "Wszystkie",
         "filterLabel": "Kategorie artykułów",
+        "searchLabel": "Szukaj artykułów",
+        "search": "Szukaj",
+        "clearSearch": "Wyczyść",
+        "emptySearch": "Nie znaleziono artykułów pasujących do wyszukiwania.",
         "summaries": "Podsumowania tygodnia",
         "nextEvent": "Najbliższa impreza",
         "calendarLink": "Kalendarz",
@@ -121,9 +125,7 @@
         "legend": "Legenda",
         "broadcast": "Transmisja",
         "todayLabel": "dziś",
-        "polishMeetings": "Polskie mityngi",
-        "polishMeetingsLead": "Pełna lista krajowych zawodów z wynikami jest na lekko.space.",
-        "openLekko": "Otwórz lekko.space",
+        "polishAthletesSummary": "Zobacz podsumowanie startów Polaków",
         "backToToday": "Bieżący miesiąc",
         "filters": {
             "label": "Filtry kalendarza",
@@ -391,11 +393,13 @@
     },
     "worldRankings": {
         "title": "Rankingi",
-        "description": "Światowe listy najlepszych wyników w lekkoatletyce: top 10 wszech czasów i sezonu w każdej konkurencji.",
+        "description": "Światowe i polskie rankingi lekkoatletyczne według konkurencji, płci i okresu.",
         "tabs": {
-            "label": "Zakres rankingu",
-            "allTime": "Świat: wszech czasów",
-            "season": "Świat: sezon",
+            "label": "Okres rankingu",
+            "regionLabel": "Zakres rankingu",
+            "allTime": "Wszech czasów",
+            "season": "Sezon",
+            "world": "Świat",
             "poland": "Polska"
         },
         "sexLabel": "Płeć",
@@ -414,6 +418,8 @@
         "eventLabel": "Konkurencja",
         "headingAllTime": "top 10 wszech czasów",
         "headingSeason": "top 10 sezonu",
+        "polandHeadingAllTime": "polski ranking wszech czasów",
+        "polandHeadingSeason": "polski ranking sezonu",
         "columns": {
             "place": "Poz.",
             "mark": "Wynik",
@@ -428,15 +434,9 @@
         "empty": "Brak wyników na tej liście.",
         "unavailable": "Ranking jest chwilowo niedostępny.",
         "heading": "Rankingi i statystyki",
-        "lead": "10 najlepszych wyników w każdej konkurencji: światowe tabele wszech czasów i bieżącego sezonu. Polskie tabele prowadzi lekko.space.",
-        "fullStats": "Pełne statystyki",
-        "show": "Pokaż",
-        "polandCard": {
-            "label": "Polska",
-            "title": "Polskie tabele i profile zawodników",
-            "lead": "Rankingi sezonu, tabele wszech czasów, kluby i historia startów każdego zawodnika.",
-            "cta": "Otwórz lekko.space"
-        }
+        "lead": "Światowe top 10 i polskie rankingi sezonu oraz wszech czasów.",
+        "moreStats": "Pełne statystyki na lekko.space",
+        "show": "Pokaż"
     },
     "venues": {
         "title": "Stadiony",
@@ -511,24 +511,12 @@
         "heroFallbackLead": "Aktualności, kalendarz zawodów, transmisje i typer lekkoatletyczny.",
         "upcoming": "Najbliższe imprezy",
         "fullCalendar": "Cały kalendarz",
-        "allArticles": "Wszystkie artykuły",
         "latest": "Najnowsze",
-        "calendarLink": "Lista imprez",
-        "broadcastsWeek": "Transmisje w tym tygodniu",
-        "allBroadcasts": "Wszystkie transmisje",
-        "noBroadcasts": "W tym tygodniu nie ma zaplanowanych transmisji.",
         "more": "Więcej na stronie",
         "rankingsLead": "Światowe top 10 każdej konkurencji i polskie tabele z lekko.space.",
         "venuesLead": "Obiekty lekkoatletyczne: opis i statystyki zawodów.",
         "seasonTitle": "Sezon {year}",
         "seasonLead": "Najważniejsze mityngi i imprezy mistrzowskie.",
-        "fun": "Rozrywka",
-        "typerLead": "Typuj wyniki najbliższych zawodów i walcz o miejsce w rankingu graczy.",
-        "typerCta": "Typuj",
-        "funCardTitle": "Książki, filmy, gry",
-        "funCardLead": "Polecenia redakcji i recenzje.",
-        "otherCardLead": "Rozmowy, wywiady i dłuższe formy.",
-        "see": "Zobacz",
         "facebook": "Grupa na Facebooku"
     },
     "user": {
@@ -873,8 +861,7 @@
     "footer": {
         "privacy": "Polityka prywatności",
         "terms": "Regulamin",
-        "rights": "Wszystkie prawa zastrzeżone",
-        "builtBy": "Wykonanie"
+        "rights": "Wszystkie prawa zastrzeżone"
     },
     "notFound": {
         "title": "Nie ma takiej strony",
@@ -884,20 +871,19 @@
     "season": {
         "title": "Sezon {year}",
         "heading": "Sezon",
-        "description": "Sezon lekkoatletyczny {year} w jednym miejscu: imprezy mistrzowskie, najważniejsze mityngi i oś sezonu.",
-        "lead": "Wszystko o sezonie w jednym miejscu: imprezy mistrzowskie i najważniejsze mityngi.",
+        "description": "Oś sezonu lekkoatletycznego {year}, najważniejsze imprezy oraz polskie i światowe rankingi.",
+        "lead": "Najważniejsze imprezy i rankingi bieżącego sezonu.",
         "scopeLabel": "Część sezonu",
         "all": "Cały sezon",
         "timeline": "Oś sezonu",
         "indoor": "Sezon halowy",
         "outdoor": "Sezon letni",
         "fullCalendar": "Pełny kalendarz",
-        "championships": "Imprezy mistrzowskie",
-        "meetings": "Mityngi",
         "empty": "Kalendarz tego sezonu jest jeszcze pusty.",
         "emptyScope": "Brak imprez w tej części sezonu.",
-        "error": "Nie udało się wczytać sezonu.",
-        "inCalendar": "W kalendarzu",
+        "error": "Nie udało się wczytać osi sezonu.",
+        "statsTitle": "Statystyki sezonu",
+        "statsLoading": "Wczytywanie statystyk sezonu…",
         "monthsShort": [
             "Sty",
             "Lut",
