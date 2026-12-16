@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { memo } from 'react';
+import ArrowLink from '@/components/ui/ArrowLink';
 import Badge from '@/components/ui/Badge';
 import { buttonClass } from '@/components/ui/Button';
 import DateTile from '@/components/ui/DateTile';
@@ -17,6 +18,24 @@ interface Props {
     hasBroadcast?: boolean;
 }
 
+function competitionSummaryUrl(event: CalendarEvent): string | undefined {
+    const directLink = [event.details_url, event.results_url].find(
+        (url) =>
+            url &&
+            /^https?:\/\/(?:www\.)?lekko\.space\/competitions\/[^/?#]+\/?(?:[?#]|$)/i.test(
+                url
+            )
+    );
+    if (directLink) return directLink;
+
+    const slug = event.lekko_competition_slugs
+        ?.find((value) => value.trim())
+        ?.trim();
+    return slug
+        ? `https://lekko.space/competitions/${encodeURIComponent(slug)}`
+        : undefined;
+}
+
 function CalendarEventItem({ event, isPast = false, hasBroadcast }: Props) {
     const championship = isChampionship(event);
     const tone = eventTone(event);
@@ -26,6 +45,11 @@ function CalendarEventItem({ event, isPast = false, hasBroadcast }: Props) {
             ? event.end_date
             : null;
     const outline = buttonClass('outline', 'sm');
+    const summaryUrl = competitionSummaryUrl(event);
+    const detailsUrl =
+        event.details_url === summaryUrl ? null : event.details_url;
+    const resultsUrl =
+        event.results_url === summaryUrl ? null : event.results_url;
 
     return (
         <li
@@ -75,17 +99,26 @@ function CalendarEventItem({ event, isPast = false, hasBroadcast }: Props) {
                 {event.medal_note && (
                     <p className='text-sm text-muted-2'>{event.medal_note}</p>
                 )}
+                {summaryUrl && (
+                    <ArrowLink
+                        href={summaryUrl}
+                        external
+                        className='self-start'
+                    >
+                        {txt.calendar.polishAthletesSummary}
+                    </ArrowLink>
+                )}
             </div>
-            {(hasBroadcast || event.details_url || event.results_url) && (
+            {(hasBroadcast || detailsUrl || resultsUrl) && (
                 <div className='flex flex-wrap gap-2'>
                     {hasBroadcast && (
                         <Link href={ROUTES.broadcasts} className={outline}>
                             {txt.calendar.broadcast}
                         </Link>
                     )}
-                    {event.details_url && (
+                    {detailsUrl && (
                         <a
-                            href={event.details_url}
+                            href={detailsUrl}
                             target='_blank'
                             rel='noopener noreferrer'
                             className={outline}
@@ -93,9 +126,9 @@ function CalendarEventItem({ event, isPast = false, hasBroadcast }: Props) {
                             {txt.calendar.details}
                         </a>
                     )}
-                    {event.results_url && (
+                    {resultsUrl && (
                         <a
-                            href={event.results_url}
+                            href={resultsUrl}
                             target='_blank'
                             rel='noopener noreferrer'
                             className={outline}

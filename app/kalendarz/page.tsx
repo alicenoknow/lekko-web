@@ -3,9 +3,9 @@ import Link from 'next/link';
 import CalendarEventItem from '@/components/calendar/CalendarEventItem';
 import CalendarMonthCard from '@/components/calendar/CalendarMonthCard';
 import { EmptyState } from '@/components/EmptyState';
+import NativeSelect from '@/components/forms/NativeSelect';
 import AutoSubmitForm from '@/components/ui/AutoSubmitForm';
-import { buttonClass, ButtonLink } from '@/components/ui/Button';
-import Card from '@/components/ui/Card';
+import { buttonClass } from '@/components/ui/Button';
 import { Page } from '@/components/ui/Page';
 import { getBroadcasts, getCalendarEvents, soft } from '@/lib/api/server';
 import {
@@ -22,7 +22,6 @@ import { todayIsoDate } from '@/lib/dateUtils';
 import { calendarEventAnchor, calendarPath, ROUTES } from '@/lib/routes';
 import { seasonBounds, seasonYear } from '@/lib/season';
 import { pageTitle, SITE_NAME } from '@/lib/seo';
-import { POLAND_RANKINGS_URL } from '@/lib/worldRankings';
 import { CALENDAR_TIERS, CalendarEvent } from '@/types/calendar';
 import { txt } from '@/nls/texts';
 
@@ -41,8 +40,6 @@ export const metadata: Metadata = {
 };
 
 type SearchParams = { [key: string]: string | string[] | undefined };
-
-const SELECT_CLASS = 'field-input min-h-11 w-auto py-2 text-sm';
 
 /** The month to show: `month` wins unless another season was picked. */
 function resolveMonth(params: SearchParams, currentMonth: string): string {
@@ -132,16 +129,15 @@ export default async function CalendarPage({
                 </h1>
                 <AutoSubmitForm
                     action={ROUTES.calendar}
-                    method='get'
                     aria-label={txt.calendar.filters.label}
                     className='flex flex-wrap items-center gap-2'
                 >
                     <input type='hidden' name='month' value={month} />
-                    <select
+                    <NativeSelect
+                        className='w-auto py-2 text-sm'
                         name='sezon'
                         aria-label={txt.calendar.filters.season}
                         defaultValue={season}
-                        className={SELECT_CLASS}
                     >
                         {seasons.map((year) => (
                             <option key={year} value={year}>
@@ -151,12 +147,12 @@ export default async function CalendarPage({
                                 )}
                             </option>
                         ))}
-                    </select>
-                    <select
+                    </NativeSelect>
+                    <NativeSelect
+                        className='w-auto py-2 text-sm'
                         name='miejsce'
                         aria-label={txt.calendar.filters.place}
                         defaultValue={filters.place ?? ''}
-                        className={SELECT_CLASS}
                     >
                         <option value=''>
                             {txt.calendar.filters.allPlaces}
@@ -166,12 +162,12 @@ export default async function CalendarPage({
                                 {txt.calendar.places[place]}
                             </option>
                         ))}
-                    </select>
-                    <select
+                    </NativeSelect>
+                    <NativeSelect
+                        className='w-auto py-2 text-sm'
                         name='klasa'
                         aria-label={txt.calendar.filters.tier}
                         defaultValue={filters.tier ?? ''}
-                        className={SELECT_CLASS}
                     >
                         <option value=''>
                             {txt.calendar.filters.allTiers}
@@ -181,7 +177,7 @@ export default async function CalendarPage({
                                 {txt.calendar.tiers[tier]}
                             </option>
                         ))}
-                    </select>
+                    </NativeSelect>
                     <noscript>
                         <button
                             type='submit'
@@ -211,63 +207,42 @@ export default async function CalendarPage({
                 </Link>
             )}
 
-            <div className='flex flex-wrap items-start gap-7 pt-2'>
-                <div className='flex min-w-0 flex-[999_1_560px] flex-col gap-7'>
+            <div className='flex flex-col gap-7 pt-2'>
+                <section className='flex flex-col gap-3'>
+                    <h2 className='text-xl uppercase'>
+                        {txt.calendar.eventsIn.replace(
+                            '{month}',
+                            monthLabel(month).toLowerCase()
+                        )}
+                    </h2>
+                    {monthEvents.length === 0 ? (
+                        <EmptyState
+                            message={
+                                filtered
+                                    ? txt.calendar.emptyFiltered
+                                    : txt.calendar.emptyMonth
+                            }
+                        />
+                    ) : (
+                        <EventList
+                            events={monthEvents}
+                            today={today}
+                            withBroadcast={withBroadcast}
+                        />
+                    )}
+                </section>
+                {later.length > 0 && (
                     <section className='flex flex-col gap-3'>
                         <h2 className='text-xl uppercase'>
-                            {txt.calendar.eventsIn.replace(
-                                '{month}',
-                                monthLabel(month).toLowerCase()
-                            )}
+                            {txt.calendar.laterInSeason}
                         </h2>
-                        {monthEvents.length === 0 ? (
-                            <EmptyState
-                                message={
-                                    filtered
-                                        ? txt.calendar.emptyFiltered
-                                        : txt.calendar.emptyMonth
-                                }
-                            />
-                        ) : (
-                            <EventList
-                                events={monthEvents}
-                                today={today}
-                                withBroadcast={withBroadcast}
-                            />
-                        )}
+                        <EventList
+                            events={later}
+                            today={today}
+                            withBroadcast={withBroadcast}
+                        />
                     </section>
-                    {later.length > 0 && (
-                        <section className='flex flex-col gap-3'>
-                            <h2 className='text-xl uppercase'>
-                                {txt.calendar.laterInSeason}
-                            </h2>
-                            <EventList
-                                events={later}
-                                today={today}
-                                withBroadcast={withBroadcast}
-                            />
-                        </section>
-                    )}
-                </div>
-
-                <aside className='flex min-w-0 flex-[1_1_300px] flex-col gap-4 lg:pt-10'>
-                    <Card className='flex flex-col items-start gap-3'>
-                        <h2 className='text-xl'>
-                            {txt.calendar.polishMeetings}
-                        </h2>
-                        <p className='text-sm leading-normal text-muted'>
-                            {txt.calendar.polishMeetingsLead}
-                        </p>
-                        <ButtonLink
-                            href={POLAND_RANKINGS_URL}
-                            external
-                            variant='outline'
-                            size='sm'
-                        >
-                            {txt.calendar.openLekko}
-                        </ButtonLink>
-                    </Card>
-                </aside>
+                )}
             </div>
         </Page>
     );

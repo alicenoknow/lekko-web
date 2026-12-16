@@ -1,29 +1,18 @@
 import Link from 'next/link';
+import { FaFacebook } from 'react-icons/fa';
 import { ROUTES } from '@/lib/routes';
 import { txt } from '@/nls/texts';
-
-const founder = 'Krystian Wieteska';
-
-const creators = [
-    { name: 'Alicja Niewiadomska', github: 'https://github.com/alicenoknow' },
-    { name: 'Filip Juza', github: 'https://github.com/filipio' },
-];
 
 const FACEBOOK_URL =
     process.env.NEXT_PUBLIC_FACEBOOK_URL ||
     'https://www.facebook.com/groups/715213372162917/';
 
 const LINK =
-    'inline-flex min-h-11 items-center text-on-dark-muted hover:text-on-dark';
+    'inline-flex min-h-8 items-center text-on-dark-muted hover:text-on-dark';
 
 const Footer = () => (
-    <footer className='bg-ink px-4 py-4 text-center text-sm text-on-dark-muted sm:px-6'>
-        <ul className='flex flex-wrap items-center justify-center gap-x-5'>
-            <li>
-                <Link href={ROUTES.home} className={LINK}>
-                    {txt.title}
-                </Link>
-            </li>
+    <footer className='flex flex-wrap items-center justify-center gap-x-6 bg-ink px-4 py-2 text-center text-[13px] text-on-dark-muted sm:justify-between sm:px-6'>
+        <ul className='flex flex-wrap items-center justify-center gap-x-5 sm:order-2'>
             <li>
                 <Link href={ROUTES.privacy} className={LINK}>
                     {txt.footer.privacy}
@@ -39,32 +28,15 @@ const Footer = () => (
                     href={FACEBOOK_URL}
                     target='_blank'
                     rel='noopener noreferrer'
-                    className={LINK}
+                    aria-label={txt.home.facebook}
+                    className={`${LINK} min-w-8 justify-center`}
                 >
-                    {txt.home.facebook}&nbsp;<span aria-hidden>↗</span>
+                    <FaFacebook aria-hidden className='size-5' />
                 </a>
             </li>
         </ul>
-        <p className='flex flex-wrap items-center justify-center gap-x-2 text-[13px]'>
-            <span suppressHydrationWarning>
-                © {new Date().getFullYear()} {founder}. {txt.footer.rights}.
-            </span>
-            <span>
-                {txt.footer.builtBy}:{' '}
-                {creators.map((creator, index) => (
-                    <span key={creator.name}>
-                        {index > 0 && ', '}
-                        <a
-                            href={creator.github}
-                            target='_blank'
-                            rel='noopener noreferrer'
-                            className={LINK}
-                        >
-                            {creator.name}
-                        </a>
-                    </span>
-                ))}
-            </span>
+        <p suppressHydrationWarning>
+            © {new Date().getFullYear()} {txt.title}. {txt.footer.rights}.
         </p>
     </footer>
 );

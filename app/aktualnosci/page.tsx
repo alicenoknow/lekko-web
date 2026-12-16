@@ -1,16 +1,21 @@
 import type { Metadata } from 'next';
+import Form from 'next/form';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import NextEventCard from '@/components/calendar/NextEventCard';
 import NewsCard from '@/components/news/NewsCard';
-import NewsCategoryBadge from '@/components/news/NewsCategoryBadge';
 import PaginationLinks from '@/components/navigation/PaginationLinks';
 import { EmptyState } from '@/components/EmptyState';
-import { buttonClass } from '@/components/ui/Button';
+import { Button, buttonClass } from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import FilterPills from '@/components/ui/FilterPills';
 import { Page, PageHeader } from '@/components/ui/Page';
-import { getCalendarEvents, getNews, soft } from '@/lib/api/server';
+import {
+    getCalendarEvents,
+    getNews,
+    searchPublishedNews,
+    soft,
+} from '@/lib/api/server';
 import { addDays } from '@/lib/broadcasts';
 import { upcomingEvents } from '@/lib/calendar';
 import { formatDate, todayIsoDate } from '@/lib/dateUtils';
@@ -23,6 +28,7 @@ import { txt } from '@/nls/texts';
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
 const SUMMARY_LINKS = 4;
+const SEARCH_MAX_LENGTH = 120;
 
 function first(value: string | string[] | undefined): string | undefined {
     return Array.isArray(value) ? value[0] : value;
@@ -40,6 +46,10 @@ function parseCategory(
     return isNewsCategory(category) ? category : undefined;
 }
 
+function parseSearch(value: string | string[] | undefined): string {
+    return first(value)?.trim().slice(0, SEARCH_MAX_LENGTH) ?? '';
+}
+
 export async function generateMetadata({
     searchParams,
 }: {
@@ -48,17 +58,19 @@ export async function generateMetadata({
     const params = await searchParams;
     const page = parsePage(params.page);
     const category = parseCategory(params.kategoria);
+    const query = parseSearch(params.szukaj);
     const title = [
         category ? newsCategoryPlural(category) : txt.news.title,
         page > 1 && `${txt.events.page.toLowerCase()} ${page}`,
     ]
         .filter(Boolean)
         .join(' – ');
-    const url = newsListPath(page, category);
+    const url = newsListPath(query ? 1 : page, category);
     return {
         title: pageTitle(title),
         description: txt.news.description,
         alternates: { canonical: url },
+        ...(query && { robots: { index: false } }),
         openGraph: {
             type: 'website',
             url,
@@ -78,16 +90,19 @@ export default async function NewsPage({
     const params = await searchParams;
     const page = parsePage(params.page);
     const category = parseCategory(params.kategoria);
+    const query = parseSearch(params.szukaj);
     const today = todayIsoDate();
 
     const [{ data: posts, pagination_info }, summaries, calendar] =
         await Promise.all([
-            getNews(page, category),
-            soft(getNews(1, 'podsumowanie')),
-            soft(getCalendarEvents(today, addDays(today, 120))),
+            query
+                ? searchPublishedNews(query, page, category)
+                : getNews(page, category),
+            query ? null : soft(getNews(1, 'podsumowanie')),
+            query ? null : soft(getCalendarEvents(today, addDays(today, 120))),
         ]);
     if (pagination_info.is_out_of_range_page && page > 1)
-        redirect(newsListPath(1, category));
+        redirect(newsListPath(1, category, query));
 
     // The newest weekly summary leads the unfiltered first page.
     const featured =
@@ -102,16 +117,50 @@ export default async function NewsPage({
                 title={category ? newsCategoryPlural(category) : txt.news.title}
                 lead={txt.news.lead}
             >
+                <Form
+                    action={ROUTES.news}
+                    role='search'
+                    className='flex max-w-lg items-center gap-2'
+                >
+                    {category && (
+                        <input
+                            type='hidden'
+                            name='kategoria'
+                            value={category}
+                        />
+                    )}
+                    <input
+                        key={query}
+                        type='search'
+                        name='szukaj'
+                        className='field-input min-w-0 flex-1'
+                        aria-label={txt.news.searchLabel}
+                        placeholder={txt.news.searchLabel}
+                        defaultValue={query}
+                        maxLength={SEARCH_MAX_LENGTH}
+                    />
+                    <Button type='submit' variant='primary' size='sm'>
+                        {txt.news.search}
+                    </Button>
+                    {query && (
+                        <Link
+                            href={newsListPath(1, category)}
+                            className='inline-flex min-h-11 items-center px-1 text-sm font-bold'
+                        >
+                            {txt.news.clearSearch}
+                        </Link>
+                    )}
+                </Form>
                 <FilterPills
                     label={txt.news.filterLabel}
                     options={[
                         {
-                            href: ROUTES.news,
+                            href: newsListPath(1, undefined, query),
                             label: txt.news.all,
                             active: !category,
                         },
                         ...NEWS_LIST_FILTERS.map((option) => ({
-                            href: newsListPath(1, option),
+                            href: newsListPath(1, option, query),
                             label: newsCategoryPlural(option),
                             active: option === category,
                         })),
@@ -121,17 +170,14 @@ export default async function NewsPage({
 
             {featured && (
                 <article className='on-dark flex flex-col items-start gap-3 rounded-xl p-6 sm:p-8'>
-                    <div className='flex flex-wrap items-center gap-2.5'>
-                        <NewsCategoryBadge category={featured.category} />
-                        {featured.published_at && (
-                            <time
-                                dateTime={featured.published_at}
-                                className='text-[13px] text-on-dark-muted'
-                            >
-                                {formatDate(featured.published_at)}
-                            </time>
-                        )}
-                    </div>
+                    {featured.published_at && (
+                        <time
+                            dateTime={featured.published_at}
+                            className='text-[13px] text-on-dark-muted'
+                        >
+                            {formatDate(featured.published_at)}
+                        </time>
+                    )}
                     <h2 className='text-[28px] leading-[1.1] uppercase sm:text-[34px]'>
                         {featured.title}
                     </h2>
@@ -156,9 +202,11 @@ export default async function NewsPage({
                     {cards.length === 0 ? (
                         <EmptyState
                             message={
-                                category
-                                    ? txt.news.emptyCategory
-                                    : txt.news.empty
+                                query
+                                    ? txt.news.emptySearch
+                                    : category
+                                      ? txt.news.emptyCategory
+                                      : txt.news.empty
                             }
                         />
                     ) : (
@@ -175,7 +223,9 @@ export default async function NewsPage({
                     {pagination_info.total_pages > 1 && (
                         <PaginationLinks
                             pagination={pagination_info}
-                            hrefFor={(target) => newsListPath(target, category)}
+                            hrefFor={(target) =>
+                                newsListPath(target, category, query)
+                            }
                         />
                     )}
                 </div>

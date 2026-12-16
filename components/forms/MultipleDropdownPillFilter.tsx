@@ -6,7 +6,8 @@ import {
     ListboxOption,
     ListboxOptions,
 } from '@headlessui/react';
-import { FaChevronDown, FaCheck, FaTimes } from 'react-icons/fa';
+import { FaCheck, FaTimes } from 'react-icons/fa';
+import Chevron from '@/components/ui/Chevron';
 import { txt } from '@/nls/texts';
 import React, { useCallback } from 'react';
 
@@ -56,7 +57,7 @@ function MultipleDropdownPillFilter({
             >
                 <div className='relative inline-block w-full text-left'>
                     <ListboxButton
-                        className={`flex min-h-12 w-full items-center justify-between gap-2 rounded-lg border px-2 py-2 text-sm shadow-sm focus:outline-none ${
+                        className={`group flex min-h-12 w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm shadow-sm focus:outline-none ${
                             disabled
                                 ? 'cursor-not-allowed bg-chip/25 text-muted-2'
                                 : 'bg-surface'
@@ -105,7 +106,7 @@ function MultipleDropdownPillFilter({
                                 <span>{txt.forms.all}</span>
                             )}
                         </div>
-                        <FaChevronDown className='ml-auto h-4 w-4 shrink-0' />
+                        <Chevron className='ml-auto group-aria-expanded:rotate-180' />
                     </ListboxButton>
                     <ListboxOptions
                         anchor='bottom start'

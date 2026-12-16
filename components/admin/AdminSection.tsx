@@ -1,6 +1,7 @@
 import React from 'react';
 import Card from '@/components/ui/Card';
 import { FIELD_LABEL_CLASS } from '@/components/forms/FormField';
+import NativeSelect from '@/components/forms/NativeSelect';
 
 /** Titled card that groups related fields of an admin form. */
 export function AdminSection({
@@ -55,11 +56,10 @@ export function SelectField({
             <label htmlFor={id} className={FIELD_LABEL_CLASS}>
                 {label}
             </label>
-            <select
+            <NativeSelect
                 id={id}
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
-                className='field-input'
             >
                 {emptyLabel !== undefined && (
                     <option value=''>{emptyLabel}</option>
@@ -69,7 +69,7 @@ export function SelectField({
                         {option.label}
                     </option>
                 ))}
-            </select>
+            </NativeSelect>
             {hint && <p className='text-[13px] text-muted-2'>{hint}</p>}
         </div>
     );

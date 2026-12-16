@@ -6,7 +6,8 @@ import {
     ListboxOption,
     ListboxOptions,
 } from '@headlessui/react';
-import { FaChevronDown, FaCheck } from 'react-icons/fa';
+import { FaCheck } from 'react-icons/fa';
+import Chevron from '@/components/ui/Chevron';
 import { txt } from '@/nls/texts';
 import React, { useCallback } from 'react';
 
@@ -113,14 +114,14 @@ function DropdownField({
             >
                 <div className='relative inline-block w-full text-left'>
                     <ListboxButton
-                        className={`flex min-h-[44px] w-full items-center justify-between rounded-lg border px-4 py-2 text-sm shadow-sm focus:outline-none md:p-4 md:text-lg ${
+                        className={`group flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm shadow-sm focus:outline-none md:py-4 md:text-lg ${
                             disabled
                                 ? 'bg-chip/25 text-muted-2'
                                 : 'bg-surface text-fg'
                         }`}
                     >
                         {getSelectedLabel()}
-                        <FaChevronDown className='ml-2 h-4 w-4' />
+                        <Chevron className='group-aria-expanded:rotate-180' />
                     </ListboxButton>
 
                     <ListboxOptions

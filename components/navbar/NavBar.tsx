@@ -1,8 +1,15 @@
 'use client';
 
+import {
+    CloseButton,
+    Popover,
+    PopoverButton,
+    PopoverPanel,
+} from '@headlessui/react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import Chevron from '@/components/ui/Chevron';
 import ThemeToggle from '@/components/theme/ThemeToggle';
 import { canManageContent } from '@/lib/admin';
 import { todayIsoDate } from '@/lib/dateUtils';
@@ -13,10 +20,11 @@ import { useUserStore } from '@/store/user';
 import { isActivePath } from './NavButton';
 
 const LINK =
-    'block px-2 py-3 text-sm xl:max-2xl:px-1.5 text-fg uppercase hover:text-link hover:no-underline';
-const ACTIVE = 'border-b-[3px] border-link font-bold';
+    'px-2 py-3 text-sm text-fg uppercase hover:text-link hover:no-underline';
+const ACTIVE =
+    'font-bold underline decoration-link decoration-2 underline-offset-4';
 const BOXED =
-    'block rounded-lg border-2 border-fg px-3 py-2 text-sm font-bold text-fg uppercase hover:bg-fg hover:text-nav hover:no-underline xl:ml-1';
+    'block min-h-11 content-center rounded-full border border-fg px-2 text-[13px] font-bold text-fg uppercase hover:bg-fg hover:text-nav hover:no-underline sm:px-3 sm:text-sm';
 
 function NavLink({ href, label }: { href: string; label: string }) {
     const pathname = usePathname();
@@ -26,10 +34,62 @@ function NavLink({ href, label }: { href: string; label: string }) {
             <Link
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`${LINK} ${active ? ACTIVE : ''}`}
+                className={`block ${LINK}`}
             >
-                {label}
+                <span className={active ? ACTIVE : undefined}>{label}</span>
             </Link>
+        </li>
+    );
+}
+
+const OTHER_LINKS = [
+    { href: ROUTES.venues, label: txt.venues.title },
+    { href: ROUTES.typer, label: txt.typer },
+    { href: ROUTES.fun, label: txt.nav.fun },
+];
+
+function OtherLinks({
+    pathname,
+    onNavigate,
+}: {
+    pathname: string | null;
+    onNavigate: () => void;
+}) {
+    const active = OTHER_LINKS.some(({ href }) => isActivePath(pathname, href));
+
+    return (
+        <li>
+            <Popover className='relative'>
+                <PopoverButton
+                    className={`group flex min-h-11 items-center gap-2 ${LINK}`}
+                >
+                    <span className={active ? ACTIVE : undefined}>
+                        {txt.nav.other}
+                    </span>
+                    <Chevron className='group-aria-expanded:rotate-180' />
+                </PopoverButton>
+                <PopoverPanel className='ml-2 border-l border-line pl-2 xl:absolute xl:top-full xl:left-0 xl:z-10 xl:mt-1 xl:ml-0 xl:min-w-40 xl:rounded-lg xl:border xl:bg-nav xl:p-1 xl:shadow-lg'>
+                    <ul>
+                        {OTHER_LINKS.map(({ href, label }) => (
+                            <li key={href}>
+                                <CloseButton
+                                    as={Link}
+                                    href={href}
+                                    onNavigate={onNavigate}
+                                    aria-current={
+                                        isActivePath(pathname, href)
+                                            ? 'page'
+                                            : undefined
+                                    }
+                                    className={`block rounded-md aria-[current=page]:font-bold ${LINK}`}
+                                >
+                                    {label}
+                                </CloseButton>
+                            </li>
+                        ))}
+                    </ul>
+                </PopoverPanel>
+            </Popover>
         </li>
     );
 }
@@ -43,35 +103,26 @@ function AccountLink() {
     // Until the session is known, hold the space instead of flashing "log in".
     if (!hydrated)
         return (
-            <li aria-hidden className={`${BOXED} invisible`}>
+            <span aria-hidden className={`${BOXED} invisible`}>
                 {txt.nav.login}
-            </li>
+            </span>
         );
 
     if (!user || !token)
         return (
-            <li>
-                <Link href={ROUTES.login} className={BOXED}>
-                    {txt.nav.login}
-                </Link>
-            </li>
+            <Link href={ROUTES.login} className={BOXED}>
+                {txt.nav.login}
+            </Link>
         );
 
     return (
-        <>
-            {canManageContent(user) && (
-                <NavLink href='/admin' label={txt.nav.adminShort} />
-            )}
-            <li>
-                <Link
-                    href={ROUTES.account}
-                    className={`${BOXED} max-w-[9rem] truncate`}
-                >
-                    <span className='sr-only'>{txt.nav.account}: </span>
-                    {user.username}
-                </Link>
-            </li>
-        </>
+        <Link
+            href={ROUTES.account}
+            className={`${BOXED} max-w-20 truncate sm:max-w-36`}
+        >
+            <span className='sr-only'>{txt.nav.account}: </span>
+            {user.username}
+        </Link>
     );
 }
 
@@ -98,6 +149,10 @@ export default function NavBar() {
     const pathname = usePathname();
     const [open, setOpen] = useState(false);
     const inAdmin = isActivePath(pathname, '/admin');
+    const canOpenAdmin = useUserStore(
+        ({ hydrated, user, token }) =>
+            hydrated && !!user && !!token && canManageContent(user)
+    );
 
     useEffect(() => {
         setOpen(false);
@@ -113,38 +168,37 @@ export default function NavBar() {
             </a>
             <nav
                 aria-label={txt.nav.main}
-                className='flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-2 sm:px-6'
+                className='grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-1 px-4 py-2 sm:px-6 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'
             >
                 <Link
                     href={ROUTES.home}
-                    className='py-2 font-display text-2xl text-fg hover:text-link hover:no-underline'
+                    className='col-start-1 row-start-1 justify-self-start py-2 font-display text-xl text-fg hover:text-link hover:no-underline sm:text-2xl'
                 >
                     {txt.title}
                 </Link>
 
-                <div className='flex items-center gap-2 xl:order-3'>
-                    <ThemeToggle />
-                    <button
-                        type='button'
-                        aria-expanded={open}
-                        aria-controls='nav-menu'
-                        onClick={() => setOpen((value) => !value)}
-                        className='flex min-h-11 items-center gap-2 rounded-lg border-2 border-fg px-3 text-[13px] font-bold text-fg uppercase xl:hidden'
+                <button
+                    type='button'
+                    aria-expanded={open}
+                    aria-controls='nav-menu'
+                    onClick={() => setOpen((value) => !value)}
+                    className='col-start-2 row-start-1 flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border-2 border-fg px-2 text-[13px] font-bold text-fg uppercase sm:px-3 xl:hidden'
+                >
+                    <svg
+                        aria-hidden
+                        viewBox='0 0 20 20'
+                        className='size-4 fill-current'
                     >
-                        <svg
-                            aria-hidden
-                            viewBox='0 0 20 20'
-                            className='size-4 fill-current'
-                        >
-                            <path d='M0 3h20v3H0zm0 6h20v3H0zm0 6h20v3H0z' />
-                        </svg>
+                        <path d='M0 3h20v3H0zm0 6h20v3H0zm0 6h20v3H0z' />
+                    </svg>
+                    <span className='sr-only sm:not-sr-only'>
                         {txt.nav.menu}
-                    </button>
-                </div>
+                    </span>
+                </button>
 
                 <ul
                     id='nav-menu'
-                    className={`${open ? 'flex' : 'hidden'} w-full flex-col gap-0.5 pb-2 xl:flex xl:w-auto xl:flex-row xl:flex-wrap xl:items-center xl:pb-0`}
+                    className={`${open ? 'flex' : 'hidden'} col-span-3 col-start-1 row-start-2 min-w-0 flex-col gap-0.5 pb-2 xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:flex xl:flex-row xl:items-center xl:pb-0`}
                 >
                     {inAdmin ? (
                         <>
@@ -177,20 +231,29 @@ export default function NavBar() {
                                 href={ROUTES.rankings}
                                 label={txt.worldRankings.title}
                             />
-                            <NavLink
-                                href={ROUTES.venues}
-                                label={txt.venues.title}
+                            <OtherLinks
+                                pathname={pathname}
+                                onNavigate={() => setOpen(false)}
                             />
-                            <NavLink href={ROUTES.typer} label={txt.typer} />
-                            <NavLink href={ROUTES.fun} label={txt.nav.fun} />
-                            <NavLink
-                                href={ROUTES.other}
-                                label={txt.nav.other}
-                            />
-                            <AccountLink />
+                            {canOpenAdmin && (
+                                <NavLink
+                                    href='/admin'
+                                    label={txt.nav.adminShort}
+                                />
+                            )}
                         </>
                     )}
+                    <li className='mt-2 sm:hidden'>
+                        <ThemeToggle />
+                    </li>
                 </ul>
+
+                <div className='col-start-3 row-start-1 flex items-center gap-2 justify-self-end'>
+                    <div className='hidden sm:block'>
+                        <ThemeToggle />
+                    </div>
+                    {!inAdmin && <AccountLink />}
+                </div>
             </nav>
         </header>
     );

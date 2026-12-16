@@ -1,14 +1,9 @@
 import Link from 'next/link';
+import NativeSelect from '@/components/forms/NativeSelect';
 import AutoSubmitForm from '@/components/ui/AutoSubmitForm';
 import { buttonClass } from '@/components/ui/Button';
 import { WorldToplistEvent } from '@/lib/lekko/types';
-import {
-    DEFAULT_RANKINGS_STATE,
-    POLAND_RANKINGS_URL,
-    RANKINGS_PATH,
-    RankingsState,
-    rankingsHref,
-} from '@/lib/worldRankings';
+import type { RankingsState } from '@/lib/worldRankings';
 import { txt } from '@/nls/texts';
 
 const t = txt.worldRankings;
@@ -26,77 +21,90 @@ const FIELD_LABEL =
 export default function RankingsNav({
     state,
     events,
+    hrefFor,
+    formAction,
+    seasonOnly,
 }: {
     state: RankingsState;
     events: readonly WorldToplistEvent[];
+    hrefFor: (state: RankingsState) => string;
+    formAction: string;
+    seasonOnly: boolean;
 }) {
     const lists = [
         { list: 'all-time', label: t.tabs.allTime },
         { list: 'season', label: t.tabs.season },
     ] as const;
-    // Only non-default values travel, so addresses stay short.
-    const carried = new URL(
-        rankingsHref({ ...state, event: DEFAULT_RANKINGS_STATE.event }),
-        'http://local'
-    ).searchParams;
+    const regions = [
+        { region: undefined, label: t.tabs.world },
+        { region: 'polska', label: t.tabs.poland },
+    ] as const;
+    const carried = new URL(hrefFor({ ...state, page: 1 }), 'http://local')
+        .searchParams;
+    carried.delete('konkurencja');
 
     return (
         <>
             <div className='flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3.5'>
                 <nav
-                    aria-label={t.tabs.label}
+                    aria-label={t.tabs.regionLabel}
                     className='flex flex-wrap rounded-lg bg-ground p-1 text-sm font-bold uppercase sm:text-[15px]'
                 >
-                    {lists.map(({ list, label }) => (
+                    {regions.map(({ region, label }) => (
                         <Link
-                            key={list}
-                            href={rankingsHref({ ...state, list })}
+                            key={label}
+                            href={hrefFor({ ...state, region, page: 1 })}
                             aria-current={
-                                state.list === list ? 'page' : undefined
+                                state.region === region ? 'page' : undefined
                             }
-                            className={`${TAB} ${state.list === list ? ACTIVE_TAB : ''}`}
+                            className={`${TAB} ${state.region === region ? ACTIVE_TAB : ''}`}
                         >
                             {label}
                         </Link>
                     ))}
-                    <a
-                        href={POLAND_RANKINGS_URL}
-                        target='_blank'
-                        rel='noopener noreferrer'
-                        className={TAB}
-                    >
-                        {t.tabs.poland}&nbsp;<span aria-hidden>↗</span>
-                    </a>
                 </nav>
-                <a
-                    href={POLAND_RANKINGS_URL}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                    className='inline-flex min-h-11 items-center text-[13px] font-bold uppercase'
-                >
-                    {t.fullStats}&nbsp;<span aria-hidden>↗</span>
-                </a>
+                {!seasonOnly && (
+                    <nav
+                        aria-label={t.tabs.label}
+                        className='flex flex-wrap rounded-lg bg-ground p-1 text-sm font-bold'
+                    >
+                        {lists.map(({ list, label }) => (
+                            <Link
+                                key={list}
+                                href={hrefFor({ ...state, list, page: 1 })}
+                                aria-current={
+                                    state.list === list ? 'page' : undefined
+                                }
+                                className={`${TAB} ${state.list === list ? ACTIVE_TAB : ''}`}
+                            >
+                                {label}
+                            </Link>
+                        ))}
+                    </nav>
+                )}
             </div>
 
             <div className='flex flex-wrap items-end gap-3'>
                 <AutoSubmitForm
-                    action={RANKINGS_PATH}
-                    method='get'
-                    className='flex flex-[1_1_200px] items-end gap-2'
+                    action={formAction}
+                    scroll={false}
+                    className='flex min-w-0 flex-[1_1_200px] items-end gap-2'
                 >
-                    <label className={`${FIELD_LABEL} flex-1`}>
+                    <label className={`${FIELD_LABEL} min-w-0 flex-1`}>
                         {t.eventLabel}
-                        <select
+                        <NativeSelect
+                            key={state.event}
                             name='konkurencja'
+                            disabled={events.length === 0}
                             defaultValue={state.event}
-                            className='field-input font-normal normal-case'
+                            className='font-normal normal-case'
                         >
                             {events.map((event) => (
                                 <option key={event.id} value={event.id}>
                                     {event.name}
                                 </option>
                             ))}
-                        </select>
+                        </NativeSelect>
                     </label>
                     {[...carried].map(([name, value]) => (
                         <input
@@ -124,7 +132,7 @@ export default function RankingsNav({
                         {(['F', 'M'] as const).map((sex) => (
                             <Link
                                 key={sex}
-                                href={rankingsHref({ ...state, sex })}
+                                href={hrefFor({ ...state, sex, page: 1 })}
                                 aria-current={
                                     state.sex === sex ? 'page' : undefined
                                 }

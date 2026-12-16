@@ -81,7 +81,8 @@ export async function fetchAdminNews(
     token: string,
     page = 1
 ): Promise<NewsData> {
-    if (USE_MOCK_API) return mockDelay(paginate(mockNews, page));
+    if (USE_MOCK_API)
+        return mockDelay(paginateNews(mockNews, page, ADMIN_NEWS_PAGE_SIZE));
 
     return apiRequest<NewsData>(() =>
         axios.get(`${API_URL}/api/v1/admin/news`, {
@@ -194,7 +195,7 @@ export function paginateMockNews(
     page: number,
     category?: NewsCategory
 ): NewsData {
-    return paginate(
+    return paginateNews(
         mockNews.filter(
             (n) =>
                 n.status === 'published' &&
@@ -232,10 +233,10 @@ function findMock(id: number): NewsPost {
     return post;
 }
 
-function paginate(
-    posts: readonly NewsPost[],
+export function paginateNews(
+    posts: readonly (NewsListItem & { content?: string })[],
     page: number,
-    pageSize = ADMIN_NEWS_PAGE_SIZE
+    pageSize: number
 ): NewsData {
     const total_count = posts.length;
     const total_pages = Math.max(1, Math.ceil(total_count / pageSize));

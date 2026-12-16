@@ -4,8 +4,14 @@ import {
     fetchCalendarEventById,
     fetchCalendarEvents,
 } from '@/lib/api/calendar';
-import { fetchNews, fetchNewsBySlug } from '@/lib/api/news';
+import {
+    fetchNews,
+    fetchNewsBySlug,
+    NEWS_PAGE_SIZE,
+    paginateNews,
+} from '@/lib/api/news';
 import { fetchSitemap } from '@/lib/api/sitemap';
+import { filterNewsByQuery } from '@/lib/news';
 import { NewsCategory, NewsListItem } from '@/types/news';
 
 // Cached readers for server components. Admin pages keep calling the API
@@ -59,6 +65,30 @@ export const getSitemap = unstable_cache(
     ['public-sitemap'],
     { revalidate: REVALIDATE_SECONDS, tags: ['news', 'calendar', 'venues'] }
 );
+
+/** Every published post, walking the paginated list. */
+export async function getAllPublishedNews(
+    category?: NewsCategory
+): Promise<NewsListItem[]> {
+    const firstPage = await getNews(1, category);
+    const posts = [...firstPage.data];
+    for (let page = 2; page <= firstPage.pagination_info.total_pages; page++) {
+        const { data } = await getNews(page, category);
+        if (data.length === 0) break;
+        posts.push(...data);
+    }
+    return posts;
+}
+
+/** Filter the published archive before cutting a page of search results. */
+export async function searchPublishedNews(
+    query: string,
+    page: number,
+    category?: NewsCategory
+) {
+    const posts = await getAllPublishedNews(category);
+    return paginateNews(filterNewsByQuery(posts, query), page, NEWS_PAGE_SIZE);
+}
 
 /**
  * Newest posts of several sections, merged. Reads the first page of each
