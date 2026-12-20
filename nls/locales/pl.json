@@ -855,9 +855,10 @@
         "prevLong": "Wstecz"
     },
     "theme": {
-        "toggle": "Przełącz motyw jasny / ciemny",
+        "toggle": "Motyw: {current}. Zmień na: {next}",
         "dark": "Ciemny",
-        "light": "Jasny"
+        "light": "Jasny",
+        "system": "Systemowy"
     },
     "footer": {
         "privacy": "Polityka prywatności",
