@@ -175,7 +175,7 @@ export default async function SeasonPage({
                                 }
                                 className={`inline-flex min-h-11 items-center rounded-md px-5 hover:no-underline ${
                                     key === scope
-                                        ? 'on-lime'
+                                        ? 'on-lime text-on-lime hover:text-on-lime'
                                         : 'text-on-dark hover:text-lime'
                                 }`}
                             >
