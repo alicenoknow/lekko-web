@@ -30,7 +30,7 @@ export default function EditNumericValueQuestion({
         <CorrectAnswer>
             <input
                 type='number'
-                className='text-fg w-full rounded-lg border bg-surface p-2 text-sm md:p-4 md:text-lg'
+                className='field-input md:p-4 md:text-lg'
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
             />

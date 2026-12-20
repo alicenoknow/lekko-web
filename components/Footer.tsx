@@ -8,7 +8,7 @@ const FACEBOOK_URL =
     'https://www.facebook.com/groups/715213372162917/';
 
 const LINK =
-    'inline-flex min-h-8 items-center text-on-dark-muted hover:text-on-dark';
+    'inline-flex min-h-11 items-center text-on-dark-muted hover:text-on-dark';
 
 const Footer = () => (
     <footer className='flex flex-wrap items-center justify-center gap-x-6 bg-ink px-4 py-2 text-center text-[13px] text-on-dark-muted sm:justify-between sm:px-6'>
@@ -29,7 +29,7 @@ const Footer = () => (
                     target='_blank'
                     rel='noopener noreferrer'
                     aria-label={txt.home.facebook}
-                    className={`${LINK} min-w-8 justify-center`}
+                    className={`${LINK} min-w-11 justify-center`}
                 >
                     <FaFacebook aria-hidden className='size-5' />
                 </a>

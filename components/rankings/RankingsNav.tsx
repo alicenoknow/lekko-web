@@ -127,7 +127,7 @@ export default function RankingsNav({
                     <span id='rankings-sex'>{t.sexLabel}</span>
                     <nav
                         aria-labelledby='rankings-sex'
-                        className='flex min-h-11 items-stretch overflow-hidden rounded-lg border border-line-2 bg-surface text-[15px] normal-case'
+                        className='flex items-stretch overflow-hidden rounded-lg border border-line-2 bg-surface text-[15px] normal-case'
                     >
                         {(['F', 'M'] as const).map((sex) => (
                             <Link
@@ -136,7 +136,7 @@ export default function RankingsNav({
                                 aria-current={
                                     state.sex === sex ? 'page' : undefined
                                 }
-                                className={`flex items-center px-4 hover:no-underline ${
+                                className={`flex min-h-11 items-center px-4 hover:no-underline ${
                                     state.sex === sex
                                         ? 'bg-accent text-on-dark hover:text-on-dark'
                                         : 'font-normal text-fg'

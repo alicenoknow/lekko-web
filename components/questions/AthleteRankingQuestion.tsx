@@ -165,13 +165,13 @@ export default function AthleteRankingQuestion({
                                         key={id}
                                         className='flex min-h-[64px] items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2'
                                     >
-                                        <div className='flex flex-col gap-0.5'>
+                                        <div className='flex flex-col'>
                                             <button
                                                 onClick={() =>
                                                     handleMoveUp(index)
                                                 }
                                                 disabled={index === 0}
-                                                className='rounded p-1.5 text-muted-2 hover:text-fg disabled:opacity-20'
+                                                className='flex size-11 items-center justify-center rounded text-muted-2 hover:text-fg disabled:opacity-20'
                                                 aria-label='Move up'
                                             >
                                                 <FaArrowUp size={16} />
@@ -184,7 +184,7 @@ export default function AthleteRankingQuestion({
                                                     index ===
                                                     filledIds.length - 1
                                                 }
-                                                className='rounded p-1.5 text-muted-2 hover:text-fg disabled:opacity-20'
+                                                className='flex size-11 items-center justify-center rounded text-muted-2 hover:text-fg disabled:opacity-20'
                                                 aria-label='Move down'
                                             >
                                                 <FaArrowDown size={16} />
@@ -199,7 +199,7 @@ export default function AthleteRankingQuestion({
                                         </div>
                                         <button
                                             onClick={() => handleRemove(index)}
-                                            className='flex-shrink-0 rounded p-1.5 text-muted-2 hover:text-err-2'
+                                            className='flex size-11 flex-shrink-0 items-center justify-center rounded text-muted-2 hover:text-err-2'
                                             aria-label='Remove'
                                         >
                                             <FaTimes size={16} />

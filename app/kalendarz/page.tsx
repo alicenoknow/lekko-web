@@ -134,7 +134,7 @@ export default async function CalendarPage({
                 >
                     <input type='hidden' name='month' value={month} />
                     <NativeSelect
-                        className='w-auto py-2 text-sm'
+                        className='w-auto py-2'
                         name='sezon'
                         aria-label={txt.calendar.filters.season}
                         defaultValue={season}
@@ -149,7 +149,7 @@ export default async function CalendarPage({
                         ))}
                     </NativeSelect>
                     <NativeSelect
-                        className='w-auto py-2 text-sm'
+                        className='w-auto py-2'
                         name='miejsce'
                         aria-label={txt.calendar.filters.place}
                         defaultValue={filters.place ?? ''}
@@ -164,7 +164,7 @@ export default async function CalendarPage({
                         ))}
                     </NativeSelect>
                     <NativeSelect
-                        className='w-auto py-2 text-sm'
+                        className='w-auto py-2'
                         name='klasa'
                         aria-label={txt.calendar.filters.tier}
                         defaultValue={filters.tier ?? ''}

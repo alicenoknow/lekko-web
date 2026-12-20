@@ -132,7 +132,7 @@ function DropdownField({
                         <ListboxOption
                             key='none'
                             value={NO_SELECTION}
-                            className='cursor-pointer px-4 py-2'
+                            className='cursor-pointer px-4 py-3'
                         >
                             {({ selected }) => (
                                 <div className='flex items-center justify-between'>
@@ -147,7 +147,7 @@ function DropdownField({
                             <ListboxOption
                                 key={value}
                                 value={value}
-                                className='cursor-pointer px-4 py-2 capitalize'
+                                className='cursor-pointer px-4 py-3 capitalize'
                             >
                                 {({ selected }) => (
                                     <div className='flex items-center justify-between'>
@@ -163,7 +163,7 @@ function DropdownField({
                             pagination.hasNextPage && (
                                 <button
                                     type='button'
-                                    className='w-full cursor-pointer px-4 py-2 text-left text-sm font-semibold text-fg hover:bg-ground/40'
+                                    className='w-full cursor-pointer px-4 py-3 text-left text-sm font-semibold text-fg hover:bg-ground/40'
                                     onMouseDown={(event) =>
                                         event.preventDefault()
                                     }
