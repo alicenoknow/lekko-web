@@ -1,4 +1,8 @@
+'use client';
+
 import SectionTabs from '@/components/navbar/SectionTabs';
+import { isAdmin } from '@/lib/admin';
+import { useUserStore } from '@/store/user';
 import { txt } from '@/nls/texts';
 
 const LINKS = [
@@ -8,11 +12,17 @@ const LINKS = [
     { href: '/admin/venues', label: txt.admin.venues.title },
 ];
 
+const ADMIN_LINKS = [
+    ...LINKS,
+    { href: '/admin/athletes', label: txt.admin.athletes.title },
+];
+
 export default function AdminNav() {
+    const admin = useUserStore(({ user }) => isAdmin(user));
     return (
         <SectionTabs
             label={txt.admin.tabsLabel}
-            links={LINKS}
+            links={admin ? ADMIN_LINKS : LINKS}
             caption={txt.admin.title}
         />
     );

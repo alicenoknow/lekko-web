@@ -318,6 +318,35 @@
             "deleteTitle": "Usuwanie obiektu",
             "deleteConfirm": "Czy na pewno chcesz usunąć obiekt?",
             "listCaption": "Lista obiektów"
+        },
+        "athletes": {
+            "title": "Import zawodników",
+            "lead": "Zawodnicy są dopasowywani po identyfikatorze World Athletics (wa_id): nowi zostają dodani, istniejący zaktualizowani. Zawodnik dodany ręcznie, bez wa_id, zostaje przejęty, jeśli jako jedyny ma takie samo imię, nazwisko, kraj i płeć. Błędne wiersze są pomijane, pozostałe zostają zaimportowane.",
+            "noAccess": "Import zawodników jest dostępny tylko dla administratorów.",
+            "sectionData": "Dane do importu",
+            "fieldFile": "Plik JSON",
+            "fieldJson": "Dane (JSON)",
+            "jsonHint": "Tablica zawodników albo obiekt z tablicą pod kluczem \"athletes\". Pola: wa_id, first_name, last_name, country (np. POL), gender (M lub F), disciplines (nazwy konkurencji).",
+            "submit": "Importuj",
+            "invalidJson": "To nie jest poprawny JSON.",
+            "invalidFormat": "Oczekiwana jest tablica zawodników albo obiekt z tablicą pod kluczem \"athletes\".",
+            "importError": "Nie udało się zaimportować zawodników.",
+            "resultTitle": "Wynik importu",
+            "created": "Dodano",
+            "updated": "Zaktualizowano (w tym przejęci)",
+            "skipped": "Pominięto",
+            "errorsCaption": "Pominięte wiersze",
+            "colRow": "Wiersz",
+            "colWaId": "wa_id",
+            "colError": "Błąd",
+            "rowErrors": {
+                "wa_id is required": "Brak wa_id.",
+                "first_name or last_name is required": "Podaj imię lub nazwisko.",
+                "gender must be M or F": "Płeć musi być M lub F.",
+                "country is required": "Brak kraju.",
+                "wa_id is repeated in the request": "To wa_id powtarza się w danych.",
+                "unknown discipline": "Nieznana konkurencja: {name}"
+            }
         }
     },
     "nav": {
