@@ -115,7 +115,7 @@ export default function AthleteSearchBar({
                 </p>
             )}
             <div
-                className={`w-full${disabled ? 'pointer-events-none opacity-50' : ''}`}
+                className={`w-full ${disabled ? 'pointer-events-none opacity-50' : ''}`}
             >
                 <AthleteSearchFilter
                     disciplines={disciplines}
@@ -164,7 +164,7 @@ export default function AthleteSearchBar({
                                     <button
                                         key={athlete.id}
                                         type='button'
-                                        className='w-full px-4 py-2 text-left hover:bg-ground/40'
+                                        className='min-h-11 w-full px-4 py-2 text-left hover:bg-ground/40'
                                         onMouseDown={(e) => e.preventDefault()}
                                         onClick={() =>
                                             handleAthleteSelect(athlete.id)
@@ -196,7 +196,7 @@ export default function AthleteSearchBar({
                     />
                     <button
                         onClick={() => onSelect(null)}
-                        className='ml-2 flex-shrink-0 text-muted-2 hover:text-err-2'
+                        className='-mr-2 ml-2 flex size-11 flex-shrink-0 items-center justify-center text-muted-2 hover:text-err-2'
                         aria-label='Remove'
                     >
                         <FaTimes />

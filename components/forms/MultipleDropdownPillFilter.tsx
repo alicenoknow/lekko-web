@@ -115,7 +115,7 @@ function MultipleDropdownPillFilter({
                         <ListboxOption
                             value={undefined}
                             key='all'
-                            className='cursor-pointer rounded px-4 py-2'
+                            className='cursor-pointer rounded px-4 py-3'
                         >
                             {({ selected }) => (
                                 <div className='flex items-center justify-between'>
@@ -130,7 +130,7 @@ function MultipleDropdownPillFilter({
                             <ListboxOption
                                 key={value}
                                 value={value}
-                                className='cursor-pointer rounded px-4 py-2 capitalize'
+                                className='cursor-pointer rounded px-4 py-3 capitalize'
                             >
                                 {({ selected }) => (
                                     <div className='flex items-center justify-between'>
