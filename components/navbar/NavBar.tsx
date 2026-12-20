@@ -8,7 +8,7 @@ import {
 } from '@headlessui/react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Chevron from '@/components/ui/Chevron';
 import ThemeToggle from '@/components/theme/ThemeToggle';
 import { canManageContent } from '@/lib/admin';
@@ -154,9 +154,30 @@ export default function NavBar() {
             hydrated && !!user && !!token && canManageContent(user)
     );
 
+    const navRef = useRef<HTMLElement>(null);
+    const menuButtonRef = useRef<HTMLButtonElement>(null);
+
     useEffect(() => {
         setOpen(false);
     }, [pathname]);
+
+    useEffect(() => {
+        if (!open) return;
+        const onPointerDown = (e: PointerEvent) => {
+            if (!navRef.current?.contains(e.target as Node)) setOpen(false);
+        };
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key !== 'Escape') return;
+            setOpen(false);
+            menuButtonRef.current?.focus();
+        };
+        document.addEventListener('pointerdown', onPointerDown);
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+            document.removeEventListener('pointerdown', onPointerDown);
+            document.removeEventListener('keydown', onKeyDown);
+        };
+    }, [open]);
 
     return (
         <header className='relative z-40 bg-nav shadow-[0_2px_16px_rgba(0,0,0,0.14)]'>
@@ -167,6 +188,7 @@ export default function NavBar() {
                 {txt.nav.skip}
             </a>
             <nav
+                ref={navRef}
                 aria-label={txt.nav.main}
                 className='grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-1 px-4 py-2 sm:px-6 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'
             >
@@ -178,6 +200,7 @@ export default function NavBar() {
                 </Link>
 
                 <button
+                    ref={menuButtonRef}
                     type='button'
                     aria-expanded={open}
                     aria-controls='nav-menu'
@@ -198,6 +221,9 @@ export default function NavBar() {
 
                 <ul
                     id='nav-menu'
+                    onClick={(e) => {
+                        if ((e.target as Element).closest('a')) setOpen(false);
+                    }}
                     className={`${open ? 'flex' : 'hidden'} col-span-3 col-start-1 row-start-2 min-w-0 flex-col gap-0.5 pb-2 xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:flex xl:flex-row xl:items-center xl:pb-0`}
                 >
                     {inAdmin ? (
