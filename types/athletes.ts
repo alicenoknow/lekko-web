@@ -23,3 +23,28 @@ export type AthletesParams = {
     order_by?: string;
     order_dir?: string;
 };
+
+export type AthleteImportRow = {
+    wa_id: string;
+    first_name?: string;
+    last_name?: string;
+    country: string;
+    gender: string;
+    disciplines?: string[];
+};
+
+export type AthleteImportPayload =
+    AthleteImportRow[] | { athletes: AthleteImportRow[] };
+
+export type AthleteImportError = {
+    index: number;
+    wa_id: string;
+    error: string;
+};
+
+export type AthleteImportResult = {
+    created: number;
+    updated: number;
+    skipped: number;
+    errors: AthleteImportError[];
+};
