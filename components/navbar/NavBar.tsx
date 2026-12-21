@@ -11,7 +11,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import Chevron from '@/components/ui/Chevron';
 import ThemeToggle from '@/components/theme/ThemeToggle';
-import { canManageContent } from '@/lib/admin';
+import { canManageContent, hasAnyRole, PLAYER_ROLES } from '@/lib/admin';
 import { todayIsoDate } from '@/lib/dateUtils';
 import { ROUTES } from '@/lib/routes';
 import { seasonYear } from '@/lib/season';
@@ -55,7 +55,15 @@ function OtherLinks({
     pathname: string | null;
     onNavigate: () => void;
 }) {
-    const active = OTHER_LINKS.some(({ href }) => isActivePath(pathname, href));
+    // Signed-out visitors keep the typer link: it leads to the login page.
+    const hideTyper = useUserStore(
+        ({ user, token }) =>
+            !!user && !!token && !hasAnyRole(user, PLAYER_ROLES)
+    );
+    const links = hideTyper
+        ? OTHER_LINKS.filter(({ href }) => href !== ROUTES.typer)
+        : OTHER_LINKS;
+    const active = links.some(({ href }) => isActivePath(pathname, href));
 
     return (
         <li>
@@ -70,7 +78,7 @@ function OtherLinks({
                 </PopoverButton>
                 <PopoverPanel className='ml-2 border-l border-line pl-2 xl:absolute xl:top-full xl:left-0 xl:z-10 xl:mt-1 xl:ml-0 xl:min-w-40 xl:rounded-lg xl:border xl:bg-nav xl:p-1 xl:shadow-lg'>
                     <ul>
-                        {OTHER_LINKS.map(({ href, label }) => (
+                        {links.map(({ href, label }) => (
                             <li key={href}>
                                 <CloseButton
                                     as={Link}

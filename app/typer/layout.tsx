@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import { PrivateContent } from '@/components/auth/PrivateContent';
+import { RoleOnly } from '@/components/auth/RoleOnly';
+import { EmptyState } from '@/components/EmptyState';
 import LazyErrorDialog from '@/components/error/LazyErrorDialog';
 import Spinner from '@/components/Spinner';
 import { Page } from '@/components/ui/Page';
+import { PLAYER_ROLES } from '@/lib/admin';
 import { pageTitle } from '@/lib/seo';
 import { txt } from '@/nls/texts';
 
@@ -25,7 +28,12 @@ export default function TyperLayout({
             }
         >
             <Page width='medium' className='gap-6'>
-                {children}
+                <RoleOnly
+                    roles={PLAYER_ROLES}
+                    fallback={<EmptyState message={txt.typerPage.noAccess} />}
+                >
+                    {children}
+                </RoleOnly>
             </Page>
             <LazyErrorDialog />
         </PrivateContent>
