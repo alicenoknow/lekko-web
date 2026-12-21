@@ -36,13 +36,6 @@ pnpm run prettier       # Format all code with Prettier
 pnpm run test:run       # Run Vitest tests once
 ```
 
-**Deployment:**
-```bash
-./deploy_podman.sh      # Deploy if you have podman locally
-# OR
-./deploy_docker.sh      # Deploy if you have docker locally
-```
-
 ## Architecture
 
 ### Directory Structure
@@ -135,58 +128,16 @@ pnpm run test:run       # Run Vitest tests once
 
 ## Deployment
 
-### Container Build & Image Format
+Production runs on Railway: project `lekko`, environment `production`, service `lekkoatletawka-web` (https://lekkoatletawka-web-production.up.railway.app). It builds the multi-stage `Dockerfile` (standalone output, port 3000).
 
-The app is containerized with multi-stage Dockerfile:
-1. Base: `node:lts-alpine`
-2. Dependencies: Install via pnpm with frozen lockfile
-3. Builder: Build Next.js app
-4. Runner: Production image with standalone output, exposes port 3000
-
-### Deployment Scripts
-
-Two deployment scripts are available depending on your local container runtime:
-
-**Option 1: If you have podman locally**
+Deploy from a clean tree, not the working copy:
 ```bash
-./deploy_podman.sh
-```
-- Builds image with podman (creates `localhost/lekkoatletawka_web:latest`)
-- Streams image via SSH to remote server
-- Remote server uses docker to load and run the image
-- Use this if your development machine has podman
-
-**Option 2: If you have Docker locally**
-```bash
-./deploy_docker.sh
-```
-- Builds image with docker (creates `lekkoatletawka_web:latest`)
-- Streams image via SSH to remote server
-- Remote server uses docker to load and run the image
-- Use this if your development machine has docker
-
-Both scripts:
-- Build for `linux/amd64` platform (cross-platform compatibility)
-- Stream the built image to remote server via SSH (avoids network image registry)
-- Remove any old container with the same name
-- Start new container on configured ports (default: 3000)
-- Require SSH key setup with 'admin' alias in `~/.ssh/config`
-
-### SSH Configuration
-
-Both deploy scripts use SSH to connect to the 'admin' host. Configure this in `~/.ssh/config`:
-
-```
-Host admin
-    HostName your-server-ip
-    User your-username
-    IdentityFile ~/.ssh/your-private-key
+dir=$(mktemp -d) && git archive origin/main | tar -x -C "$dir" && cd "$dir" && railway up -s lekkoatletawka-web
 ```
 
-Test the connection:
-```bash
-ssh admin echo "Connection successful"
-```
+- Build-time vars (Railway service variables, passed as Docker build args): `NEXT_PUBLIC_SERVER_URL`, `NEXT_PUBLIC_USE_MOCK_API`, `NEXT_PUBLIC_REGISTRATION_OPEN`, `SITE_URL`
+- Runtime vars: `SITE_URL`, `SITE_NOINDEX`
+- The backend is service `lekkoatletawka-api` in the same project. Its DB migrations are not run on startup: apply them with atlas before deploying the backend
 
 ## Important Implementation Notes
 
