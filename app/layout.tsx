@@ -44,11 +44,14 @@ export default function RootLayout({
         // The theme script sets data-theme before React hydrates.
         <html
             lang='pl'
+            data-scroll-behavior='smooth'
             className={`${inter.variable} ${metrophobic.variable}`}
             suppressHydrationWarning
         >
             <head>
-                <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+                <script
+                    dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+                />
             </head>
             <body>
                 <ErrorBoundary>
