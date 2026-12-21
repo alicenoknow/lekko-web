@@ -32,7 +32,7 @@ export default function AdminLayout({
             <Page className='gap-6'>
                 <RoleOnly
                     roles={CONTENT_ROLES}
-                    fallback={<EmptyState message={txt.admin.noAccess} />}
+                    fallback={<EmptyState message={txt.errors.noAccess} />}
                 >
                     <AdminNav />
                     {children}

@@ -93,7 +93,7 @@ function CreateEventPage() {
                 <ErrorMessage errorMessage={txt.forms.fillAllInfo} />
             )}
             <ActionButton
-                label={txt.forms.send}
+                label={txt.events.create}
                 onClick={handleSubmit}
                 loading={mutation.isPending}
                 disabled={submitted && isFormInvalid}
@@ -107,7 +107,7 @@ export default function AdminCreateEventPage() {
     return (
         <RoleOnly
             roles={TYPER_ROLES}
-            fallback={<ErrorMessage errorMessage={txt.errors.forbidden} />}
+            fallback={<ErrorMessage errorMessage={txt.errors.noAccess} />}
         >
             <CreateEventPage />
         </RoleOnly>
