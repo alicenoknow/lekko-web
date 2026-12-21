@@ -10,7 +10,7 @@ import {
 } from '@headlessui/react';
 import { FaCheck } from 'react-icons/fa';
 import Chevron from '@/components/ui/Chevron';
-import { COUNTRIES, filterCountryCodes } from '@/lib/countries';
+import { countryName, filterCountryCodes } from '@/lib/countries';
 import { txt } from '@/nls/texts';
 import CountryLabel from './CountryLabel';
 
@@ -53,7 +53,7 @@ export default function CountryDropdown({
                             aria-label={label ?? txt.forms.country}
                             placeholder={txt.forms.select}
                             displayValue={(code: string | null) =>
-                                code ? (COUNTRIES[code] ?? code) : ''
+                                code ? countryName(code) : ''
                             }
                             onChange={(e) => setQuery(e.target.value)}
                             className={`min-h-[44px] w-full rounded-lg border py-2 pr-10 pl-3 text-sm shadow-sm placeholder:text-fg focus:outline-none md:py-4 md:text-lg ${
