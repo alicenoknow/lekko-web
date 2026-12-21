@@ -137,7 +137,7 @@ dir=$(mktemp -d) && git archive origin/main | tar -x -C "$dir" && cd "$dir" && r
 
 - Build-time vars (Railway service variables, passed as Docker build args): `NEXT_PUBLIC_SERVER_URL`, `NEXT_PUBLIC_USE_MOCK_API`, `NEXT_PUBLIC_REGISTRATION_OPEN`, `SITE_URL`
 - Runtime vars: `SITE_URL`, `SITE_NOINDEX`
-- The backend is service `lekkoatletawka-api` in the same project. Its DB migrations are not run on startup: apply them with atlas before deploying the backend
+- The backend is service `lekkoatletawka-api` in the same project. Its DB migrations run automatically as the service's Railway pre-deploy command (`/atlas migrate apply`); a failed migration stops the deploy
 
 ## Important Implementation Notes
 
