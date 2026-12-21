@@ -63,7 +63,7 @@ function MultipleDropdownPillFilter({
                                 : 'bg-surface'
                         }`}
                     >
-                        <div className='flex flex-wrap items-center gap-2 overflow-hidden'>
+                        <div className='flex flex-wrap items-center gap-2 overflow-x-clip'>
                             {selected.length > 0 ? (
                                 selectedOptions.map((opt) => (
                                     <span
@@ -74,6 +74,10 @@ function MultipleDropdownPillFilter({
                                         <span
                                             role='button'
                                             tabIndex={0}
+                                            aria-label={txt.questions.delete}
+                                            onPointerDown={(e) =>
+                                                e.stopPropagation()
+                                            }
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 onSelect(
@@ -96,7 +100,7 @@ function MultipleDropdownPillFilter({
                                                     );
                                                 }
                                             }}
-                                            className='ml-1 cursor-pointer p-1.5 hover:text-err-2'
+                                            className='-my-3 -mr-2 flex size-11 cursor-pointer items-center justify-center hover:text-err-2'
                                         >
                                             <FaTimes className='h-3 w-3' />
                                         </span>

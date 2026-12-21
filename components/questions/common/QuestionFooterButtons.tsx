@@ -6,6 +6,7 @@ import ActionButton from '../../buttons/ActionButton';
 interface Props {
     isSubmitting: boolean;
     isModified: boolean;
+    hasAnswer: boolean;
     isFormInvalid?: boolean;
     isPastDeadline: boolean;
     onSubmit: () => void;
@@ -15,6 +16,7 @@ interface Props {
 export default function QuestionFooterButtons({
     isSubmitting,
     isModified,
+    hasAnswer,
     isFormInvalid = false,
     isPastDeadline,
     onSubmit,
@@ -29,7 +31,9 @@ export default function QuestionFooterButtons({
                         <ActionButton
                             loading={isSubmitting}
                             label={
-                                isModified ? txt.forms.save : txt.forms.saved
+                                isModified || !hasAnswer
+                                    ? txt.forms.save
+                                    : txt.forms.saved
                             }
                             onClick={onSubmit}
                             disabled={!isModified || isFormInvalid}

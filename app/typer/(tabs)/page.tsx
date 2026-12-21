@@ -19,6 +19,7 @@ import LazyAddEvent from '@/components/event/LazyAddEvent';
 import ConfirmationDialog from '@/components/forms/ConfirmationDialog';
 import { useMutationWithError } from '@/hooks/useMutationWithError';
 import { useConfirmationDialog } from '@/hooks/useConfirmationDialog';
+import { getErrorMessage } from '@/lib/api/common';
 
 const t = txt.typerPage;
 
@@ -37,6 +38,7 @@ export default function EventsPage() {
         data: events,
         isLoading,
         isError,
+        error,
     } = useQuery({
         queryKey: ['events', page],
         queryFn: () => fetchEvents(token, page),
@@ -101,7 +103,8 @@ export default function EventsPage() {
             </div>
         );
 
-    if (isError) return <EmptyState message={t.error} />;
+    if (isError)
+        return <EmptyState message={getErrorMessage(error, t.error)} />;
 
     const now = Date.now();
     const list = events?.data ?? [];

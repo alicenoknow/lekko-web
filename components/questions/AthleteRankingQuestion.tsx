@@ -172,7 +172,9 @@ export default function AthleteRankingQuestion({
                                                 }
                                                 disabled={index === 0}
                                                 className='flex size-11 items-center justify-center rounded text-muted-2 hover:text-fg disabled:opacity-20'
-                                                aria-label='Move up'
+                                                aria-label={
+                                                    txt.questions.moveUp
+                                                }
                                             >
                                                 <FaArrowUp size={16} />
                                             </button>
@@ -185,7 +187,9 @@ export default function AthleteRankingQuestion({
                                                     filledIds.length - 1
                                                 }
                                                 className='flex size-11 items-center justify-center rounded text-muted-2 hover:text-fg disabled:opacity-20'
-                                                aria-label='Move down'
+                                                aria-label={
+                                                    txt.questions.moveDown
+                                                }
                                             >
                                                 <FaArrowDown size={16} />
                                             </button>
@@ -200,7 +204,7 @@ export default function AthleteRankingQuestion({
                                         <button
                                             onClick={() => handleRemove(index)}
                                             className='flex size-11 flex-shrink-0 items-center justify-center rounded text-muted-2 hover:text-err-2'
-                                            aria-label='Remove'
+                                            aria-label={txt.questions.delete}
                                         >
                                             <FaTimes size={16} />
                                         </button>

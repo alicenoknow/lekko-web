@@ -13,6 +13,7 @@ import { Answer } from '@/types/answers';
 import { useEventDetails } from '@/hooks/useEventDetails';
 import { useQuestionNavigation } from '@/hooks/useQuestionNavigation';
 import EventHeader from '@/components/event/EventHeader';
+import { getErrorMessage, isNotFoundResponse } from '@/lib/api/common';
 
 export default function EventDetailPage() {
     const { token } = useAuthenticatedUser();
@@ -20,8 +21,13 @@ export default function EventDetailPage() {
     const eventId = parseInt(eventIdParam, 10);
     const validEventId = isNaN(eventId) ? 0 : eventId;
 
-    const { eventQuery, questionsQuery, answersQuery, isPastDeadline, userRankingQuery } =
-        useEventDetails(token, validEventId);
+    const {
+        eventQuery,
+        questionsQuery,
+        answersQuery,
+        isPastDeadline,
+        userRankingQuery,
+    } = useEventDetails(token, validEventId);
 
     const event = eventQuery.data;
     const questions = questionsQuery.data?.data ?? [];
@@ -40,13 +46,17 @@ export default function EventDetailPage() {
         return <Spinner />;
     }
 
-    if (
-        !validEventId ||
-        eventQuery.isError ||
-        questionsQuery.isError ||
-        answersQuery.isError ||
-        !event
-    ) {
+    const loadError =
+        eventQuery.error ?? questionsQuery.error ?? answersQuery.error;
+    if (loadError && !isNotFoundResponse(loadError)) {
+        return (
+            <ErrorMessage
+                errorMessage={getErrorMessage(loadError, txt.errors.generic)}
+            />
+        );
+    }
+
+    if (!validEventId || loadError || !event) {
         return <ErrorMessage errorMessage={txt.events.notFound} />;
     }
 

@@ -55,6 +55,11 @@ export function makeExcerpt(content: string): string {
     return `${(lastSpace > 0 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
 }
 
+/** False when the excerpt is empty or was generated from the content. */
+export function hasOwnLead(excerpt: string, content: string): boolean {
+    return !!excerpt && excerpt !== makeExcerpt(content);
+}
+
 /** Client-side validation; returns a Polish error message or null. */
 export function validateNewsInput(input: NewsInput): string | null {
     if (!input.title.trim() || !input.content.trim())

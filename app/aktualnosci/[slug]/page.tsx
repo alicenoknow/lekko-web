@@ -9,13 +9,9 @@ import { ButtonLink } from '@/components/ui/Button';
 import { Page } from '@/components/ui/Page';
 import PictureSlot from '@/components/ui/PictureSlot';
 import { NewsNotFoundError } from '@/lib/api/news';
-import {
-    getCalendarEvent,
-    getNews,
-    getNewsPost,
-    soft,
-} from '@/lib/api/server';
+import { getCalendarEvent, getNews, getNewsPost, soft } from '@/lib/api/server';
 import { formatDate } from '@/lib/dateUtils';
+import { hasOwnLead } from '@/lib/news';
 import { newsCategoryPlural, readingMinutes } from '@/lib/newsCategories';
 import { newsListPath, ROUTES } from '@/lib/routes';
 import {
@@ -85,7 +81,10 @@ export default async function NewsPostPage({ params }: { params: Params }) {
                     __html: serializeJsonLd(buildNewsJsonLd(post)),
                 }}
             />
-            <nav aria-label={txt.news.breadcrumb} className='text-[13px] text-muted'>
+            <nav
+                aria-label={txt.news.breadcrumb}
+                className='text-[13px] text-muted'
+            >
                 <Link
                     href={ROUTES.news}
                     className='inline-flex min-h-11 items-center'
@@ -122,7 +121,7 @@ export default async function NewsPostPage({ params }: { params: Params }) {
                 <h1 className='text-[34px] leading-[1.08] [overflow-wrap:anywhere] sm:text-[44px]'>
                     {post.title}
                 </h1>
-                {post.excerpt && (
+                {hasOwnLead(post.excerpt, post.content) && (
                     <p className='text-xl leading-[1.55] text-muted'>
                         {post.excerpt}
                     </p>

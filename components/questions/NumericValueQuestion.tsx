@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { txt } from '@/nls/texts';
 import CorrectAnswer from './common/CorrectAnswer';
 import { NumericValueQuestion as NumericValueQuestionType } from '@/types/questions';
@@ -25,6 +26,7 @@ export default function NumericValueQuestion({
         (v) => onAnswerChanged({ value: v })
     );
 
+    const inputId = useId();
     const inputValue = numericValue != null ? String(numericValue) : '';
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -44,11 +46,16 @@ export default function NumericValueQuestion({
                 (isLocked ? (
                     hasAnswer ? (
                         <div className='flex flex-col gap-2'>
-                            <label className='md:text-md text-sm font-bold text-fg uppercase'>
+                            <label
+                                htmlFor={inputId}
+                                className='md:text-md text-sm font-bold text-fg uppercase'
+                            >
                                 {txt.forms.yourAnswer}
                             </label>
                             <input
+                                id={inputId}
                                 type='number'
+                                inputMode='decimal'
                                 className='field-input disabled:bg-chip'
                                 value={inputValue}
                                 onChange={handleChange}
@@ -62,11 +69,16 @@ export default function NumericValueQuestion({
                     )
                 ) : (
                     <div className='flex flex-col gap-2'>
-                        <label className='md:text-md text-sm font-bold text-fg uppercase'>
+                        <label
+                            htmlFor={inputId}
+                            className='md:text-md text-sm font-bold text-fg uppercase'
+                        >
                             {txt.forms.yourAnswer}
                         </label>
                         <input
+                            id={inputId}
                             type='number'
+                            inputMode='decimal'
                             className='field-input disabled:bg-chip'
                             value={inputValue}
                             onChange={handleChange}
