@@ -12,8 +12,6 @@ npm install -g pnpm
 pnpm run dev
 ```
 
-## Deploy (assuming ssh is properly set up)
+## Deploy
 
-```
-./deploy.sh
-```
+Railway, see the Deployment section in `CLAUDE.md`.
