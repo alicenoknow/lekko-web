@@ -8,6 +8,8 @@ import { useUserStore } from '@/store/user';
 import { loginUser, LoginData } from '@/lib/api/auth';
 import { getErrorMessage } from '@/lib/api/common';
 import { safeNextPath } from '@/lib/url';
+import { canManageContent, hasAnyRole, PLAYER_ROLES } from '@/lib/admin';
+import type { User } from '@/types/user';
 
 import Link from 'next/link';
 import { Page } from '@/components/ui/Page';
@@ -19,6 +21,12 @@ import { ErrorMessage } from '@/components/error/ErrorMessage';
 import { AuthFormLayout } from '@/components/auth/AuthFormLayout';
 import { REGISTRATION_OPEN } from '@/lib/features';
 
+function homeFor(user: User | null): string {
+    return canManageContent(user) && !hasAnyRole(user, PLAYER_ROLES)
+        ? '/admin'
+        : ROUTES.typer;
+}
+
 function LoginPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -27,8 +35,9 @@ function LoginPage() {
 
     const router = useRouter();
     const searchParams = useSearchParams();
-    const nextPath = safeNextPath(searchParams.get('next')) ?? '/typer';
     const { setUserFromToken, user, hydrated } = useUserStore();
+    const explicitNext = safeNextPath(searchParams.get('next'));
+    const nextPath = explicitNext ?? homeFor(user);
 
     // Already signed in (e.g. opened /user/login from history): skip the form.
     useEffect(() => {
@@ -45,7 +54,9 @@ function LoginPage() {
                 data.refresh_token
             );
             if (authenticated) {
-                router.replace(nextPath);
+                router.replace(
+                    explicitNext ?? homeFor(useUserStore.getState().user)
+                );
             } else {
                 setErrorMessage(txt.errors.badAuth);
             }
