@@ -991,6 +991,7 @@
     },
     "typerPage": {
         "heading": "Typer",
+        "noAccess": "Typer jest dostępny tylko dla kont uczestników.",
         "titles": {
             "ranking": "Ranking typera",
             "new": "Nowe wydarzenie typera",

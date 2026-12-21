@@ -11,6 +11,9 @@ export const CONTENT_ROLES: readonly Role[] = ['admin', 'editor'];
 /** Typer events and questions. */
 export const TYPER_ROLES: readonly Role[] = ['admin', 'organizer'];
 
+/** Playing the typer: events, answers and rankings. */
+export const PLAYER_ROLES: readonly Role[] = ['admin', 'organizer', 'user'];
+
 /** User management. */
 export const ADMIN_ROLES: readonly Role[] = ['admin'];
 

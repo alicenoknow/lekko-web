@@ -38,7 +38,7 @@ export default function QuestionFooterButtons({
                     loading={isLoading}
                     label={txt.questions.delete}
                     onClick={onDelete}
-                    className='bg-err-2 hover:bg-err-2/70'
+                    variant='danger'
                 />
             )}
         </div>
