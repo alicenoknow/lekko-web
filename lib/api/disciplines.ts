@@ -1,7 +1,9 @@
-import { Discipline, Disciplines } from '@/types/disciplines';
+import { Discipline, DisciplineInput, Disciplines } from '@/types/disciplines';
 import axios from 'axios';
 import {
     ALL_PAGES_PER_PAGE,
+    apiRequest,
+    EmptyResponse,
     fetchAllPages,
     getAuthConfig,
     isApiError,
@@ -41,4 +43,39 @@ export async function fetchDisciplineById(
     );
     if (isApiError(res.data)) throw handleError(res.data);
     return res.data;
+}
+
+export async function createDiscipline(
+    input: DisciplineInput,
+    token: string
+): Promise<Discipline> {
+    return apiRequest<Discipline>(() =>
+        axios.post(`${API_URL}/api/v1/disciplines`, input, getAuthConfig(token))
+    );
+}
+
+export async function updateDiscipline(
+    id: number,
+    input: DisciplineInput,
+    token: string
+): Promise<Discipline> {
+    return apiRequest<Discipline>(() =>
+        axios.put(
+            `${API_URL}/api/v1/disciplines/${id}`,
+            input,
+            getAuthConfig(token)
+        )
+    );
+}
+
+export async function deleteDiscipline(
+    id: number,
+    token: string
+): Promise<EmptyResponse> {
+    return apiRequest<EmptyResponse>(() =>
+        axios.delete(
+            `${API_URL}/api/v1/disciplines/${id}`,
+            getAuthConfig(token)
+        )
+    );
 }

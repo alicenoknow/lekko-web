@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import axios from 'axios';
+import axios, { AxiosError, AxiosHeaders } from 'axios';
+import { txt } from '@/nls/texts';
 
 // Request shapes sent to the real backend (NEXT_PUBLIC_USE_MOCK_API=false).
 
@@ -126,6 +127,88 @@ describe('disciplines', () => {
             expect.objectContaining({
                 params: expect.objectContaining({ page_no: 2, per_page: 100 }),
             })
+        );
+    });
+
+    const auth = { headers: { Authorization: 'Bearer t' } };
+
+    function badRequest(path: string[], details: string) {
+        return new AxiosError('Request failed', '400', undefined, undefined, {
+            status: 400,
+            statusText: '',
+            data: {
+                error_type: 'validation_error',
+                details: [{ error_type: 'validation_error', details, path }],
+            },
+            headers: {},
+            config: { headers: new AxiosHeaders() },
+        });
+    }
+
+    it('creates a discipline with name and type', async () => {
+        const { disciplines } = await loadRealApi();
+        const created = { id: 12, name: 'Skok o tyczce', type: 'jump' };
+        const post = vi
+            .spyOn(axios, 'post')
+            .mockResolvedValue({ data: created });
+        await expect(
+            disciplines.createDiscipline(
+                { name: 'Skok o tyczce', type: 'jump' },
+                't'
+            )
+        ).resolves.toEqual(created);
+        expect(post).toHaveBeenCalledWith(
+            'https://api.test/api/v1/disciplines',
+            { name: 'Skok o tyczce', type: 'jump' },
+            auth
+        );
+    });
+
+    it('replaces a discipline by id', async () => {
+        const { disciplines } = await loadRealApi();
+        const updated = { id: 3, name: '400m ppł', type: 'sprint' };
+        const put = vi.spyOn(axios, 'put').mockResolvedValue({ data: updated });
+        await expect(
+            disciplines.updateDiscipline(
+                3,
+                { name: '400m ppł', type: 'sprint' },
+                't'
+            )
+        ).resolves.toEqual(updated);
+        expect(put).toHaveBeenCalledWith(
+            'https://api.test/api/v1/disciplines/3',
+            { name: '400m ppł', type: 'sprint' },
+            auth
+        );
+    });
+
+    it('deletes a discipline by id', async () => {
+        const { disciplines } = await loadRealApi();
+        const del = vi.spyOn(axios, 'delete').mockResolvedValue({ data: {} });
+        await expect(disciplines.deleteDiscipline(3, 't')).resolves.toEqual({});
+        expect(del).toHaveBeenCalledWith(
+            'https://api.test/api/v1/disciplines/3',
+            auth
+        );
+    });
+
+    it('explains a duplicate name in Polish', async () => {
+        const { disciplines } = await loadRealApi();
+        vi.spyOn(axios, 'post').mockRejectedValue(
+            badRequest(['name'], 'discipline already exists')
+        );
+        await expect(
+            disciplines.createDiscipline({ name: '100M', type: 'sprint' }, 't')
+        ).rejects.toBe('Dyscyplina o tej nazwie już istnieje');
+    });
+
+    it('explains why a discipline in use cannot be deleted', async () => {
+        const { disciplines } = await loadRealApi();
+        vi.spyOn(axios, 'delete').mockRejectedValue(
+            badRequest(['athletes'], 'discipline is assigned to athletes')
+        );
+        await expect(disciplines.deleteDiscipline(1, 't')).rejects.toBe(
+            txt.errors.disciplineInUse
         );
     });
 });

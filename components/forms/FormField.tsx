@@ -24,6 +24,8 @@ interface FormFieldProps {
     /** Short help text under the field. */
     hint?: React.ReactNode;
     autoComplete?: string;
+    /** Id of a `<datalist>` with suggestions. */
+    list?: string;
     inputRef?: React.Ref<HTMLInputElement | HTMLTextAreaElement>;
     className?: string;
 }
@@ -47,6 +49,7 @@ const FormField: React.FC<FormFieldProps> = ({
     placeholder,
     hint,
     autoComplete,
+    list,
     inputRef,
     className = 'mb-4',
 }) => {
@@ -93,6 +96,7 @@ const FormField: React.FC<FormFieldProps> = ({
                         {...shared}
                         ref={inputRef as React.Ref<HTMLInputElement>}
                         type={type}
+                        list={list}
                     />
                 )}
                 {hint && (

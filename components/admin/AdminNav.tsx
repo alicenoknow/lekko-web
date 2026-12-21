@@ -14,6 +14,7 @@ const LINKS = [
 
 const ADMIN_LINKS = [
     ...LINKS,
+    { href: '/admin/disciplines', label: txt.admin.disciplines.title },
     { href: '/admin/athletes', label: txt.admin.athletes.title },
 ];
 
