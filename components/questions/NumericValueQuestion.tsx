@@ -1,13 +1,13 @@
 'use client';
 
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { txt } from '@/nls/texts';
 import CorrectAnswer from './common/CorrectAnswer';
 import { NumericValueQuestion as NumericValueQuestionType } from '@/types/questions';
 import { NumericValueAnswer } from '@/types/answers';
 import { useQuestionState } from '@/hooks/useQuestionState';
 import { useAnswerSync } from '@/hooks/useAnswerSync';
-import { formatNumber } from '@/lib/numbers';
+import { formatNumber, formatNumberInput, parseDecimal } from '@/lib/numbers';
 
 interface Props {
     question: NumericValueQuestionType;
@@ -28,11 +28,13 @@ export default function NumericValueQuestion({
     );
 
     const inputId = useId();
-    const inputValue = numericValue != null ? String(numericValue) : '';
+    const [text, setText] = useState<string | null>(null);
+    const inputValue =
+        text ?? (numericValue != null ? formatNumberInput(numericValue) : '');
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const parsed = parseFloat(e.target.value);
-        setNumericValue(isNaN(parsed) ? null : parsed);
+        setText(e.target.value);
+        setNumericValue(parseDecimal(e.target.value));
     };
 
     const { admin, isLocked, showCorrectAnswer } = useQuestionState(
@@ -80,7 +82,7 @@ export default function NumericValueQuestion({
                         </label>
                         <input
                             id={inputId}
-                            type='number'
+                            type='text'
                             inputMode='decimal'
                             className='field-input disabled:bg-chip'
                             value={inputValue}

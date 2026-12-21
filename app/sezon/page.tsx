@@ -228,7 +228,7 @@ export default async function SeasonPage({
                                                     <Link
                                                         key={event.id}
                                                         href={eventHref(event)}
-                                                        className={`rounded-[5px] px-1.5 py-1 text-xs leading-tight font-bold [overflow-wrap:anywhere] hover:underline ${CHIP_CLASS[eventTone(event)]}`}
+                                                        className={`rounded-[5px] px-1.5 py-1 text-xs leading-tight font-bold [overflow-wrap:anywhere] hover:underline pointer-coarse:flex pointer-coarse:min-h-11 pointer-coarse:items-center ${CHIP_CLASS[eventTone(event)]}`}
                                                     >
                                                         {event.name}
                                                     </Link>

@@ -180,7 +180,7 @@ export default function NavBar() {
     }, [open]);
 
     return (
-        <header className='relative z-40 bg-nav shadow-[0_2px_16px_rgba(0,0,0,0.14)]'>
+        <header className='relative z-40 bg-nav shadow-nav'>
             <a
                 href='#tresc'
                 className='sr-only rounded-lg bg-surface px-4 py-3 font-bold text-fg focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50'

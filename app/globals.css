@@ -9,7 +9,10 @@
         @slot;
     }
     @media (prefers-color-scheme: dark) {
-        &:where(:root:not([data-theme='light']), :root:not([data-theme='light']) *) {
+        &:where(
+            :root:not([data-theme='light']),
+            :root:not([data-theme='light']) *
+        ) {
             @slot;
         }
     }
@@ -47,6 +50,8 @@
     --lk-err-text: #6b0f06;
     --lk-err-2: #a3190c;
     --lk-err-line: #e3b7b2;
+    --lk-shadow-nav: 0 2px 16px rgb(0 0 0 / 0.14);
+    --lk-shadow-card: 0 1px 2px rgb(0 0 0 / 0.05);
 
     @variant dark {
         color-scheme: dark;
@@ -79,6 +84,9 @@
         --lk-err-text: #ffc9c4;
         --lk-err-2: #ff9c92;
         --lk-err-line: #6e3731;
+        --lk-shadow-nav:
+            0 1px 0 rgb(255 255 255 / 0.08), 0 4px 20px rgb(0 0 0 / 0.7);
+        --lk-shadow-card: 0 2px 8px rgb(0 0 0 / 0.55);
     }
 }
 
@@ -118,6 +126,8 @@
     --color-err-text: var(--lk-err-text);
     --color-err-2: var(--lk-err-2);
     --color-err-line: var(--lk-err-line);
+    --shadow-nav: var(--lk-shadow-nav);
+    --shadow-card: var(--lk-shadow-card);
 
     /* The same in both themes. */
     --color-lime: #e1ff1c;

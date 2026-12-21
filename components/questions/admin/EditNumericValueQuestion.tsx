@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import CorrectAnswer from '../common/CorrectAnswer';
 import { NumericValueQuestion } from '@/types/questions';
+import { formatNumberInput, parseDecimal } from '@/lib/numbers';
 
 interface Props {
     question: NumericValueQuestion;
@@ -15,13 +16,13 @@ export default function EditNumericValueQuestion({
 }: Props) {
     const [inputValue, setInputValue] = useState<string>(
         question.correct_answer?.value != null
-            ? String(question.correct_answer.value)
+            ? formatNumberInput(question.correct_answer.value)
             : ''
     );
 
     useEffect(() => {
-        const parsed = parseFloat(inputValue);
-        if (!isNaN(parsed)) {
+        const parsed = parseDecimal(inputValue);
+        if (parsed !== null) {
             onAnswerChanged({ value: parsed });
         }
     }, [inputValue, onAnswerChanged]);
@@ -29,7 +30,8 @@ export default function EditNumericValueQuestion({
     return (
         <CorrectAnswer>
             <input
-                type='number'
+                type='text'
+                inputMode='decimal'
                 className='field-input md:p-4 md:text-lg'
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
