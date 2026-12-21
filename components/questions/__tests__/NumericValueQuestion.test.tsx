@@ -178,6 +178,19 @@ describe('EditQuestionRenderer with a numeric question', () => {
         expect(onSubmit).not.toHaveBeenCalled();
     });
 
+    it('saves without a correct answer when the field is cleared', async () => {
+        const { onSubmit, input } = renderEdit();
+        await userEvent.clear(input);
+
+        expect(screen.queryByRole('alert')).toBeNull();
+        await userEvent.click(
+            screen.getByRole('button', { name: txt.questions.confirm })
+        );
+        expect(onSubmit).toHaveBeenCalledWith(
+            expect.objectContaining({ id: 42, correct_answer: undefined })
+        );
+    });
+
     it('clears the error and saves 22.5 for "22,5"', async () => {
         const { onSubmit, input } = renderEdit();
         await userEvent.clear(input);

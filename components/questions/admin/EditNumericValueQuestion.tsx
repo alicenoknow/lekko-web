@@ -9,7 +9,7 @@ import { txt } from '@/nls/texts';
 
 interface Props {
     question: NumericValueQuestion;
-    onAnswerChanged: (content: { value: number | null }) => void;
+    onAnswerChanged: (content: { value: number | null } | undefined) => void;
 }
 
 export default function EditNumericValueQuestion({
@@ -23,13 +23,16 @@ export default function EditNumericValueQuestion({
     );
     const [isTouched, setIsTouched] = useState(false);
     const parsed = parseDecimal(inputValue);
-    const isInvalid = isTouched && parsed === null;
+    const isCleared = isTouched && !inputValue.trim();
+    const isInvalid = isTouched && !isCleared && parsed === null;
 
     useEffect(() => {
-        if (parsed !== null || isInvalid) {
+        if (isCleared) {
+            onAnswerChanged(undefined);
+        } else if (parsed !== null || isInvalid) {
             onAnswerChanged({ value: parsed });
         }
-    }, [parsed, isInvalid, onAnswerChanged]);
+    }, [parsed, isCleared, isInvalid, onAnswerChanged]);
 
     return (
         <CorrectAnswer>
