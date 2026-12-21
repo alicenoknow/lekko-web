@@ -147,7 +147,7 @@ function DropdownField({
                             <ListboxOption
                                 key={value}
                                 value={value}
-                                className='cursor-pointer px-4 py-3 capitalize'
+                                className='cursor-pointer px-4 py-3'
                             >
                                 {({ selected }) => (
                                     <div className='flex items-center justify-between'>
