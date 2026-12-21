@@ -130,7 +130,7 @@ pnpm run test:run       # Run Vitest tests once
 - **`SITE_NOINDEX`** - When `true`, every response gets `X-Robots-Tag: noindex, nofollow` (runtime, set in `proxy.ts`)
 - **`NEXT_PUBLIC_USE_MOCK_API`** - News, calendar, broadcasts and venues use in-memory mocks unless this is `false` (build-time: it is inlined into the client bundle)
 - **Roles**: `admin` passes every backend check; `editor` manages content (`/admin`), `organizer` the typer. Gates live in `lib/admin.ts` / `components/auth/RoleOnly.tsx`
-- **Registration** is switched off by `REGISTRATION_OPEN` in `lib/features.ts` (the backend cannot send verification emails yet)
+- **`NEXT_PUBLIC_REGISTRATION_OPEN`** - Registration (form and links) is off unless this is `true` (build-time, read in `lib/features.ts`; the backend cannot send verification emails yet)
 - Production build uses standalone output (`next.config.mjs: output: 'standalone'`)
 
 ## Deployment

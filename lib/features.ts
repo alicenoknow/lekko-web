@@ -1,6 +1,7 @@
 /**
  * Signing up needs the verification email, which the backend cannot send
- * yet. While false, the registration form and its links are replaced with a
- * short note; set to true to switch registration back on.
+ * yet. Unless NEXT_PUBLIC_REGISTRATION_OPEN is `true` at build time, the
+ * registration form and its links are replaced with a short note.
  */
-export const REGISTRATION_OPEN = false;
+export const REGISTRATION_OPEN =
+    process.env.NEXT_PUBLIC_REGISTRATION_OPEN === 'true';
