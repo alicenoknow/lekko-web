@@ -994,7 +994,8 @@
             "ranking": "Ranking typera",
             "new": "Nowe wydarzenie typera",
             "event": "Wydarzenie typera",
-            "admin": "Zarządzanie wydarzeniem typera"
+            "admin": "Zarządzanie wydarzeniem typera",
+            "adminNamed": "Zarządzanie: {name}"
         },
         "tabsLabel": "Sekcje typera",
         "yourSeason": "Twój sezon",

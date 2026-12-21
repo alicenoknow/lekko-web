@@ -14,6 +14,7 @@ import { useEventDetails } from '@/hooks/useEventDetails';
 import { useQuestionNavigation } from '@/hooks/useQuestionNavigation';
 import EventHeader from '@/components/event/EventHeader';
 import { getErrorMessage, isNotFoundResponse } from '@/lib/api/common';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 
 export default function EventDetailPage() {
     const { token } = useAuthenticatedUser();
@@ -32,6 +33,7 @@ export default function EventDetailPage() {
     const event = eventQuery.data;
     const questions = questionsQuery.data?.data ?? [];
     const answers = answersQuery.data?.data ?? [];
+    useDocumentTitle(event?.name);
 
     const {
         currentQuestionId,

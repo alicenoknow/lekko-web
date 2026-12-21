@@ -23,6 +23,7 @@ import { type EventFormFields } from '@/components/event/EventDetailsForm';
 import { toLocalDatetimeInputFormat } from '@/lib/dateUtils';
 import { RoleOnly } from '@/components/auth/RoleOnly';
 import { TYPER_ROLES } from '@/lib/admin';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 
 const TEMP_QUESTION_ID = -1;
 
@@ -53,6 +54,11 @@ function EventDetailAdmin() {
         useEventDetails(token, validEventId);
 
     const questions = questionsQuery.data?.data ?? [];
+    const eventName = eventQuery.data?.name;
+    useDocumentTitle(
+        eventName &&
+            txt.typerPage.titles.adminNamed.replace('{name}', eventName)
+    );
 
     const {
         currentQuestionId: selectedQuestionId,
