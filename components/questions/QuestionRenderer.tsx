@@ -103,6 +103,7 @@ export default function QuestionRenderer({
                     <QuestionFooterButtons
                         isSubmitting={isSubmitting}
                         isModified={isModified}
+                        hasAnswer={!!answer}
                         isPastDeadline={isPastDeadline}
                         onSubmit={handleSubmit}
                         {...(onEdit !== undefined ? { onEdit } : {})}
