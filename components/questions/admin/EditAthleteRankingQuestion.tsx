@@ -96,6 +96,7 @@ export default function EditAthleteRankingQuestion({
                     onSelect={handleAdd}
                     disabled={filledIds.length >= 3}
                     showPlaceholder={false}
+                    inlineResults
                 />
                 <div className='flex flex-col gap-2'>
                     {[0, 1, 2].map((index) => {
