@@ -77,4 +77,4 @@ export function SelectField({
 
 /** Row actions of an admin table: plain text links and buttons. */
 export const ROW_ACTION_CLASS =
-    'inline-flex min-h-11 items-center text-[13px] font-bold text-link uppercase hover:text-fg hover:underline disabled:opacity-50';
+    'inline-flex min-h-11 min-w-11 items-center justify-center text-[13px] font-bold text-link uppercase hover:text-fg hover:underline disabled:opacity-50';

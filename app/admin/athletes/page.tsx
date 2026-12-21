@@ -61,6 +61,7 @@ function AthleteImport() {
                             id='athlete-import-file'
                             type='file'
                             accept='.json,application/json'
+                            className='min-h-11'
                             onChange={(e) => {
                                 const file = e.target.files?.[0];
                                 if (file) void file.text().then(setText);
