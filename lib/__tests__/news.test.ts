@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { makeExcerpt, slugify, validateNewsInput } from '../news';
+import { hasOwnLead, makeExcerpt, slugify, validateNewsInput } from '../news';
 import { txt } from '@/nls/texts';
 
 describe('slugify', () => {
@@ -25,6 +25,23 @@ describe('makeExcerpt', () => {
         const excerpt = makeExcerpt('słowo '.repeat(60));
         expect(excerpt.length).toBeLessThanOrEqual(161);
         expect(excerpt.endsWith('słowo…')).toBe(true);
+    });
+});
+
+describe('hasOwnLead', () => {
+    const content =
+        'Ewa Swoboda wygrała bieg na 60 m.\n\nW finale pobiła rekord Polski.';
+
+    it('hides an excerpt derived from the first paragraph', () => {
+        expect(hasOwnLead(makeExcerpt(content), content)).toBe(false);
+    });
+
+    it('keeps an excerpt written by the editor', () => {
+        expect(hasOwnLead('Złoto dla Polski w Toruniu.', content)).toBe(true);
+    });
+
+    it('is false without an excerpt', () => {
+        expect(hasOwnLead('', content)).toBe(false);
     });
 });
 
