@@ -626,7 +626,8 @@
         "deleteConfirm": "Czy na pewno chcesz usunąć pytanie?",
         "resolved": "Nie udzielono odpowiedzi przed zamknięciem pytania.",
         "unanswered": "Brak odpowiedzi",
-        "noCorrectAnswer": "Nie dodano poprawnej odpowiedzi"
+        "noCorrectAnswer": "Nie dodano poprawnej odpowiedzi",
+        "invalidNumber": "Wpisz poprawną liczbę, np. 22,5"
     },
     "fetchErrorText": "Nie udało się wczytać danych. Spróbuj ponownie.",
     "goToEvent": "Otwórz",

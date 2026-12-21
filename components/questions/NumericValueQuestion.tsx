@@ -8,6 +8,7 @@ import { NumericValueAnswer } from '@/types/answers';
 import { useQuestionState } from '@/hooks/useQuestionState';
 import { useAnswerSync } from '@/hooks/useAnswerSync';
 import { formatNumber, formatNumberInput, parseDecimal } from '@/lib/numbers';
+import { ErrorMessage } from '@/components/error/ErrorMessage';
 
 interface Props {
     question: NumericValueQuestionType;
@@ -32,9 +33,13 @@ export default function NumericValueQuestion({
     const inputValue =
         text ?? (numericValue != null ? formatNumberInput(numericValue) : '');
 
+    const isInvalid = text !== null && parseDecimal(text) === null;
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const parsed = parseDecimal(e.target.value);
         setText(e.target.value);
-        setNumericValue(parseDecimal(e.target.value));
+        setNumericValue(parsed);
+        onAnswerChanged({ value: parsed });
     };
 
     const { admin, isLocked, showCorrectAnswer } = useQuestionState(
@@ -87,7 +92,13 @@ export default function NumericValueQuestion({
                             className='field-input disabled:bg-chip'
                             value={inputValue}
                             onChange={handleChange}
+                            aria-invalid={isInvalid}
                         />
+                        {isInvalid && (
+                            <ErrorMessage
+                                errorMessage={txt.questions.invalidNumber}
+                            />
+                        )}
                     </div>
                 ))}
             {showCorrectAnswer && question.correct_answer?.value != null && (

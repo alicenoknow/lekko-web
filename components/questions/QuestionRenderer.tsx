@@ -57,8 +57,13 @@ export default function QuestionRenderer({
         }
     }, [answer?.content]);
 
+    const isFormInvalid =
+        answerPayload !== null &&
+        'value' in answerPayload &&
+        answerPayload.value === null;
+
     const handleSubmit = useCallback(() => {
-        if (!answerPayload) return;
+        if (!answerPayload || isFormInvalid) return;
         onSubmit(
             {
                 id: answer?.id ?? Date.now() * -1,
@@ -67,7 +72,14 @@ export default function QuestionRenderer({
             },
             onSaveSuccess
         );
-    }, [answerPayload, onSubmit, answer?.id, question.id, onSaveSuccess]);
+    }, [
+        answerPayload,
+        isFormInvalid,
+        onSubmit,
+        answer?.id,
+        question.id,
+        onSaveSuccess,
+    ]);
 
     const handleAnswerChanged = useCallback((content: AnswerContent) => {
         setAnswerPayload(content);
@@ -104,6 +116,7 @@ export default function QuestionRenderer({
                         isSubmitting={isSubmitting}
                         isModified={isModified}
                         hasAnswer={!!answer}
+                        isFormInvalid={isFormInvalid}
                         isPastDeadline={isPastDeadline}
                         onSubmit={handleSubmit}
                         {...(onEdit !== undefined ? { onEdit } : {})}
