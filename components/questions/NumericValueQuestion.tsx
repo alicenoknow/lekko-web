@@ -7,6 +7,7 @@ import { NumericValueQuestion as NumericValueQuestionType } from '@/types/questi
 import { NumericValueAnswer } from '@/types/answers';
 import { useQuestionState } from '@/hooks/useQuestionState';
 import { useAnswerSync } from '@/hooks/useAnswerSync';
+import { formatNumber } from '@/lib/numbers';
 
 interface Props {
     question: NumericValueQuestionType;
@@ -54,11 +55,13 @@ export default function NumericValueQuestion({
                             </label>
                             <input
                                 id={inputId}
-                                type='number'
-                                inputMode='decimal'
+                                type='text'
                                 className='field-input disabled:bg-chip'
-                                value={inputValue}
-                                onChange={handleChange}
+                                value={
+                                    numericValue != null
+                                        ? formatNumber(numericValue)
+                                        : ''
+                                }
                                 disabled
                             />
                         </div>
@@ -91,7 +94,7 @@ export default function NumericValueQuestion({
                     grantedPoints={admin ? undefined : answer?.points}
                 >
                     <p className='text-left text-lg font-bold text-fg'>
-                        {question.correct_answer.value}
+                        {formatNumber(question.correct_answer.value)}
                     </p>
                 </CorrectAnswer>
             )}
