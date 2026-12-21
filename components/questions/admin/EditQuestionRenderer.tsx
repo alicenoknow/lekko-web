@@ -40,13 +40,18 @@ export default function EditQuestionRenderer({
     const [points, setPoints] = useState(question.points);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const isFormInvalid = useMemo(
-        () => !content.trim() || points < 1,
-        [content, points]
-    );
-
     const [correctAnswerPayload, setCorrectAnswerPayload] =
         useState<AnswerContent>();
+
+    const isFormInvalid = useMemo(
+        () =>
+            !content.trim() ||
+            points < 1 ||
+            (correctAnswerPayload !== undefined &&
+                'value' in correctAnswerPayload &&
+                correctAnswerPayload.value === null),
+        [content, points, correctAnswerPayload]
+    );
 
     const handleSubmit = useCallback(() => {
         if (isFormInvalid) return;

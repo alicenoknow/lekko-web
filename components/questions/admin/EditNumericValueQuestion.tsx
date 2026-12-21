@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import CorrectAnswer from '../common/CorrectAnswer';
 import { NumericValueQuestion } from '@/types/questions';
 import { formatNumberInput, parseDecimal } from '@/lib/numbers';
+import { ErrorMessage } from '@/components/error/ErrorMessage';
+import { txt } from '@/nls/texts';
 
 interface Props {
     question: NumericValueQuestion;
@@ -19,13 +21,15 @@ export default function EditNumericValueQuestion({
             ? formatNumberInput(question.correct_answer.value)
             : ''
     );
+    const [isTouched, setIsTouched] = useState(false);
+    const parsed = parseDecimal(inputValue);
+    const isInvalid = isTouched && parsed === null;
 
     useEffect(() => {
-        const parsed = parseDecimal(inputValue);
-        if (parsed !== null) {
+        if (parsed !== null || isInvalid) {
             onAnswerChanged({ value: parsed });
         }
-    }, [inputValue, onAnswerChanged]);
+    }, [parsed, isInvalid, onAnswerChanged]);
 
     return (
         <CorrectAnswer>
@@ -34,8 +38,15 @@ export default function EditNumericValueQuestion({
                 inputMode='decimal'
                 className='field-input md:p-4 md:text-lg'
                 value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
+                onChange={(e) => {
+                    setInputValue(e.target.value);
+                    setIsTouched(true);
+                }}
+                aria-invalid={isInvalid}
             />
+            {isInvalid && (
+                <ErrorMessage errorMessage={txt.questions.invalidNumber} />
+            )}
         </CorrectAnswer>
     );
 }
