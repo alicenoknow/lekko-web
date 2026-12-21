@@ -54,7 +54,7 @@ function CalendarEventItem({ event, isPast = false, hasBroadcast }: Props) {
     return (
         <li
             id={calendarEventAnchor(event.id)}
-            className={`flex scroll-mt-6 flex-wrap items-center gap-4 rounded-xl bg-surface p-4 target:shadow-[0_0_0_2px_var(--color-link)] ${championship ? 'border-2 border-link' : 'border border-line'} ${isPast ? 'opacity-70' : ''}`}
+            className={`flex scroll-mt-6 flex-wrap items-center gap-4 rounded-xl bg-surface p-4 target:shadow-[0_0_0_2px_var(--color-link)] ${championship ? 'border-2 border-link' : 'border border-line'} ${isPast ? 'opacity-90' : ''}`}
         >
             <time dateTime={event.start_date} className='flex-none'>
                 <span className='sr-only'>
