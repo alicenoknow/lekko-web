@@ -181,11 +181,16 @@ export async function fetchAllPages<T>(
     maxPages = 50
 ): Promise<T[]> {
     const items: T[] = [];
-    for (let page = 1; page <= maxPages; page++) {
+    let page = 1;
+    for (let fetched = 0; fetched < maxPages; fetched++) {
         const res = await fetchPage(page);
         items.push(...(res.data ?? []));
         const info = res.pagination_info;
-        if (!info || info.is_last_page || !info.next_page) break;
+        if (!info || info.is_last_page || !info.next_page) return items;
+        page = info.next_page;
     }
+    console.error(
+        `fetchAllPages: stopped after ${maxPages} pages, page ${page} and later were not fetched`
+    );
     return items;
 }
