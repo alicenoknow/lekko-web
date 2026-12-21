@@ -19,15 +19,19 @@ export function PrivateContent({
     redirect?: boolean;
 }) {
     const router = useRouter();
-    const { user, token, hydrated } = useUserStore();
+    const { user, token, hydrated, signedOutByUser } = useUserStore();
 
     useEffect(() => {
         if (hydrated && (!user || !token) && redirect) {
             router.replace(
-                loginUrl(window.location.pathname + window.location.search)
+                signedOutByUser
+                    ? loginUrl()
+                    : loginUrl(
+                          window.location.pathname + window.location.search
+                      )
             );
         }
-    }, [hydrated, user, token, redirect, router]);
+    }, [hydrated, user, token, redirect, router, signedOutByUser]);
 
     if (!hydrated) return loading;
     if (!user || !token) return fallback;
