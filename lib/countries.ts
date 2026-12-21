@@ -2,6 +2,32 @@ import { txt } from '@/nls/texts';
 
 export const COUNTRIES: Record<string, string> = txt.countries;
 
+// Retired codes that saved answers may still contain.
+const LEGACY_COUNTRY_CODES: Record<string, string> = {
+    GAZ: 'PSE',
+    ROM: 'ROU',
+    TMP: 'TLS',
+    ZAR: 'COD',
+};
+
+// Kosovo has no ISO code; the flag library knows it as XK.
+const FLAG_CODES: Record<string, string> = {
+    XKX: 'XK',
+};
+
+function currentCountryCode(code: string): string {
+    return LEGACY_COUNTRY_CODES[code] ?? code;
+}
+
+export function countryName(code: string): string {
+    return COUNTRIES[currentCountryCode(code)] ?? code;
+}
+
+export function countryFlagCode(code: string): string {
+    const current = currentCountryCode(code);
+    return FLAG_CODES[current] ?? current;
+}
+
 // World Athletics uses federation codes; the flag library uses ISO codes.
 // Modern aliases from https://github.com/mledoze/countries.
 const ATHLETICS_FLAG_CODES: Record<string, string> = {

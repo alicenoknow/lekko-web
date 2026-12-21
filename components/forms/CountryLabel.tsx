@@ -1,4 +1,4 @@
-import { COUNTRIES } from '@/lib/countries';
+import { countryFlagCode, countryName } from '@/lib/countries';
 import { txt } from '@/nls/texts';
 import React from 'react';
 import Flag from 'react-world-flags';
@@ -18,7 +18,7 @@ function CountryLabel({
     label,
     forceFullName = false,
 }: Props) {
-    const countryName = COUNTRIES[code] ?? code;
+    const name = countryName(code);
     return (
         <div className='flex flex-col gap-2'>
             {label && (
@@ -28,19 +28,21 @@ function CountryLabel({
             )}
             <div
                 className='flex flex-row items-center gap-2'
-                aria-label={`${txt.forms.country}: ${countryName}`}
+                aria-label={`${txt.forms.country}: ${name}`}
             >
                 {emoji && <span className='mr-4 text-3xl'>{emoji}</span>}
-                <Flag className='h-6 w-6' code={code} alt={countryName} />
+                <Flag
+                    className='h-6 w-6'
+                    code={countryFlagCode(code)}
+                    alt={name}
+                />
                 <span className={isLarge ? 'semibold text-xl uppercase' : ''}>
                     {forceFullName ? (
-                        countryName
+                        name
                     ) : (
                         <>
                             <span className='sm:hidden'>{code}</span>
-                            <span className='hidden sm:inline'>
-                                {countryName}
-                            </span>
+                            <span className='hidden sm:inline'>{name}</span>
                         </>
                     )}
                 </span>

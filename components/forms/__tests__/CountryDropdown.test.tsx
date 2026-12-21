@@ -43,4 +43,11 @@ describe('CountryDropdown', () => {
             'Polska'
         );
     });
+
+    it('shows the name of a saved legacy code', () => {
+        render(<CountryDropdown selected='ROM' onSelect={() => {}} />);
+        expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe(
+            'Rumunia'
+        );
+    });
 });
