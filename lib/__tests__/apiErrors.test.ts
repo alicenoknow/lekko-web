@@ -28,6 +28,22 @@ describe('handleError', () => {
         ).toBe(txt.errors.eventClosed);
     });
 
+    it('maps discipline rule violations', () => {
+        const violation = (path: string, details: string) =>
+            handleError({
+                error_type: ValidationErrorType.ValidationError,
+                details: [
+                    { error_type: 'validation_error', details, path: [path] },
+                ],
+            } as never);
+        expect(violation('name', 'discipline already exists')).toBe(
+            'Dyscyplina o tej nazwie już istnieje'
+        );
+        expect(
+            violation('athletes', 'discipline is assigned to athletes')
+        ).toBe('Nie można usunąć — dyscyplina jest przypisana do zawodników');
+    });
+
     it('maps a too-short password', () => {
         expect(
             handleError({

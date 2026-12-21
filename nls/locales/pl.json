@@ -318,6 +318,28 @@
             "deleteConfirm": "Czy na pewno chcesz usunąć obiekt?",
             "listCaption": "Lista obiektów"
         },
+        "disciplines": {
+            "title": "Dyscypliny",
+            "add": "Dodaj dyscyplinę",
+            "create": "Nowa dyscyplina",
+            "edit": "Edycja dyscypliny",
+            "empty": "Brak dyscyplin.",
+            "loadError": "Nie udało się wczytać dyscyplin.",
+            "notFound": "Nie znaleziono dyscypliny.",
+            "noAccess": "Zarządzanie dyscyplinami jest dostępne tylko dla administratorów.",
+            "sectionBasic": "Dyscyplina",
+            "fieldName": "Nazwa",
+            "fieldType": "Typ",
+            "typeHint": "Wybierz istniejący typ albo wpisz nowy.",
+            "colName": "Dyscyplina",
+            "colType": "Typ",
+            "requiredFields": "Nazwa i typ są wymagane.",
+            "saveError": "Nie udało się zapisać dyscypliny.",
+            "deleteError": "Nie udało się usunąć dyscypliny.",
+            "deleteTitle": "Usuwanie dyscypliny",
+            "deleteConfirm": "Czy na pewno chcesz usunąć dyscyplinę?",
+            "listCaption": "Lista dyscyplin"
+        },
         "athletes": {
             "title": "Import zawodników",
             "lead": "Zawodnicy są dopasowywani po identyfikatorze World Athletics (wa_id): nowi zostają dodani, istniejący zaktualizowani. Zawodnik dodany ręcznie, bez wa_id, zostaje przejęty, jeśli jako jedyny ma takie samo imię, nazwisko, kraj i płeć. Błędne wiersze są pomijane, pozostałe zostają zaimportowane.",
@@ -645,7 +667,9 @@
         "eventClosed": "Wydarzenie jest już zamknięte — nie można zmienić odpowiedzi.",
         "alreadyAnswered": "Odpowiedź na to pytanie została już zapisana. Odśwież stronę.",
         "pointsGranted": "Punkty za to pytanie zostały już przyznane.",
-        "passwordTooShort": "Hasło musi mieć co najmniej 8 znaków."
+        "passwordTooShort": "Hasło musi mieć co najmniej 8 znaków.",
+        "disciplineTaken": "Dyscyplina o tej nazwie już istnieje",
+        "disciplineInUse": "Nie można usunąć — dyscyplina jest przypisana do zawodników"
     },
     "countries": {
         "AFG": "Afganistan",

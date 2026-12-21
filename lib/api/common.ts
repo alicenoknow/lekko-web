@@ -79,6 +79,8 @@ const DETAIL_MESSAGES: Record<string, string> = {
     'login or password is invalid': txt.errors.badLogin,
     'session has expired': txt.errors.sessionExpired,
     'auth token is expired': txt.errors.sessionExpired,
+    'discipline already exists': txt.errors.disciplineTaken,
+    'discipline is assigned to athletes': txt.errors.disciplineInUse,
 };
 
 export function handleError(
