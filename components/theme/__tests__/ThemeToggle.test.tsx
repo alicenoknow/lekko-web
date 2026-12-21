@@ -1,6 +1,8 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { renderToString } from 'react-dom/server';
+import { hydrateRoot } from 'react-dom/client';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import ThemeToggle from '../ThemeToggle';
 import { applyPreference, THEME_STORAGE_KEY } from '../theme';
 
@@ -50,5 +52,27 @@ describe('ThemeToggle', () => {
         render(<ThemeToggle />);
         act(() => applyPreference('light'));
         expect(screen.getByRole('button').textContent).toContain('Jasny');
+    });
+
+    it('hides the server label until hydration shows the stored choice', async () => {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        const html = renderToString(<ThemeToggle />);
+        const container = document.createElement('div');
+        container.innerHTML = html;
+        document.body.appendChild(container);
+
+        const label = () => container.querySelector('button > span')!;
+        expect(label().textContent).toContain('Systemowy');
+        expect(label().classList.contains('invisible')).toBe(true);
+
+        const onRecoverableError = vi.fn();
+        await act(async () => {
+            hydrateRoot(container, <ThemeToggle />, { onRecoverableError });
+        });
+
+        expect(onRecoverableError).not.toHaveBeenCalled();
+        expect(label().textContent).toContain('Ciemny');
+        expect(label().classList.contains('invisible')).toBe(false);
+        container.remove();
     });
 });

@@ -23,7 +23,7 @@ function NewsCard({
 }: Props) {
     return (
         <article
-            className={`relative flex min-w-0 flex-col gap-2.5 rounded-xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus-within:border-link hover:border-line-2 ${className}`}
+            className={`relative flex min-w-0 flex-col gap-2.5 rounded-xl border border-line bg-surface p-5 shadow-card focus-within:border-link hover:border-line-2 ${className}`}
         >
             <div className='flex items-center justify-between gap-2'>
                 <NewsCategoryBadge category={post.category} />
