@@ -231,7 +231,7 @@ export default function EventDetailAdminPage() {
     return (
         <RoleOnly
             roles={TYPER_ROLES}
-            fallback={<ErrorMessage errorMessage={txt.errors.forbidden} />}
+            fallback={<ErrorMessage errorMessage={txt.errors.noAccess} />}
         >
             <EventDetailAdmin />
         </RoleOnly>

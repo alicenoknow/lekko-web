@@ -15,6 +15,8 @@ interface UserStore {
     token: string | null;
     hydrated: boolean;
     tokenExpiry: number | null;
+    /** True after the user clicked "log out", false after a forced logout. */
+    signedOutByUser: boolean;
     setUserFromToken: (
         accessToken: string,
         refreshToken?: string
@@ -35,6 +37,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
     hydrated: false,
     token: null,
     tokenExpiry: null,
+    signedOutByUser: false,
 
     setUserFromToken: async (accessToken: string, refreshToken?: string) => {
         try {
@@ -58,7 +61,12 @@ export const useUserStore = create<UserStore>((set, get) => ({
             }
 
             const expiry = payload.exp ? payload.exp * 1000 : null;
-            set({ user: payload, token: accessToken, tokenExpiry: expiry });
+            set({
+                user: payload,
+                token: accessToken,
+                tokenExpiry: expiry,
+                signedOutByUser: false,
+            });
 
             logger.info('User authenticated successfully');
             return true;
@@ -96,7 +104,13 @@ export const useUserStore = create<UserStore>((set, get) => ({
         secureTokenStorage.clearToken();
         // Drop cached answers/rankings so the next user doesn't see them.
         queryClient.clear();
-        set({ user: null, token: null, tokenExpiry: null, hydrated: true });
+        set({
+            user: null,
+            token: null,
+            tokenExpiry: null,
+            hydrated: true,
+            signedOutByUser: revokeSession,
+        });
         if (revokeSession && token) {
             logoutUser(token).catch((error) =>
                 logger.error('Failed to revoke session on server', error)

@@ -51,6 +51,7 @@ export default function QuestionModal({
                     <EditQuestionRenderer
                         question={question}
                         onSubmit={handleSubmit}
+                        onCancel={() => setOpen(false)}
                         onDelete={handleDelete}
                     />
                 </div>

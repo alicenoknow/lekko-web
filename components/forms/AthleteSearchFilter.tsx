@@ -9,6 +9,7 @@ import DropdownPillFilter from './DropdownPillFilter';
 import { useAuthenticatedUser } from '@/hooks/useAuthenticatedUser';
 import { fetchDisciplines } from '@/lib/api/disciplines';
 import MultipleDropdownPillFilter from './MultipleDropdownPillFilter';
+import { formatDisciplineName, sortDisciplines } from '@/lib/disciplines';
 
 interface Props {
     disciplines: string[];
@@ -58,9 +59,9 @@ export default function AthleteSearchFilter({
             {allDisciplines?.data && (
                 <MultipleDropdownPillFilter
                     label={txt.forms.discipline}
-                    options={allDisciplines.data.map((d) => ({
+                    options={sortDisciplines(allDisciplines.data).map((d) => ({
                         value: d.id.toString(),
-                        label: d.name,
+                        label: formatDisciplineName(d.name),
                     }))}
                     selected={disciplines}
                     onSelect={onDisciplinesChanged}

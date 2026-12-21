@@ -97,3 +97,23 @@ const ATHLETICS_FLAG_CODES: Record<string, string> = {
 export function athleticsFlagCode(code: string): string {
     return ATHLETICS_FLAG_CODES[code] ?? code;
 }
+
+function normalize(value: string): string {
+    return value
+        .toLocaleLowerCase('pl')
+        .normalize('NFD')
+        .replace(/\p{M}/gu, '')
+        .replace(/ł/g, 'l')
+        .trim();
+}
+
+/** Country codes whose code or Polish name contains the query (case- and accent-insensitive). */
+export function filterCountryCodes(query: string): string[] {
+    const q = normalize(query);
+    return Object.entries(COUNTRIES)
+        .filter(
+            ([code, name]) =>
+                !q || normalize(code).includes(q) || normalize(name).includes(q)
+        )
+        .map(([code]) => code);
+}

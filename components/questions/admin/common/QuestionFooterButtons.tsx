@@ -6,6 +6,7 @@ interface Props {
     disableSubmit: boolean;
     isNew?: boolean;
     onSubmit: () => void;
+    onCancel: () => void;
     onDelete: () => void;
 }
 
@@ -14,22 +15,32 @@ export default function QuestionFooterButtons({
     disableSubmit,
     isNew = false,
     onSubmit,
+    onCancel,
     onDelete,
 }: Props) {
     return (
         <div className='flex flex-wrap justify-between gap-4 py-4'>
-            <ActionButton
-                disabled={disableSubmit}
-                loading={isLoading}
-                label={txt.questions.confirm}
-                onClick={onSubmit}
-            />
-            <ActionButton
-                loading={isLoading}
-                label={isNew ? txt.forms.cancel : txt.questions.delete}
-                onClick={onDelete}
-                className='bg-err-2 hover:bg-err-2/70'
-            />
+            <div className='flex flex-wrap gap-4'>
+                <ActionButton
+                    disabled={disableSubmit}
+                    loading={isLoading}
+                    label={txt.questions.confirm}
+                    onClick={onSubmit}
+                />
+                <ActionButton
+                    label={txt.forms.cancel}
+                    onClick={onCancel}
+                    variant='ghost'
+                />
+            </div>
+            {!isNew && (
+                <ActionButton
+                    loading={isLoading}
+                    label={txt.questions.delete}
+                    onClick={onDelete}
+                    className='bg-err-2 hover:bg-err-2/70'
+                />
+            )}
         </div>
     );
 }

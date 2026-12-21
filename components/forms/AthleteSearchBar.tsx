@@ -19,6 +19,8 @@ interface Props {
     excludeIds?: number[];
     disabled?: boolean;
     showPlaceholder?: boolean;
+    /** Render results in the page flow, e.g. inside a modal that would clip an overlay. */
+    inlineResults?: boolean;
 }
 
 export default function AthleteSearchBar({
@@ -29,6 +31,7 @@ export default function AthleteSearchBar({
     excludeIds = [],
     disabled = false,
     showPlaceholder = true,
+    inlineResults = false,
 }: Props) {
     const { token } = useAuthenticatedUser();
     const [search, setSearch] = useState('');
@@ -147,7 +150,7 @@ export default function AthleteSearchBar({
                         hasActiveCriteria &&
                         visibleAthletes.length > 0 && (
                             <div
-                                className='absolute right-0 left-0 z-50 max-h-60 overflow-y-auto rounded-lg border bg-surface shadow-lg'
+                                className={`${inlineResults ? 'mt-2' : 'absolute right-0 left-0'} z-50 max-h-60 overflow-y-auto rounded-lg border bg-surface shadow-lg`}
                                 onScroll={(e) => {
                                     if (!hasNextPage || isFetchingNextPage)
                                         return;

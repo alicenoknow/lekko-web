@@ -30,6 +30,7 @@ export default function EditAthleteQuestion({
             <AthleteSearchBar
                 selected={selectedAthleteId}
                 onSelect={setSelectedAthleteId}
+                inlineResults
             />
         </CorrectAnswer>
     );
