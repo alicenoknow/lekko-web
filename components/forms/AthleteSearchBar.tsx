@@ -197,7 +197,7 @@ export default function AthleteSearchBar({
                     <button
                         onClick={() => onSelect(null)}
                         className='-mr-2 ml-2 flex size-11 flex-shrink-0 items-center justify-center text-muted-2 hover:text-err-2'
-                        aria-label='Remove'
+                        aria-label={txt.questions.delete}
                     >
                         <FaTimes />
                     </button>

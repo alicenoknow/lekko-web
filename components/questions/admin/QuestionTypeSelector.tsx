@@ -25,7 +25,7 @@ function QuestionTypeSelector({ selected, setSelected, onAdd }: Props) {
     return (
         <div className='mx-auto flex max-w-sm flex-col gap-4 sm:flex-row sm:items-center sm:gap-6'>
             <NativeSelect
-                aria-label='select question type'
+                aria-label={txt.questions.type}
                 className='py-3 focus:border-fg md:py-4 md:pl-4 md:text-xl'
                 value={selected}
                 onChange={(e) => setSelected(e.target.value as QuestionType)}

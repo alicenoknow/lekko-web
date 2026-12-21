@@ -170,6 +170,7 @@ function EventDetailAdmin() {
                         <div className='absolute right-0 flex items-center gap-4'>
                             {selectedIndex > 0 && (
                                 <ActionIcon
+                                    ariaLabel={txt.typerPage.prevQuestion}
                                     label={
                                         <FaArrowLeft className='text-on-dark' />
                                     }
@@ -181,6 +182,7 @@ function EventDetailAdmin() {
                             </span>
                             {selectedIndex < questions.length - 1 && (
                                 <ActionIcon
+                                    ariaLabel={txt.typerPage.nextQuestion}
                                     label={
                                         <FaArrowRight className='text-on-dark' />
                                     }

@@ -1,4 +1,5 @@
 import { COUNTRIES } from '@/lib/countries';
+import { txt } from '@/nls/texts';
 import React from 'react';
 import Flag from 'react-world-flags';
 
@@ -27,7 +28,7 @@ function CountryLabel({
             )}
             <div
                 className='flex flex-row items-center gap-2'
-                aria-label={`Country: ${countryName}`}
+                aria-label={`${txt.forms.country}: ${countryName}`}
             >
                 {emoji && <span className='mr-4 text-3xl'>{emoji}</span>}
                 <Flag className='h-6 w-6' code={code} alt={countryName} />
