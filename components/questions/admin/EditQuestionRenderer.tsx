@@ -1,6 +1,10 @@
 'use client';
 
-import { Question, QuestionType, EditQuestionComponentProps } from '@/types/questions';
+import {
+    Question,
+    QuestionType,
+    EditQuestionComponentProps,
+} from '@/types/questions';
 import { AnswerContent } from '@/types/answers';
 import EditAthleteQuestion from './EditAthleteQuestion';
 import EditAthleteRankingQuestion from './EditAthleteRankingQuestion';
@@ -22,12 +26,14 @@ const EDIT_QUESTION_COMPONENT_MAP = {
 interface Props {
     question: Question;
     onSubmit: (question: Question) => void;
+    onCancel: () => void;
     onDelete: (questionId: number) => void;
 }
 
 export default function EditQuestionRenderer({
     question,
     onSubmit,
+    onCancel,
     onDelete,
 }: Props) {
     const [content, setContent] = useState(question.content);
@@ -70,7 +76,7 @@ export default function EditQuestionRenderer({
     const EditComponent = EDIT_QUESTION_COMPONENT_MAP[question.type] ?? null;
 
     return (
-        <div className='relative flex w-full flex-col pr-4 pt-4'>
+        <div className='relative flex w-full flex-col pt-4 pr-4'>
             <EditQuestionHeader
                 content={content}
                 points={points}
@@ -88,6 +94,7 @@ export default function EditQuestionRenderer({
                 isLoading={isSubmitting}
                 isNew={question.id < 0}
                 onSubmit={handleSubmit}
+                onCancel={onCancel}
                 onDelete={handleDelete}
             />
         </div>
